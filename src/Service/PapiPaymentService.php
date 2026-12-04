@@ -21,6 +21,7 @@ class PapiPaymentService
         private string $apiKey,
         private string $webhookSecret,
         private string $apiBaseUrl = 'https://app.papi.mg/engine/api',
+        private ?PapiSandbox $sandbox = null,
     ) {
     }
 
@@ -44,6 +45,19 @@ class PapiPaymentService
         ?string $failureUrl = null,
         ?string $provider = null,
     ): array {
+        if ($this->sandbox?->isEnabled()) {
+            return $this->sandbox->createLink(
+                $amount,
+                $clientName,
+                $reference,
+                $description,
+                $notificationUrl,
+                $successUrl,
+                $failureUrl,
+                $provider
+            );
+        }
+
         $body = array_filter([
             'amount' => $amount,
             'clientName' => $clientName,
@@ -84,6 +98,92 @@ class PapiPaymentService
             return $data['data'];
         } catch (\Symfony\Contracts\HttpClient\Exception\ExceptionInterface $e) {
             $this->logger->error('Papi: erreur réseau lors de la création du lien de paiement', [
+                'reference' => $reference,
+                'error' => $e->getMessage(),
+            ]);
+            throw new \RuntimeException('Papi: ' . $e->getMessage(), 0, $e);
+        }
+    }
+
+    /**
+     * Payment API (paiement direct, sans page hébergée) : initie un paiement mobile money.
+     * Fonctionne avec une clé sandbox (paiements de test) ou production (paiements réels).
+     *
+     * Renvoie toujours HTTP 200 côté Papi, même pour un refus : lire `paymentStatus`
+     * (PENDING / SUCCESS / FAILED) et `error` (code, source, message) dans le résultat.
+     *
+     * @param string      $paymentMethod MVOLA, AIRTEL_MONEY ou ORANGE_MONEY
+     * @param int         $amount        Entier en Ar, minimum 300, hors frais payeur
+     * @param string|null $temporaryCode Orange Money uniquement (code obtenu via #144*3*3#)
+     *
+     * @return array<string, mixed> data : papiPaymentReference, reference, paymentStatus, amount, payerFee, totalAmount, error, ...
+     *
+     * @throws \RuntimeException si Papi rejette la requête (400/401/409...) ou injoignable
+     */
+    public function initiatePayment(
+        string $paymentMethod,
+        int $amount,
+        string $reference,
+        string $description,
+        string $clientName,
+        string $phoneNumber,
+        ?string $temporaryCode = null,
+        ?string $notificationUrl = null,
+    ): array {
+        $body = array_filter([
+            'paymentMethod' => $paymentMethod,
+            'amount' => $amount,
+            'currency' => 'MGA',
+            'reference' => $reference,
+            'description' => $description,
+            'clientName' => $clientName,
+            'phoneNumber' => $phoneNumber,
+            'temporaryCode' => $temporaryCode,
+            'notificationUrl' => $notificationUrl,
+        ], static fn ($v) => $v !== null && $v !== '');
+
+        return $this->paymentApiRequest('POST', '/v1/payments', $reference, ['json' => $body]);
+    }
+
+    /**
+     * Payment API : relit un paiement direct via votre référence (utile pour le polling).
+     *
+     * @return array<string, mixed>
+     */
+    public function getPayment(string $reference): array
+    {
+        return $this->paymentApiRequest('GET', '/v1/payments/' . rawurlencode($reference), $reference);
+    }
+
+    /**
+     * @param array<string, mixed> $options
+     *
+     * @return array<string, mixed>
+     */
+    private function paymentApiRequest(string $method, string $path, string $reference, array $options = []): array
+    {
+        $options['headers'] = ['Token' => $this->apiKey, 'Content-Type' => 'application/json'];
+
+        try {
+            $response = $this->httpClient->request($method, $this->apiBaseUrl . $path, $options);
+            $statusCode = $response->getStatusCode();
+            $data = $response->toArray(false);
+
+            if ($statusCode !== 200) {
+                $message = $data['error']['message'] ?? sprintf('HTTP %d', $statusCode);
+                $this->logger->error('Papi Payment API: requête refusée', [
+                    'path' => $path,
+                    'status' => $statusCode,
+                    'reference' => $reference,
+                    'response' => $data,
+                ]);
+                throw new \RuntimeException('Papi: ' . $message . ' (' . ($data['error']['code'] ?? $statusCode) . ')');
+            }
+
+            return $data['data'] ?? [];
+        } catch (\Symfony\Contracts\HttpClient\Exception\ExceptionInterface $e) {
+            $this->logger->error('Papi Payment API: erreur réseau', [
+                'path' => $path,
                 'reference' => $reference,
                 'error' => $e->getMessage(),
             ]);

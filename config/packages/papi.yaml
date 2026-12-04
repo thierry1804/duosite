@@ -10,6 +10,11 @@ parameters:
     env(PAPI_WEBHOOK_SECRET): ''
     env(PAPI_API_BASE_URL): 'https://app.papi.mg/engine/api'
 
+    # Checkout dans l'app. '' = désactivé (lien hébergé Papi) ; 'api' = formulaire dans l'app + Payment API
+    # Papi (sandbox ou prod selon PAPI_API_KEY) ; 'local' = fausse page sans appel à Papi (ignoré en prod).
+    env(PAPI_CHECKOUT_MODE): ''
+    papi.checkout_mode: '%env(PAPI_CHECKOUT_MODE)%'
+
     papi.api_key: '%env(PAPI_API_KEY)%'
     papi.webhook_secret: '%env(PAPI_WEBHOOK_SECRET)%'
     papi.api_base_url: '%env(PAPI_API_BASE_URL)%'

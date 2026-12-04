@@ -1,0 +1,97 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Paiement - Duo Import MDG{% endblock %}
+
+{% block body %}
+<section class="py-5">
+    <div class="container" style="max-width: 560px;">
+        {% if canEditAmount %}
+            <div class="alert alert-warning small mb-3">
+                <strong>Mode test.</strong>
+                {% if apiMode %}Les paiements sont envoyés à l'API Papi (sandbox si la clé est une clé sandbox). Le montant est modifiable.{% else %}Simulation locale, aucun appel à Papi. Aucun argent réel n'est débité.{% endif %}
+            </div>
+        {% endif %}
+
+        {% for message in app.flashes('danger') %}
+            <div class="alert alert-danger">{{ message }}</div>
+        {% endfor %}
+
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h5 mb-3">Paiement sécurisé</h1>
+                <dl class="row small text-muted mb-4">
+                    <dt class="col-4">Référence</dt><dd class="col-8">{{ payment.reference }}</dd>
+                    <dt class="col-4">Client</dt><dd class="col-8">{{ payment.clientName }}</dd>
+                    <dt class="col-4">Description</dt><dd class="col-8">{{ payment.description }}</dd>
+                    {% if not canEditAmount %}
+                        <dt class="col-4">Montant</dt><dd class="col-8"><strong>{{ orderAmount|number_format(0, ',', ' ') }} Ar</strong></dd>
+                    {% endif %}
+                </dl>
+
+                <form method="post" id="pay-form">
+                    {% if canEditAmount %}
+                        <div class="mb-3">
+                            <label class="form-label" for="pay-amount">Somme à payer (Ar)</label>
+                            <input type="number" class="form-control" id="pay-amount" name="amount" min="{{ minAmount }}" step="1" value="{{ orderAmount }}" required>
+                            <div class="form-text">Montant de la commande: {{ orderAmount|number_format(0, ',', ' ') }} Ar. Minimum Papi: {{ minAmount }} Ar.</div>
+                        </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label class="form-label" for="pay-provider">Moyen de paiement</label>
+                        <select class="form-select" id="pay-provider" name="provider">
+                            {% for code, label in providers %}
+                                <option value="{{ code }}" data-phone="{{ testPhones[code] }}" {{ code == provider ? 'selected' }}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="pay-phone">Numéro de téléphone</label>
+                        <input type="tel" class="form-control" id="pay-phone" name="phone" value="{{ canEditAmount ? defaultPhone : '' }}" placeholder="03X XX XXX XX" required>
+                        {% if canEditAmount %}
+                            <div class="form-text">Numéros de test Papi: se terminent par 1 (succès), 2 (solde insuffisant), 3 (invalide), 4 (bloqué).</div>
+                        {% endif %}
+                    </div>
+
+                    {% if apiMode %}
+                        <div class="mb-3" id="orange-code-group" {{ provider != 'ORANGE_MONEY' ? 'hidden' }}>
+                            <label class="form-label" for="pay-code">Code temporaire Orange Money</label>
+                            <input type="text" class="form-control" id="pay-code" name="temporary_code" inputmode="numeric" autocomplete="off">
+                            <div class="form-text">Composez <strong>#144*3*3#</strong> sur votre téléphone Orange pour l'obtenir.</div>
+                        </div>
+                    {% else %}
+                        <fieldset class="mb-4">
+                            <legend class="form-label fs-6">Résultat à simuler</legend>
+                            {% for key, def in scenarios %}
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="scenario" id="sb-{{ key }}" value="{{ key }}" {{ loop.first ? 'checked' }}>
+                                    <label class="form-check-label" for="sb-{{ key }}">{{ def.label }}</label>
+                                </div>
+                            {% endfor %}
+                        </fieldset>
+                    {% endif %}
+
+                    <button type="submit" class="btn btn-primary w-100" id="pay-submit">Payer</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+<script>
+    (function () {
+        var provider = document.getElementById('pay-provider');
+        var phone = document.getElementById('pay-phone');
+        var group = document.getElementById('orange-code-group');
+        var testMode = {{ canEditAmount ? 'true' : 'false' }};
+        provider.addEventListener('change', function () {
+            if (testMode) { phone.value = this.selectedOptions[0].dataset.phone; }
+            if (group) { group.hidden = this.value !== 'ORANGE_MONEY'; }
+        });
+        document.getElementById('pay-form').addEventListener('submit', function () {
+            var b = document.getElementById('pay-submit');
+            b.disabled = true; b.textContent = 'Traitement…';
+        });
+    })();
+</script>
+{% endblock %}

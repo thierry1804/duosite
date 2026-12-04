@@ -1,0 +1,48 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}En attente de confirmation - Duo Import MDG{% endblock %}
+
+{% block body %}
+<section class="py-5">
+    <div class="container text-center" style="max-width: 520px;">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <div class="spinner-border text-primary mb-3" role="status" id="wait-spinner"></div>
+                <h1 class="h5" id="wait-title">Confirmez le paiement sur votre téléphone</h1>
+                <p class="text-muted mb-1" id="wait-text">
+                    Une demande de paiement {{ providerLabel }} vient d'être envoyée. Saisissez votre code PIN pour valider.
+                </p>
+                <p class="small text-muted">Référence: {{ payment.reference }}</p>
+                <div class="alert alert-danger d-none" id="wait-error"></div>
+                <a href="{{ path('app_papi_sandbox_pay', { token: token }) }}" class="btn btn-outline-secondary btn-sm d-none" id="wait-retry">Réessayer</a>
+            </div>
+        </div>
+    </div>
+</section>
+<script>
+    (function () {
+        var statusUrl = {{ path('app_papi_sandbox_status', { token: token })|json_encode|raw }};
+        var tries = 0;
+        function show(msg) {
+            document.getElementById('wait-spinner').classList.add('d-none');
+            var e = document.getElementById('wait-error');
+            e.textContent = msg; e.classList.remove('d-none');
+            document.getElementById('wait-retry').classList.remove('d-none');
+        }
+        function poll() {
+            tries++;
+            fetch(statusUrl, { headers: { 'Accept': 'application/json' } })
+                .then(function (r) { return r.json(); })
+                .then(function (d) {
+                    if (d.status === 'SUCCESS') { window.location.href = d.redirect || '/'; return; }
+                    if (d.status === 'FAILED') { show('Paiement refusé' + (d.message ? ': ' + d.message : '') + '.'); return; }
+                    if (d.status === 'ERROR') { show(d.message || 'Erreur de lecture du statut.'); return; }
+                    if (tries > 100) { show('Délai dépassé. Si vous avez validé, le paiement sera pris en compte automatiquement.'); return; }
+                    setTimeout(poll, 3000);
+                })
+                .catch(function () { setTimeout(poll, 5000); });
+        }
+        setTimeout(poll, 3000);
+    })();
+</script>
+{% endblock %}

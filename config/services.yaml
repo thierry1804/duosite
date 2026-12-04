@@ -118,6 +118,15 @@ services:
             $apiKey: '%papi.api_key%'
             $webhookSecret: '%papi.webhook_secret%'
             $apiBaseUrl: '%papi.api_base_url%'
+            $sandbox: '@App\Service\PapiSandbox'
+
+    # Checkout Papi dans l'app (PAPI_CHECKOUT_MODE=api|local). Voir App\Service\PapiSandbox.
+    App\Service\PapiSandbox:
+        arguments:
+            $webhookSecret: '%papi.webhook_secret%'
+            $appSecret: '%kernel.secret%'
+            $mode: '%papi.checkout_mode%'
+            $environment: '%kernel.environment%'
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
