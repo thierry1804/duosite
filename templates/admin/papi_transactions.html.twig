@@ -44,6 +44,12 @@
         </div>
     {% endif %}
 
+    <form method="post" action="{{ path('app_admin_papi_transactions_import') }}" class="d-flex flex-wrap gap-2 mb-3">
+        <input type="hidden" name="_token" value="{{ csrf_token('papi_import') }}">
+        <input type="text" name="reference" class="form-control w-auto flex-grow-1" placeholder="Réf. marchand copiée depuis Papi" aria-label="Réf. marchand" required>
+        <button type="submit" class="btn btn-outline-primary">Ajouter un paiement manquant</button>
+    </form>
+
     <div class="admin-card">
         <div class="admin-card-header">
             <h5 class="mb-0">Paiements reçus</h5>
@@ -58,6 +64,8 @@
                             <tr>
                                 <th>Date</th>
                                 <th>Client</th>
+                                <th>Méthode</th>
+                                <th>Numéro</th>
                                 <th>Montant</th>
                                 <th>Statut</th>
                                 <th>Réf. marchand</th>
@@ -69,23 +77,25 @@
                             {% for row in rows %}
                                 {% set payment = row.payment %}
                                 <tr>
-                                    <td>{{ row.paidAt ? row.paidAt|date('d/m/Y H:i') : '' }}</td>
-                                    <td>{{ payment.clientName|default('—') }}</td>
-                                    <td>{{ payment.amount is defined and payment.amount is not null ? payment.amount|number_format(0, ',', ' ') ~ ' Ar' : '—' }}</td>
+                                    <td>{{ payment.paidAt ? payment.paidAt|date('d/m/Y H:i') : '' }}</td>
+                                    <td>{{ payment.clientName ?: '—' }}</td>
+                                    <td>{{ payment.paymentMethod ? payment.paymentMethod|replace({'_': ' '}) : '—' }}</td>
+                                    <td>{{ payment.phone ?: '—' }}</td>
+                                    <td>{{ payment.amount is not null ? payment.amount|number_format(0, ',', ' ') ~ ' Ar' : '—' }}</td>
                                     <td>
-                                        {% if payment.paymentStatus == 'SUCCESS' %}
+                                        {% if payment.status == 'SUCCESS' %}
                                             Payé
-                                        {% elseif payment.paymentStatus == 'FAILED' %}
+                                        {% elseif payment.status == 'FAILED' %}
                                             Refusé
                                         {% else %}
                                             En attente
                                         {% endif %}
                                     </td>
-                                    <td>{{ row.reference }}</td>
-                                    <td>{{ payment.papiPaymentReference|default('—') }}</td>
+                                    <td>{{ payment.reference }}</td>
+                                    <td>{{ payment.papiReference ?: '—' }}</td>
                                     <td>
                                         {% if row.quoteId %}
-                                            <a href="{{ path('app_quote_view', {id: row.quoteId}) }}">{{ row.reference }}</a>
+                                            <a href="{{ path('app_quote_view', {id: row.quoteId}) }}">{{ payment.reference }}</a>
                                         {% else %}
                                             —
                                         {% endif %}

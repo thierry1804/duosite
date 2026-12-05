@@ -119,6 +119,7 @@ services:
             $webhookSecret: '%papi.webhook_secret%'
             $apiBaseUrl: '%papi.api_base_url%'
             $sandbox: '@App\Service\PapiSandbox'
+            $ledger: '@App\Repository\PapiPaymentRepository'
 
     # Checkout Papi dans l'app (PAPI_CHECKOUT_MODE=api|local). Voir App\Service\PapiSandbox.
     App\Service\PapiSandbox:

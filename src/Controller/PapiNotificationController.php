@@ -6,6 +6,7 @@ use App\Entity\ImportOrder;
 use App\Entity\Quote;
 use App\Entity\QuoteStatusHistory;
 use App\Repository\ImportOrderRepository;
+use App\Repository\PapiPaymentRepository;
 use App\Repository\QuoteRepository;
 use App\Service\ImportOrderTrackerService;
 use App\Service\PapiPaymentService;
@@ -36,6 +37,7 @@ class PapiNotificationController extends AbstractController
         ImportOrderTrackerService $importOrderTrackerService,
         QuoteRepository $quoteRepository,
         EntityManagerInterface $entityManager,
+        PapiPaymentRepository $papiPaymentRepository,
     ): JsonResponse {
         $rawBody = $request->getContent();
         $signatureHeader = $request->headers->get('X-Papi-Signature');
@@ -69,6 +71,8 @@ class PapiNotificationController extends AbstractController
         if (!is_string($merchantReference) || $merchantReference === '') {
             return new JsonResponse(['ok' => true], 200);
         }
+
+        $papiPaymentRepository->record($merchantReference, $data);
 
         $order = $importOrderRepository->findOneBy(['orderNumber' => $merchantReference]);
         if ($order instanceof ImportOrder) {

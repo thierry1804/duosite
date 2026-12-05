@@ -2,6 +2,7 @@
 
 namespace App\Service;
 
+use App\Repository\PapiPaymentRepository;
 use Psr\Log\LoggerInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
@@ -22,6 +23,7 @@ class PapiPaymentService
         private string $webhookSecret,
         private string $apiBaseUrl = 'https://app.papi.mg/engine/api',
         private ?PapiSandbox $sandbox = null,
+        private ?PapiPaymentRepository $ledger = null,
     ) {
     }
 
@@ -45,6 +47,10 @@ class PapiPaymentService
         ?string $failureUrl = null,
         ?string $provider = null,
     ): array {
+        if (!$this->sandbox?->isLocalSimulation()) {
+            $this->ledger?->record($reference, ['clientName' => $clientName, 'amount' => $amount]);
+        }
+
         if ($this->sandbox?->isEnabled()) {
             return $this->sandbox->createLink(
                 $amount,
@@ -142,7 +148,12 @@ class PapiPaymentService
             'notificationUrl' => $notificationUrl,
         ], static fn ($v) => $v !== null && $v !== '');
 
-        return $this->paymentApiRequest('POST', '/v1/payments', $reference, ['json' => $body]);
+        $this->ledger?->record($reference, ['clientName' => $clientName, 'amount' => $amount, 'phoneNumber' => $phoneNumber]);
+
+        $data = $this->paymentApiRequest('POST', '/v1/payments', $reference, ['json' => $body]);
+        $this->ledger?->record($reference, $data);
+
+        return $data;
     }
 
     /**

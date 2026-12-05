@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\User;
 use App\Repository\ImportOrderRepository;
+use App\Repository\PapiPaymentRepository;
 use App\Repository\QuoteRepository;
 use App\Service\PapiPaymentService;
 use App\Service\PapiSandbox;
@@ -23,6 +24,7 @@ class AdminPapiTransactionController extends AbstractController
         private ImportOrderRepository $importOrderRepository,
         private PapiPaymentService $papi,
         private PapiSandbox $sandbox,
+        private PapiPaymentRepository $ledger,
     ) {
     }
 
@@ -31,31 +33,62 @@ class AdminPapiTransactionController extends AbstractController
     {
         $this->denyAccessUnlessGranted('ROLE_ADMIN');
 
+        $this->synchronize();
         $quoteIds = $this->quoteRepository->mapIdsByQuoteNumber();
-        $payments = $this->papi->findKnownPayments(array_merge(
-            $this->quoteRepository->listQuoteNumbersByPaymentStatus(['pending', 'completed']),
-            $this->importOrderRepository->listOrderNumbers()
-        ));
 
         $rows = [];
-        foreach ($payments as $reference => $payment) {
+        foreach ($this->ledger->findPayments() as $payment) {
             $rows[] = [
-                'reference' => $reference,
                 'payment' => $payment,
-                'quoteId' => $quoteIds[$reference] ?? null,
-                'paidAt' => $this->paidAt($payment, null),
+                'quoteId' => $quoteIds[$payment->getReference()] ?? null,
             ];
         }
-
-        usort($rows, static function (array $a, array $b): int {
-            return ($b['paidAt']?->getTimestamp() ?? 0) <=> ($a['paidAt']?->getTimestamp() ?? 0);
-        });
 
         return $this->render('admin/papi_transactions.html.twig', [
             'rows' => $rows,
             'testResult' => $this->readTestResult((string) $request->query->get('testRef', '')),
             'checkoutReady' => $this->sandbox->isApiCheckout(),
         ]);
+    }
+
+    /** Ajoute au registre un paiement fait avant son existence ou en dehors du site. */
+    #[Route('/import', name: 'app_admin_papi_transactions_import', methods: ['POST'])]
+    public function import(Request $request): Response
+    {
+        $this->denyAccessUnlessGranted('ROLE_ADMIN');
+
+        if (!$this->isCsrfTokenValid('papi_import', (string) $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException('Jeton de formulaire invalide.');
+        }
+
+        $reference = trim((string) $request->request->get('reference', ''));
+        $payment = $reference === '' ? null : $this->papi->findKnownPayments([$reference])[$reference] ?? null;
+
+        if ($payment === null) {
+            $this->addFlash('danger', 'Papi ne connaît aucun paiement pour cette référence marchand.');
+        } else {
+            $this->ledger->record($reference, $payment);
+            $this->addFlash('success', sprintf('Paiement %s ajouté.', $reference));
+        }
+
+        return $this->redirectToRoute('app_admin_papi_transactions');
+    }
+
+    /** Relit chez Papi les références qui ne sont pas encore enregistrées comme payées. */
+    private function synchronize(): void
+    {
+        $references = array_diff(
+            array_merge(
+                $this->ledger->listUnsettledReferences(),
+                $this->quoteRepository->listQuoteNumbersByPaymentStatus(['pending', 'completed']),
+                $this->importOrderRepository->listOrderNumbers()
+            ),
+            $this->ledger->listSettledReferences()
+        );
+
+        foreach ($this->papi->findKnownPayments(array_values($references)) as $reference => $payment) {
+            $this->ledger->record((string) $reference, $payment);
+        }
     }
 
     #[Route('/test', name: 'app_admin_papi_transactions_test', methods: ['POST'])]
@@ -117,21 +150,6 @@ class AdminPapiTransactionController extends AbstractController
             'reference' => $testRef,
             'payment' => $payment,
         ];
-    }
-
-    private function paidAt(array $payment, ?\DateTimeImmutable $fallback): ?\DateTimeImmutable
-    {
-        $createdAt = $payment['createdAt'] ?? $payment['linkCreationDateTime'] ?? null;
-        if (is_numeric($createdAt)) {
-            $seconds = (int) $createdAt;
-            if ($seconds > 9999999999) {
-                $seconds = (int) floor($seconds / 1000);
-            }
-
-            return (new \DateTimeImmutable('@' . $seconds))->setTimezone(new \DateTimeZone(date_default_timezone_get()));
-        }
-
-        return $fallback;
     }
 
     /** @return array<string, mixed> */
