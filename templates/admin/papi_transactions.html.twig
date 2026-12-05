@@ -1,0 +1,102 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Transactions Papi - Administration{% endblock %}
+
+{% block breadcrumb %}
+    <li><span class="dropdown-item disabled" aria-current="page">Transactions Papi</span></li>
+{% endblock %}
+
+{% block body %}
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <h1 class="mb-0">Transactions Papi</h1>
+        <form method="post" action="{{ path('app_admin_papi_transactions_test') }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('papi_test') }}">
+            <button type="submit" class="btn btn-primary" {% if not checkoutReady %}disabled{% endif %}>
+                Paiement réel · 300 Ar
+            </button>
+        </form>
+    </div>
+
+    {% if not checkoutReady %}
+        <div class="alert alert-warning">
+            Le paiement sur le site est inactif. <code>PAPI_CHECKOUT_MODE</code> doit valoir <code>api</code>.
+        </div>
+    {% endif %}
+
+    {% if testResult %}
+        <div class="alert {{ testResult.payment.error ? 'alert-danger' : 'alert-secondary' }}">
+            <div>Test {{ testResult.reference }}</div>
+            {% if testResult.payment.error %}
+                <div>{{ testResult.payment.error }}</div>
+            {% else %}
+                {% set data = testResult.payment.data %}
+                <div>Statut Papi : <strong>{{ data.paymentStatus|default('inconnu') }}</strong></div>
+                {% if data.papiPaymentReference|default(null) %}
+                    <div>Référence Papi : {{ data.papiPaymentReference }}</div>
+                {% endif %}
+                {% if data.amount is defined and data.amount is not null %}
+                    <div>Montant : {{ data.amount|number_format(0, ',', ' ') }} Ar</div>
+                {% endif %}
+                {% if data.error|default(null) %}
+                    <div>{{ data.error.message|default('') }}</div>
+                {% endif %}
+            {% endif %}
+        </div>
+    {% endif %}
+
+    <div class="admin-card">
+        <div class="admin-card-header">
+            <h5 class="mb-0">Devis</h5>
+        </div>
+        <div class="admin-card-body">
+            {% if rows is empty %}
+                <p class="mb-0">Aucun devis en attente ou payé via Papi.</p>
+            {% else %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Devis</th>
+                                <th>Client</th>
+                                <th>Frais</th>
+                                <th>Statut</th>
+                                <th>Référence Papi</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in rows %}
+                                {% set quote = row.quote %}
+                                <tr>
+                                    <td>{{ quote.createdAt ? quote.createdAt|date('d/m/Y H:i') : '' }}</td>
+                                    <td>
+                                        <a href="{{ path('app_quote_view', {id: quote.id}) }}">{{ quote.quoteNumber }}</a>
+                                    </td>
+                                    <td>{{ quote.fullName }}</td>
+                                    <td>{{ row.fee|number_format(0, ',', ' ') }} Ar</td>
+                                    <td>
+                                        {{ quote.paymentStatus == 'completed' ? 'Payé' : 'En attente' }}
+                                        {% if row.live %}
+                                            <div class="small mt-1">
+                                                {% if row.live.error %}
+                                                    {{ row.live.error }}
+                                                {% else %}
+                                                    Papi : {{ row.live.data.paymentStatus|default('inconnu') }}
+                                                {% endif %}
+                                            </div>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ quote.transactionReference ?: '—' }}</td>
+                                    <td class="text-end">
+                                        <a class="btn btn-sm btn-outline-secondary" href="{{ path('app_admin_papi_transactions', {refresh: quote.id}) }}">Relire</a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

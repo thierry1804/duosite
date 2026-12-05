@@ -42,6 +42,11 @@
                     </a>
                 </li>
                 <li>
+                    <a href="{{ path('app_admin_papi_transactions') }}" class="{{ app.request.get('_route') starts with 'app_admin_papi_' ? 'active' : '' }}">
+                        <i data-lucide="credit-card"></i> <span>Transactions Papi</span>
+                    </a>
+                </li>
+                <li>
                     <a href="{{ path('app_admin_quote_settings') }}" class="{{ app.request.get('_route') == 'app_admin_quote_settings' ? 'active' : '' }}">
                         <i data-lucide="settings"></i> <span>Paramètres des devis</span>
                     </a>

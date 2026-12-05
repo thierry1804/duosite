@@ -292,6 +292,23 @@ class QuoteRepository extends ServiceEntityRepository
     }
 
     /**
+     * Devis dont les frais sont passés ou doivent passer par Papi.
+     *
+     * @return Quote[]
+     */
+    public function findWithPapiPayment(): array
+    {
+        return $this->createQueryBuilder('q')
+            ->leftJoin('q.items', 'i')
+            ->addSelect('i')
+            ->andWhere('q.paymentStatus IN (:statuses)')
+            ->setParameter('statuses', ['pending', 'completed'])
+            ->orderBy('q.createdAt', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
      * Charge un devis avec ses offres
      */
     public function loadWithOffers(int $id): ?Quote
