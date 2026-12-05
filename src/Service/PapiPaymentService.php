@@ -205,6 +205,87 @@ class PapiPaymentService
     }
 
     /**
+     * Paiements Papi existants parmi ces références marchandes.
+     * Les références inconnues de Papi sont absentes du résultat.
+     *
+     * @param list<string> $references
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public function findKnownPayments(array $references): array
+    {
+        $references = array_values(array_unique(array_filter(
+            $references,
+            static fn ($reference) => is_string($reference) && $reference !== ''
+        )));
+
+        $found = $this->requestPayments($references, '/v1/payments/');
+        $missing = array_values(array_diff($references, array_keys($found)));
+        foreach ($this->requestPayments($missing, '/payment-links/') as $reference => $payload) {
+            $found[$reference] = $payload;
+        }
+
+        return $found;
+    }
+
+    /**
+     * @param list<string> $references
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    private function requestPayments(array $references, string $prefix): array
+    {
+        if ($references === []) {
+            return [];
+        }
+
+        $responses = [];
+        foreach ($references as $reference) {
+            $responses[$reference] = $this->httpClient->request(
+                'GET',
+                $this->apiBaseUrl . $prefix . rawurlencode($reference),
+                [
+                    'headers' => [
+                        'Token' => $this->apiKey,
+                        'Accept' => 'application/json',
+                    ],
+                    'timeout' => 20,
+                ]
+            );
+        }
+
+        $found = [];
+        foreach ($responses as $reference => $response) {
+            try {
+                if ($response->getStatusCode() !== 200) {
+                    continue;
+                }
+                $data = $response->toArray(false);
+            } catch (\Throwable) {
+                continue;
+            }
+
+            $payload = $data['data'] ?? null;
+            if (!is_array($payload)) {
+                continue;
+            }
+
+            $status = $payload['paymentStatus'] ?? null;
+            if (!is_string($status) || $status === '') {
+                continue;
+            }
+
+            if (!isset($payload['reference']) && isset($payload['merchantPaymentReference'])) {
+                $payload['reference'] = $payload['merchantPaymentReference'];
+            }
+
+            $found[$reference] = $payload;
+        }
+
+        return $found;
+    }
+
+    /**
      * @param array<string, mixed> $options
      *
      * @return array<string, mixed>

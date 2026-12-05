@@ -57,23 +57,20 @@
                         <thead>
                             <tr>
                                 <th>Date</th>
-                                <th>Devis</th>
                                 <th>Client</th>
                                 <th>Montant</th>
                                 <th>Statut</th>
+                                <th>Réf. marchand</th>
                                 <th>Référence Papi</th>
+                                <th>Devis</th>
                             </tr>
                         </thead>
                         <tbody>
                             {% for row in rows %}
-                                {% set quote = row.quote %}
                                 {% set payment = row.payment %}
                                 <tr>
                                     <td>{{ row.paidAt ? row.paidAt|date('d/m/Y H:i') : '' }}</td>
-                                    <td>
-                                        <a href="{{ path('app_quote_view', {id: quote.id}) }}">{{ quote.quoteNumber }}</a>
-                                    </td>
-                                    <td>{{ payment.clientName|default(quote.fullName) }}</td>
+                                    <td>{{ payment.clientName|default('—') }}</td>
                                     <td>{{ payment.amount is defined and payment.amount is not null ? payment.amount|number_format(0, ',', ' ') ~ ' Ar' : '—' }}</td>
                                     <td>
                                         {% if payment.paymentStatus == 'SUCCESS' %}
@@ -84,7 +81,15 @@
                                             En attente
                                         {% endif %}
                                     </td>
-                                    <td>{{ payment.papiPaymentReference|default(quote.transactionReference ?: '—') }}</td>
+                                    <td>{{ row.reference }}</td>
+                                    <td>{{ payment.papiPaymentReference|default('—') }}</td>
+                                    <td>
+                                        {% if row.quoteId %}
+                                            <a href="{{ path('app_quote_view', {id: row.quoteId}) }}">{{ row.reference }}</a>
+                                        {% else %}
+                                            —
+                                        {% endif %}
+                                    </td>
                                 </tr>
                             {% endfor %}
                         </tbody>

@@ -321,4 +321,54 @@ class QuoteRepository extends ServiceEntityRepository
             ->getQuery()
             ->getOneOrNullResult();
     }
+
+    /**
+     * @return array<string, int> numéro de devis => id
+     */
+    public function mapIdsByQuoteNumber(): array
+    {
+        $rows = $this->createQueryBuilder('q')
+            ->select('q.id AS id', 'q.quoteNumber AS quoteNumber')
+            ->andWhere('q.quoteNumber IS NOT NULL')
+            ->getQuery()
+            ->getArrayResult();
+
+        $map = [];
+        foreach ($rows as $row) {
+            if (is_string($row['quoteNumber']) && $row['quoteNumber'] !== '') {
+                $map[$row['quoteNumber']] = (int) $row['id'];
+            }
+        }
+
+        return $map;
+    }
+
+    /**
+     * @param list<string> $statuses
+     *
+     * @return list<string>
+     */
+    public function listQuoteNumbersByPaymentStatus(array $statuses): array
+    {
+        if ($statuses === []) {
+            return [];
+        }
+
+        $rows = $this->createQueryBuilder('q')
+            ->select('q.quoteNumber AS quoteNumber')
+            ->andWhere('q.paymentStatus IN (:statuses)')
+            ->andWhere('q.quoteNumber IS NOT NULL')
+            ->setParameter('statuses', $statuses)
+            ->getQuery()
+            ->getArrayResult();
+
+        $numbers = [];
+        foreach ($rows as $row) {
+            if (is_string($row['quoteNumber']) && $row['quoteNumber'] !== '') {
+                $numbers[] = $row['quoteNumber'];
+            }
+        }
+
+        return $numbers;
+    }
 } 

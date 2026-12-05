@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\User;
+use App\Repository\ImportOrderRepository;
 use App\Repository\QuoteRepository;
 use App\Service\PapiPaymentService;
 use App\Service\PapiSandbox;
@@ -19,6 +20,7 @@ class AdminPapiTransactionController extends AbstractController
 
     public function __construct(
         private QuoteRepository $quoteRepository,
+        private ImportOrderRepository $importOrderRepository,
         private PapiPaymentService $papi,
         private PapiSandbox $sandbox,
     ) {
@@ -29,24 +31,25 @@ class AdminPapiTransactionController extends AbstractController
     {
         $this->denyAccessUnlessGranted('ROLE_ADMIN');
 
+        $quoteIds = $this->quoteRepository->mapIdsByQuoteNumber();
+        $payments = $this->papi->findKnownPayments(array_merge(
+            $this->quoteRepository->listQuoteNumbersByPaymentStatus(['pending', 'completed']),
+            $this->importOrderRepository->listOrderNumbers()
+        ));
+
         $rows = [];
-        foreach ($this->quoteRepository->findWithPapiPayment() as $quote) {
-            $reference = $quote->getQuoteNumber();
-            if ($reference === null || $reference === '') {
-                continue;
-            }
-
-            $payment = $this->papi->findKnownPayment($reference);
-            if ($payment === null) {
-                continue;
-            }
-
+        foreach ($payments as $reference => $payment) {
             $rows[] = [
-                'quote' => $quote,
+                'reference' => $reference,
                 'payment' => $payment,
-                'paidAt' => $this->paidAt($payment, $quote->getCreatedAt()),
+                'quoteId' => $quoteIds[$reference] ?? null,
+                'paidAt' => $this->paidAt($payment, null),
             ];
         }
+
+        usort($rows, static function (array $a, array $b): int {
+            return ($b['paidAt']?->getTimestamp() ?? 0) <=> ($a['paidAt']?->getTimestamp() ?? 0);
+        });
 
         return $this->render('admin/papi_transactions.html.twig', [
             'rows' => $rows,

@@ -42,4 +42,25 @@ class ImportOrderRepository extends ServiceEntityRepository
             ->getQuery()
             ->getSingleScalarResult();
     }
+
+    /**
+     * @return list<string>
+     */
+    public function listOrderNumbers(): array
+    {
+        $rows = $this->createQueryBuilder('o')
+            ->select('o.orderNumber AS orderNumber')
+            ->andWhere('o.orderNumber IS NOT NULL')
+            ->getQuery()
+            ->getArrayResult();
+
+        $numbers = [];
+        foreach ($rows as $row) {
+            if (is_string($row['orderNumber']) && $row['orderNumber'] !== '') {
+                $numbers[] = $row['orderNumber'];
+            }
+        }
+
+        return $numbers;
+    }
 }
