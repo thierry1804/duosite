@@ -33,6 +33,10 @@ class SiteContactSettings
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $mapEmbedUrl = null;
 
+    /** null : suivre PAPI_CHECKOUT_MODE. hosted | api | local une fois choisi dans l'admin. */
+    #[ORM\Column(length: 16, nullable: true)]
+    private ?string $papiCheckoutMode = null;
+
     /** @var Collection<int, ContactPhone> */
     #[ORM\OneToMany(mappedBy: 'settings', targetEntity: ContactPhone::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
     #[ORM\OrderBy(['position' => 'ASC'])]
@@ -246,6 +250,18 @@ class SiteContactSettings
             $this->socialLinks->add($socialLink);
             $socialLink->setSettings($this);
         }
+
+        return $this;
+    }
+
+    public function getPapiCheckoutMode(): ?string
+    {
+        return $this->papiCheckoutMode;
+    }
+
+    public function setPapiCheckoutMode(?string $papiCheckoutMode): self
+    {
+        $this->papiCheckoutMode = $papiCheckoutMode;
 
         return $this;
     }

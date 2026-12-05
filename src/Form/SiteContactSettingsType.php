@@ -4,6 +4,7 @@ namespace App\Form;
 
 use App\Entity\SiteContactSettings;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\CollectionType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
@@ -50,6 +51,16 @@ class SiteContactSettingsType extends AbstractType
                     new Url(['message' => 'URL de carte invalide.']),
                 ],
                 'attr' => ['class' => 'form-control', 'placeholder' => 'https://www.google.com/maps/embed?...'],
+            ])
+            ->add('papiCheckoutMode', ChoiceType::class, [
+                'label' => 'Checkout Papi',
+                'choices' => [
+                    'Lien hébergé Papi' => 'hosted',
+                    'Paiement sur le site (API Papi)' => 'api',
+                    'Simulation locale' => 'local',
+                ],
+                'help' => 'Paiement sur le site : le client reste ici et l’appel part vers l’API Papi. La simulation locale est ignorée en production.',
+                'attr' => ['class' => 'form-select'],
             ])
             ->add('phones', CollectionType::class, [
                 'entry_type' => ContactPhoneType::class,

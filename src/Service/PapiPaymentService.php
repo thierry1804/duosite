@@ -156,6 +156,55 @@ class PapiPaymentService
     }
 
     /**
+     * Paiement connu de Papi pour cette référence marchand, ou null s'il n'existe pas.
+     * Essaie le paiement direct, puis le lien de paiement. Un lien jamais payé ne compte pas.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function findKnownPayment(string $reference): ?array
+    {
+        foreach ([
+            '/v1/payments/' . rawurlencode($reference),
+            '/payment-links/' . rawurlencode($reference),
+        ] as $path) {
+            try {
+                $response = $this->httpClient->request('GET', $this->apiBaseUrl . $path, [
+                    'headers' => [
+                        'Token' => $this->apiKey,
+                        'Accept' => 'application/json',
+                    ],
+                ]);
+            } catch (\Symfony\Contracts\HttpClient\Exception\ExceptionInterface $e) {
+                $this->logger->error('Papi: erreur réseau lors de la lecture d\'un paiement', [
+                    'path' => $path,
+                    'reference' => $reference,
+                    'error' => $e->getMessage(),
+                ]);
+                continue;
+            }
+
+            if ($response->getStatusCode() !== 200) {
+                continue;
+            }
+
+            $data = $response->toArray(false);
+            $payload = $data['data'] ?? null;
+            if (!is_array($payload)) {
+                continue;
+            }
+
+            $status = $payload['paymentStatus'] ?? null;
+            if (!is_string($status) || $status === '') {
+                continue;
+            }
+
+            return $payload;
+        }
+
+        return null;
+    }
+
+    /**
      * @param array<string, mixed> $options
      *
      * @return array<string, mixed>

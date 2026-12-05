@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Form\SiteContactSettingsType;
 use App\Repository\SiteContactSettingsRepository;
+use App\Service\PapiSandbox;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -17,7 +18,8 @@ class AdminSiteContactController extends AbstractController
     public function edit(
         Request $request,
         SiteContactSettingsRepository $repository,
-        EntityManagerInterface $entityManager
+        EntityManagerInterface $entityManager,
+        PapiSandbox $sandbox,
     ): Response {
         $this->denyAccessUnlessGranted('ROLE_ADMIN');
 
@@ -26,6 +28,11 @@ class AdminSiteContactController extends AbstractController
         $settings->ensureDefaultOpeningHours();
         if ($settings->getOpeningHours()->count() > $hoursBefore) {
             $entityManager->flush();
+        }
+
+        if ($settings->getPapiCheckoutMode() === null) {
+            $envMode = $sandbox->envCheckoutMode();
+            $settings->setPapiCheckoutMode($envMode === '' ? 'hosted' : $envMode);
         }
 
         $form = $this->createForm(SiteContactSettingsType::class, $settings);

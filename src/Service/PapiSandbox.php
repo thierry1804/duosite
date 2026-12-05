@@ -2,6 +2,7 @@
 
 namespace App\Service;
 
+use App\Repository\SiteContactSettingsRepository;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 /**
@@ -36,8 +37,9 @@ class PapiSandbox
         'AIRTEL_MONEY' => '0331230001',
     ];
 
-    private string $mode;
+    private string $envMode;
     private bool $isProd;
+    private ?string $resolvedMode = null;
 
     public function __construct(
         private UrlGeneratorInterface $urlGenerator,
@@ -45,31 +47,33 @@ class PapiSandbox
         private string $appSecret,
         string $mode,
         string $environment,
+        private ?SiteContactSettingsRepository $settingsRepository = null,
     ) {
         $this->isProd = $environment === 'prod';
-        $mode = strtolower(trim($mode));
-        $this->mode = match (true) {
-            $mode === 'api' => 'api',
-            $mode === 'local' && !$this->isProd => 'local',
-            default => '',
-        };
+        $this->envMode = $mode;
+    }
+
+    /** Mode issu de l'environnement, sans le réglage admin. */
+    public function envCheckoutMode(): string
+    {
+        return $this->normalize($this->envMode);
     }
 
     public function isEnabled(): bool
     {
-        return $this->mode !== '';
+        return $this->resolveMode() !== '';
     }
 
     /** Fausse page locale, aucun appel à Papi. */
     public function isLocalSimulation(): bool
     {
-        return $this->mode === 'local';
+        return $this->resolveMode() === 'local';
     }
 
     /** Formulaire dans l'app + vraie Payment API Papi. */
     public function isApiCheckout(): bool
     {
-        return $this->mode === 'api';
+        return $this->resolveMode() === 'api';
     }
 
     /** Montant libre pour les tests : jamais en production. */
@@ -216,5 +220,33 @@ class PapiSandbox
     private function sign(string $encoded): string
     {
         return hash_hmac('sha256', $encoded, $this->appSecret);
+    }
+
+    private function resolveMode(): string
+    {
+        if ($this->resolvedMode !== null) {
+            return $this->resolvedMode;
+        }
+
+        $raw = $this->envMode;
+        if ($this->settingsRepository !== null) {
+            $stored = $this->settingsRepository->getSettings()->getPapiCheckoutMode();
+            if ($stored !== null && $stored !== '') {
+                $raw = $stored;
+            }
+        }
+
+        return $this->resolvedMode = $this->normalize($raw);
+    }
+
+    private function normalize(string $mode): string
+    {
+        $mode = strtolower(trim($mode));
+
+        return match (true) {
+            $mode === 'api' => 'api',
+            $mode === 'local' && !$this->isProd => 'local',
+            default => '',
+        };
     }
 }

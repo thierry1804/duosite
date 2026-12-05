@@ -34,6 +34,20 @@
 
     {{ form_errors(form) }}
 
+    <div class="admin-card mb-3" id="papi-checkout">
+        <div class="admin-card-header">
+            <h5 class="mb-0">Paiement Papi</h5>
+        </div>
+        <div class="admin-card-body">
+            <div class="mb-0">
+                {{ form_label(form.papiCheckoutMode) }}
+                {{ form_widget(form.papiCheckoutMode) }}
+                {{ form_help(form.papiCheckoutMode) }}
+                {{ form_errors(form.papiCheckoutMode) }}
+            </div>
+        </div>
+    </div>
+
     <div class="row g-3 align-items-start">
         <div class="col-12 col-lg-6">
             <div class="admin-card">

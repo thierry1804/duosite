@@ -4,7 +4,6 @@ namespace App\Controller;
 
 use App\Entity\User;
 use App\Repository\QuoteRepository;
-use App\Repository\QuoteSettingsRepository;
 use App\Service\PapiPaymentService;
 use App\Service\PapiSandbox;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -16,12 +15,10 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 #[Route('/admin/papi-transactions')]
 class AdminPapiTransactionController extends AbstractController
 {
-    private const FREE_ITEMS = 2;
     private const TEST_AMOUNT = 300;
 
     public function __construct(
         private QuoteRepository $quoteRepository,
-        private QuoteSettingsRepository $quoteSettingsRepository,
         private PapiPaymentService $papi,
         private PapiSandbox $sandbox,
     ) {
@@ -32,21 +29,22 @@ class AdminPapiTransactionController extends AbstractController
     {
         $this->denyAccessUnlessGranted('ROLE_ADMIN');
 
-        $quotes = $this->quoteRepository->findWithPapiPayment();
-        $itemPrice = $this->quoteSettingsRepository->getSettings()->getItemPrice();
-        $refreshId = $request->query->getInt('refresh');
         $rows = [];
-
-        foreach ($quotes as $quote) {
-            $paidItems = max(0, $quote->getItems()->count() - self::FREE_ITEMS);
-            $live = null;
-            if ($refreshId > 0 && $quote->getId() === $refreshId && $quote->getQuoteNumber()) {
-                $live = $this->readPayment($quote->getQuoteNumber());
+        foreach ($this->quoteRepository->findWithPapiPayment() as $quote) {
+            $reference = $quote->getQuoteNumber();
+            if ($reference === null || $reference === '') {
+                continue;
             }
+
+            $payment = $this->papi->findKnownPayment($reference);
+            if ($payment === null) {
+                continue;
+            }
+
             $rows[] = [
                 'quote' => $quote,
-                'fee' => $paidItems * $itemPrice,
-                'live' => $live,
+                'payment' => $payment,
+                'paidAt' => $this->paidAt($payment, $quote->getCreatedAt()),
             ];
         }
 
@@ -67,7 +65,7 @@ class AdminPapiTransactionController extends AbstractController
         }
 
         if (!$this->sandbox->isApiCheckout()) {
-            $this->addFlash('danger', 'PAPI_CHECKOUT_MODE doit être api pour ouvrir le paiement sur le site.');
+            $this->addFlash('danger', 'Activez « Paiement sur le site (API Papi) » dans Coordonnées du site.');
 
             return $this->redirectToRoute('app_admin_papi_transactions');
         }
@@ -116,6 +114,21 @@ class AdminPapiTransactionController extends AbstractController
             'reference' => $testRef,
             'payment' => $payment,
         ];
+    }
+
+    private function paidAt(array $payment, ?\DateTimeImmutable $fallback): ?\DateTimeImmutable
+    {
+        $createdAt = $payment['createdAt'] ?? $payment['linkCreationDateTime'] ?? null;
+        if (is_numeric($createdAt)) {
+            $seconds = (int) $createdAt;
+            if ($seconds > 9999999999) {
+                $seconds = (int) floor($seconds / 1000);
+            }
+
+            return (new \DateTimeImmutable('@' . $seconds))->setTimezone(new \DateTimeZone(date_default_timezone_get()));
+        }
+
+        return $fallback;
     }
 
     /** @return array<string, mixed> */
