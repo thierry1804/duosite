@@ -282,6 +282,13 @@ class FulfillmentCase
         return $this;
     }
 
+    public function removeLine(FulfillmentLine $line): self
+    {
+        $this->lines->removeElement($line);
+
+        return $this;
+    }
+
     /**
      * @return Collection<int, FulfillmentShipment>
      */

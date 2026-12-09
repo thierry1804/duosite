@@ -39,6 +39,8 @@ class FulfillmentService
     {
         $existing = $this->cases->findOneByQuote($quote);
         if ($existing instanceof FulfillmentCase) {
+            $this->alignQuoteLines($existing, $quote);
+
             return $existing;
         }
 
@@ -58,17 +60,8 @@ class FulfillmentService
         $methods = $quote->getShippingMethod();
         $case->setPreferredMode($this->normalizeMode($methods[0] ?? null));
 
-        $items = $quote->getItems();
-        if ($items->isEmpty()) {
-            $case->addLine($this->newLine('Commande', 1));
-        } else {
-            foreach ($items as $item) {
-                $label = trim((string) $item->getDescription());
-                if ($label === '') {
-                    $label = (string) ($item->getOtherProductType() ?: $item->getProductType() ?: 'Article');
-                }
-                $case->addLine($this->newLine(mb_substr($label, 0, 180), max(1, (int) $item->getQuantity())));
-            }
+        foreach ($this->quoteLineSpecs($quote) as $spec) {
+            $case->addLine($this->newLine($spec['label'], $spec['quantity']));
         }
 
         $this->seed($case, $floor, $this->quoteMilestoneDate($quote, $floor));
@@ -123,10 +116,36 @@ class FulfillmentService
     {
         $line = $this->requireLine($case, $lineId, SupplyChain::present($case->snapshot())['purchaseLineIds']);
         $before = SupplyChain::current($case->snapshot());
-        $line->setPurchased(true);
-        $line->setPurchasedAt($date);
-        $line->setSupplierReference($this->blankToNull($supplierReference));
-        $line->setExpectedWarehouseOn($expected);
+        $this->markPurchased($line, $date, $supplierReference, $expected);
+        $this->commit($case, $before);
+    }
+
+    /**
+     * @param array<int|string, mixed> $rows
+     */
+    public function purchaseBatch(FulfillmentCase $case, array $rows): void
+    {
+        $allowed = SupplyChain::present($case->snapshot())['purchaseLineIds'];
+        $before = SupplyChain::current($case->snapshot());
+        $count = 0;
+        foreach ($rows as $lineId => $row) {
+            if (!is_array($row) || trim((string) ($row['date'] ?? '')) === '') {
+                continue;
+            }
+            $id = (int) $lineId;
+            $line = $this->requireLine($case, $id, $allowed);
+            $expected = trim((string) ($row['expected'] ?? ''));
+            $this->markPurchased(
+                $line,
+                $this->parseDay((string) $row['date']),
+                isset($row['supplierReference']) ? (string) $row['supplierReference'] : null,
+                $expected === '' ? null : $this->parseDay($expected)
+            );
+            ++$count;
+        }
+        if ($count === 0) {
+            throw new \InvalidArgumentException('Indiquez la date d\'achat d\'au moins un article.');
+        }
         $this->commit($case, $before);
     }
 
@@ -477,6 +496,150 @@ class FulfillmentService
         }
 
         return $order->getUpdatedAt() ?? $order->getCreatedAt() ?? new \DateTimeImmutable();
+    }
+
+    /**
+     * @return list<array{key: string, label: string, quantity: int}>
+     */
+    private function quoteLineSpecs(Quote $quote): array
+    {
+        $accepted = $this->acceptedSpecs($quote);
+        if ($accepted !== []) {
+            return $accepted;
+        }
+
+        $specs = [];
+        foreach ($quote->getItems() as $item) {
+            $label = SupplyChain::articleName((string) ($item->getDescription() ?: $item->getOtherProductType() ?: $item->getProductType() ?: 'Article'));
+            $specs[] = [
+                'key' => mb_strtolower($label),
+                'label' => $label,
+                'quantity' => max(1, (int) $item->getQuantity()),
+            ];
+        }
+        if ($specs === []) {
+            $specs[] = ['key' => 'commande', 'label' => 'Commande', 'quantity' => 1];
+        }
+
+        return $specs;
+    }
+
+    /**
+     * Lignes encore présentes sur l'offre acceptée. Tableau vide s'il n'y a pas d'offre acceptée.
+     *
+     * @return list<array{key: string, label: string, quantity: int}>
+     */
+    private function acceptedSpecs(Quote $quote): array
+    {
+        $offer = null;
+        foreach ($quote->getOffers() as $candidate) {
+            if ($candidate->getStatus() === 'accepted') {
+                $offer = $candidate;
+            }
+        }
+        if ($offer === null) {
+            return [];
+        }
+
+        $specs = [];
+        foreach ($offer->getProductProposals() as $proposal) {
+            $item = $proposal->getQuoteItem();
+            if ($item === null) {
+                continue;
+            }
+            $label = SupplyChain::articleName((string) ($item->getDescription() ?: $item->getOtherProductType() ?: $item->getProductType() ?: 'Article'));
+            $specs[] = [
+                'key' => mb_strtolower($label),
+                'label' => $label,
+                'quantity' => max(1, (int) $item->getQuantity()),
+            ];
+        }
+
+        return $specs;
+    }
+
+    private function alignQuoteLines(FulfillmentCase $case, Quote $quote): void
+    {
+        $specs = $this->acceptedSpecs($quote);
+        if ($specs === []) {
+            $changed = false;
+            foreach ($case->getLines() as $line) {
+                $clean = SupplyChain::articleName($line->getLabel());
+                if ($clean !== $line->getLabel()) {
+                    $line->setLabel($clean);
+                    $changed = true;
+                }
+            }
+            if ($changed) {
+                $this->entityManager->flush();
+            }
+
+            return;
+        }
+
+        $used = [];
+        $changed = false;
+        foreach ($case->getLines()->toArray() as $line) {
+            $key = mb_strtolower(SupplyChain::articleName($line->getLabel()));
+            $match = null;
+            foreach ($specs as $index => $spec) {
+                if (!isset($used[$index]) && $spec['key'] === $key) {
+                    $match = $index;
+                    break;
+                }
+            }
+            if ($match === null) {
+                if ($this->lineStarted($line)) {
+                    continue;
+                }
+                $case->removeLine($line);
+                $this->entityManager->remove($line);
+                $changed = true;
+                continue;
+            }
+            $used[$match] = true;
+            if ($line->getLabel() !== $specs[$match]['label']) {
+                $line->setLabel($specs[$match]['label']);
+                $changed = true;
+            }
+            if (!$line->isPurchased() && $line->getQuantity() !== $specs[$match]['quantity']) {
+                $line->setQuantity($specs[$match]['quantity']);
+                $changed = true;
+            }
+        }
+        foreach ($specs as $index => $spec) {
+            if (isset($used[$index])) {
+                continue;
+            }
+            $case->addLine($this->newLine($spec['label'], $spec['quantity']));
+            $changed = true;
+        }
+        if ($changed) {
+            $this->entityManager->flush();
+        }
+    }
+
+    private function lineStarted(FulfillmentLine $line): bool
+    {
+        return $line->isPurchased() || $line->isReceived() || $line->isWarehoused() || $line->getShipment() !== null;
+    }
+
+    private function markPurchased(FulfillmentLine $line, \DateTimeImmutable $date, ?string $supplierReference, ?\DateTimeImmutable $expected): void
+    {
+        $line->setPurchased(true);
+        $line->setPurchasedAt($date);
+        $line->setSupplierReference($this->blankToNull($supplierReference));
+        $line->setExpectedWarehouseOn($expected);
+    }
+
+    private function parseDay(string $value): \DateTimeImmutable
+    {
+        $date = \DateTimeImmutable::createFromFormat('!Y-m-d', trim($value));
+        if (!$date instanceof \DateTimeImmutable) {
+            throw new \InvalidArgumentException('Indiquez une date valide.');
+        }
+
+        return $date;
     }
 
     private function newLine(string $label, int $quantity): FulfillmentLine

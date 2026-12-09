@@ -206,6 +206,28 @@ final class SupplyChain
         return $position === false ? -1 : (int) $position;
     }
 
+    public static function articleName(string $label): string
+    {
+        $name = preg_replace('#https?://\S+#iu', "\n", $label) ?? $label;
+        $lines = preg_split('/\R/u', $name) ?: [];
+        $first = '';
+        foreach ($lines as $line) {
+            $line = trim(preg_replace('/\s+/u', ' ', $line) ?? $line);
+            if ($line !== '') {
+                $first = trim($line, " \t\n\r\0\x0B-—·");
+                break;
+            }
+        }
+        if ($first === '') {
+            return 'Article';
+        }
+        if (mb_strlen($first) > 140) {
+            return mb_substr($first, 0, 137).'…';
+        }
+
+        return $first;
+    }
+
     public static function modeLabel(?string $mode): ?string
     {
         if ($mode === null || $mode === '') {

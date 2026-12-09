@@ -25,97 +25,129 @@
                     {% include 'supply_chain/_timeline.html.twig' with { supplyChain: supplyChain } %}
                 </div>
                 <div class="col-lg-8">
-                    <div class="table-responsive mb-4">
+                    <div class="table-responsive mb-3">
                         <table class="table table-sm align-middle mb-0">
                             <thead>
                                 <tr>
                                     <th>Article</th>
-                                    <th class="text-end">Qté</th>
-                                    <th>Étape</th>
-                                    <th>Fournisseur</th>
+                                    <th class="text-end" style="width: 4.5rem;">Qté</th>
+                                    <th style="width: 11rem;">Étape</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {% for line in supplyChain.lines %}
                                     <tr>
-                                        <td>{{ line.label }}</td>
+                                        <td>
+                                            {{ line.label }}
+                                            {% if line.supplierReference %}
+                                                <span class="d-block text-muted">{{ line.supplierReference }}</span>
+                                            {% endif %}
+                                        </td>
                                         <td class="text-end">
                                             {{ line.quantity }}
                                             {% if line.quantityReceived is not null and line.quantityReceived != line.quantity %}
-                                                <span class="text-muted">(reçu {{ line.quantityReceived }})</span>
+                                                <span class="d-block text-muted">reçu {{ line.quantityReceived }}</span>
                                             {% endif %}
                                         </td>
                                         <td>{{ line.stage }}{% if line.inspection == 'issue' %} — écart{% endif %}</td>
-                                        <td>{{ line.supplierReference ?? '—' }}</td>
                                     </tr>
                                 {% endfor %}
                             </tbody>
                         </table>
                     </div>
 
-                    {% for line in supplyChain.lines %}
-                        {% if line.id in supplyChain.purchaseLineIds %}
-                            <form method="post" action="{{ path('app_admin_supply_chain_purchase', { id: fulfillment.id }) }}" class="border-top pt-3 mb-3">
-                                <input type="hidden" name="_token" value="{{ csrf_token('supply' ~ fulfillment.id) }}">
-                                <input type="hidden" name="line" value="{{ line.id }}">
-                                <p class="mb-2"><strong>Achat — {{ line.label }}</strong></p>
-                                <div class="row g-2">
-                                    <div class="col-md-3">
-                                        <label class="form-label">Date</label>
-                                        <input class="form-control" type="date" name="date" required>
+                    {% if supplyChain.purchaseLineIds is not empty %}
+                        <form method="post" action="{{ path('app_admin_supply_chain_purchase', { id: fulfillment.id }) }}" class="border-top pt-3 mb-3">
+                            <input type="hidden" name="_token" value="{{ csrf_token('supply' ~ fulfillment.id) }}">
+                            <p class="mb-2"><strong>Enregistrer les achats</strong></p>
+                            <div class="table-responsive">
+                                <table class="table table-sm align-middle mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Article</th>
+                                            <th class="text-end" style="width: 3.5rem;">Qté</th>
+                                            <th style="width: 9.5rem;">Date</th>
+                                            <th>Réf. fournisseur</th>
+                                            <th style="width: 9.5rem;">Dépôt prévu</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for line in supplyChain.lines %}
+                                            {% if line.id in supplyChain.purchaseLineIds %}
+                                                <tr>
+                                                    <td>{{ line.label }}</td>
+                                                    <td class="text-end">{{ line.quantity }}</td>
+                                                    <td><input class="form-control form-control-sm" type="date" name="purchase[{{ line.id }}][date]" value="{{ 'now'|date('Y-m-d') }}"></td>
+                                                    <td><input class="form-control form-control-sm" type="text" name="purchase[{{ line.id }}][supplierReference]" maxlength="100"></td>
+                                                    <td><input class="form-control form-control-sm" type="date" name="purchase[{{ line.id }}][expected]"></td>
+                                                </tr>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            <button class="btn btn-primary" type="submit">Enregistrer les achats</button>
+                        </form>
+                    {% endif %}
+
+                    {% if supplyChain.receiveLineIds is not empty %}
+                        {% for line in supplyChain.lines %}
+                            {% if line.id in supplyChain.receiveLineIds %}
+                                <form method="post" action="{{ path('app_admin_supply_chain_receive', { id: fulfillment.id }) }}" class="border-top pt-3 mb-3">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('supply' ~ fulfillment.id) }}">
+                                    <input type="hidden" name="line" value="{{ line.id }}">
+                                    <div class="row g-2 align-items-end">
+                                        <div class="col-md-5">
+                                            <strong>Réception</strong>
+                                            <span class="d-block">{{ line.label }} <span class="text-muted">× {{ line.quantity }}</span></span>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">Date</label>
+                                            <input class="form-control form-control-sm" type="date" name="date" value="{{ 'now'|date('Y-m-d') }}" required>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="form-label">Qté reçue</label>
+                                            <input class="form-control form-control-sm" type="number" name="quantity" min="1" max="{{ line.quantity }}" value="{{ line.quantity }}" required>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <button class="btn btn-primary btn-sm" type="submit">Enregistrer</button>
+                                        </div>
                                     </div>
-                                    <div class="col-md-5">
-                                        <label class="form-label">Référence fournisseur</label>
-                                        <input class="form-control" type="text" name="supplierReference" maxlength="100">
+                                </form>
+                            {% endif %}
+                        {% endfor %}
+                    {% endif %}
+
+                    {% if supplyChain.warehouseLineIds is not empty %}
+                        {% for line in supplyChain.lines %}
+                            {% if line.id in supplyChain.warehouseLineIds %}
+                                <form method="post" action="{{ path('app_admin_supply_chain_warehouse', { id: fulfillment.id }) }}" class="border-top pt-3 mb-3">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('supply' ~ fulfillment.id) }}">
+                                    <input type="hidden" name="line" value="{{ line.id }}">
+                                    <div class="row g-2 align-items-end">
+                                        <div class="col-md-5">
+                                            <strong>Dépôt</strong>
+                                            <span class="d-block">{{ line.label }} <span class="text-muted">× {{ line.quantity }}</span></span>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">Date</label>
+                                            <input class="form-control form-control-sm" type="date" name="date" value="{{ 'now'|date('Y-m-d') }}" required>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="form-label">Contrôle</label>
+                                            <select class="form-select form-select-sm" name="inspection" required>
+                                                <option value="ok">Conforme</option>
+                                                <option value="issue">Écart</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <button class="btn btn-primary btn-sm" type="submit">Enregistrer</button>
+                                        </div>
                                     </div>
-                                    <div class="col-md-4">
-                                        <label class="form-label">Arrivée dépôt prévue</label>
-                                        <input class="form-control" type="date" name="expected">
-                                    </div>
-                                </div>
-                                <button class="btn btn-primary mt-3" type="submit">Enregistrer l'achat</button>
-                            </form>
-                        {% endif %}
-                        {% if line.id in supplyChain.receiveLineIds %}
-                            <form method="post" action="{{ path('app_admin_supply_chain_receive', { id: fulfillment.id }) }}" class="border-top pt-3 mb-3">
-                                <input type="hidden" name="_token" value="{{ csrf_token('supply' ~ fulfillment.id) }}">
-                                <input type="hidden" name="line" value="{{ line.id }}">
-                                <p class="mb-2"><strong>Réception fournisseur — {{ line.label }}</strong></p>
-                                <div class="row g-2">
-                                    <div class="col-md-4">
-                                        <label class="form-label">Date</label>
-                                        <input class="form-control" type="date" name="date" required>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <label class="form-label">Quantité reçue (sur {{ line.quantity }})</label>
-                                        <input class="form-control" type="number" name="quantity" min="1" max="{{ line.quantity }}" value="{{ line.quantity }}" required>
-                                    </div>
-                                </div>
-                                <button class="btn btn-primary mt-3" type="submit">Enregistrer la réception</button>
-                            </form>
-                        {% endif %}
-                        {% if line.id in supplyChain.warehouseLineIds %}
-                            <form method="post" action="{{ path('app_admin_supply_chain_warehouse', { id: fulfillment.id }) }}" class="border-top pt-3 mb-3">
-                                <input type="hidden" name="_token" value="{{ csrf_token('supply' ~ fulfillment.id) }}">
-                                <input type="hidden" name="line" value="{{ line.id }}">
-                                <p class="mb-2"><strong>Entrée au dépôt — {{ line.label }}</strong></p>
-                                <div class="row g-2">
-                                    <div class="col-md-4">
-                                        <label class="form-label">Date</label>
-                                        <input class="form-control" type="date" name="date" required>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <label class="form-label">Contrôle</label>
-                                        <select class="form-select" name="inspection" required>
-                                            <option value="ok">Conforme</option>
-                                            <option value="issue">Écart</option>
-                                        </select>
-                                    </div>
-                                </div>
-                                <button class="btn btn-primary mt-3" type="submit">Enregistrer l'entrée au dépôt</button>
-                            </form>
-                        {% endif %}
-                    {% endfor %}
+                                </form>
+                            {% endif %}
+                        {% endfor %}
+                    {% endif %}
 
                     {% if supplyChain.departLineIds is not empty %}
                         <form method="post" action="{{ path('app_admin_supply_chain_depart', { id: fulfillment.id }) }}" class="border-top pt-3 mb-3">

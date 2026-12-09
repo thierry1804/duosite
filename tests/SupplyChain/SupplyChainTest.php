@@ -174,6 +174,13 @@ class SupplyChainTest extends TestCase
      * @param array<string, mixed> $extra
      * @return array<string, mixed>
      */
+    public function testArticleNameDropsTheProductUrl(): void
+    {
+        $name = SupplyChain::articleName("Écouteurs Bluetooth QCY T13\nhttps://www.qcy.com/products/qcy-t13-wireless-earphones\nQuatre microphones avec réduction du bruit");
+
+        $this->assertSame('Écouteurs Bluetooth QCY T13', $name);
+    }
+
     private function order(array $lines, array $shipments = [], array $extra = []): array
     {
         return array_merge([

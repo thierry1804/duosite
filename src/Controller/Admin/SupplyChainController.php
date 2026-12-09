@@ -55,6 +55,12 @@ class SupplyChainController extends AbstractController
     public function purchase(Request $request, FulfillmentCase $case): Response
     {
         return $this->run($request, $case, function () use ($request, $case): void {
+            $batch = $request->request->all('purchase');
+            if (is_array($batch) && $batch !== []) {
+                $this->fulfillment->purchaseBatch($case, $batch);
+
+                return;
+            }
             $this->fulfillment->purchase(
                 $case,
                 $this->intField($request, 'line'),
