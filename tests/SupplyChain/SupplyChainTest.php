@@ -181,6 +181,15 @@ class SupplyChainTest extends TestCase
         $this->assertSame('Écouteurs Bluetooth QCY T13', $name);
     }
 
+    public function testParseDayReadsFrenchDates(): void
+    {
+        $this->assertSame('2026-12-09', SupplyChain::parseDay('09/12/2026')->format('Y-m-d'));
+        $this->assertSame('2026-12-09', SupplyChain::parseDay('9/12/2026')->format('Y-m-d'));
+
+        $this->expectException(\InvalidArgumentException::class);
+        SupplyChain::parseDay('31/02/2026');
+    }
+
     private function order(array $lines, array $shipments = [], array $extra = []): array
     {
         return array_merge([

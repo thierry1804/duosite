@@ -632,14 +632,9 @@ class FulfillmentService
         $line->setExpectedWarehouseOn($expected);
     }
 
-    private function parseDay(string $value): \DateTimeImmutable
+    public function parseDay(string $value): \DateTimeImmutable
     {
-        $date = \DateTimeImmutable::createFromFormat('!Y-m-d', trim($value));
-        if (!$date instanceof \DateTimeImmutable) {
-            throw new \InvalidArgumentException('Indiquez une date valide.');
-        }
-
-        return $date;
+        return SupplyChain::parseDay($value);
     }
 
     private function newLine(string $label, int $quantity): FulfillmentLine

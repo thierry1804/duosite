@@ -1,3 +1,9 @@
+{% macro date_field(name, value = '', required = false, small = false) %}
+    <div class="duo-date">
+        <input class="form-control{% if small %} form-control-sm{% endif %}" type="text" name="{{ name }}" inputmode="numeric" maxlength="10" placeholder="jj/mm/aaaa" value="{{ value }}" autocomplete="off"{% if required %} required{% endif %}>
+        <button type="button" class="duo-date-btn" aria-label="Ouvrir le calendrier"><i data-lucide="calendar"></i></button>
+    </div>
+{% endmacro %}
 {% macro mode_select(selected, key) %}
     <label class="form-label" for="shippingMode-{{ key }}">Mode</label>
     <select class="form-select" name="shippingMode" id="shippingMode-{{ key }}" required>
@@ -25,69 +31,68 @@
                     {% include 'supply_chain/_timeline.html.twig' with { supplyChain: supplyChain } %}
                 </div>
                 <div class="col-lg-8">
-                    <div class="table-responsive mb-3">
-                        <table class="table table-sm align-middle mb-0">
-                            <thead>
-                                <tr>
-                                    <th>Article</th>
-                                    <th class="text-end" style="width: 4.5rem;">Qté</th>
-                                    <th style="width: 11rem;">Étape</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for line in supplyChain.lines %}
-                                    <tr>
-                                        <td>
-                                            {{ line.label }}
-                                            {% if line.supplierReference %}
-                                                <span class="d-block text-muted">{{ line.supplierReference }}</span>
-                                            {% endif %}
-                                        </td>
-                                        <td class="text-end">
-                                            {{ line.quantity }}
-                                            {% if line.quantityReceived is not null and line.quantityReceived != line.quantity %}
-                                                <span class="d-block text-muted">reçu {{ line.quantityReceived }}</span>
-                                            {% endif %}
-                                        </td>
-                                        <td>{{ line.stage }}{% if line.inspection == 'issue' %} — écart{% endif %}</td>
-                                    </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
-
                     {% if supplyChain.purchaseLineIds is not empty %}
-                        <form method="post" action="{{ path('app_admin_supply_chain_purchase', { id: fulfillment.id }) }}" class="border-top pt-3 mb-3">
+                        <form method="post" action="{{ path('app_admin_supply_chain_purchase', { id: fulfillment.id }) }}">
                             <input type="hidden" name="_token" value="{{ csrf_token('supply' ~ fulfillment.id) }}">
-                            <p class="mb-2"><strong>Enregistrer les achats</strong></p>
                             <div class="table-responsive">
-                                <table class="table table-sm align-middle mb-0">
+                                <table class="table table-sm align-middle mb-2">
                                     <thead>
                                         <tr>
                                             <th>Article</th>
-                                            <th class="text-end" style="width: 3.5rem;">Qté</th>
-                                            <th style="width: 9.5rem;">Date</th>
+                                            <th class="text-end" style="width: 3rem;">Qté</th>
+                                            <th style="width: 12.5rem;">Date d'achat</th>
                                             <th>Réf. fournisseur</th>
-                                            <th style="width: 9.5rem;">Dépôt prévu</th>
+                                            <th style="width: 12.5rem;">Dépôt prévu</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         {% for line in supplyChain.lines %}
-                                            {% if line.id in supplyChain.purchaseLineIds %}
-                                                <tr>
-                                                    <td>{{ line.label }}</td>
-                                                    <td class="text-end">{{ line.quantity }}</td>
-                                                    <td><input class="form-control form-control-sm" type="date" name="purchase[{{ line.id }}][date]" value="{{ 'now'|date('Y-m-d') }}"></td>
-                                                    <td><input class="form-control form-control-sm" type="text" name="purchase[{{ line.id }}][supplierReference]" maxlength="100"></td>
-                                                    <td><input class="form-control form-control-sm" type="date" name="purchase[{{ line.id }}][expected]"></td>
-                                                </tr>
-                                            {% endif %}
+                                            <tr>
+                                                <td>{{ line.label }}</td>
+                                                <td class="text-end">{{ line.quantity }}</td>
+                                                {% if line.id in supplyChain.purchaseLineIds %}
+                                                    <td>{{ form.date_field('purchase[' ~ line.id ~ '][date]', 'now'|date('d/m/Y'), false, true) }}</td>
+                                                    <td><input class="form-control form-control-sm" type="text" name="purchase[{{ line.id }}][supplierReference]" maxlength="100" value="{{ line.supplierReference }}"></td>
+                                                    <td>{{ form.date_field('purchase[' ~ line.id ~ '][expected]', '', false, true) }}</td>
+                                                {% else %}
+                                                    <td colspan="3">{{ line.stage }}{% if line.inspection == 'issue' %} — écart{% endif %}</td>
+                                                {% endif %}
+                                            </tr>
                                         {% endfor %}
                                     </tbody>
                                 </table>
                             </div>
-                            <button class="btn btn-primary" type="submit">Enregistrer les achats</button>
+                            <button class="btn btn-primary btn-sm" type="submit">Enregistrer les achats</button>
                         </form>
+                    {% else %}
+                        <div class="table-responsive">
+                            <table class="table table-sm align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Article</th>
+                                        <th class="text-end" style="width: 3rem;">Qté</th>
+                                        <th>Étape</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for line in supplyChain.lines %}
+                                        <tr>
+                                            <td>
+                                                {{ line.label }}
+                                                {% if line.supplierReference %}<span class="d-block text-muted">{{ line.supplierReference }}</span>{% endif %}
+                                            </td>
+                                            <td class="text-end">
+                                                {{ line.quantity }}
+                                                {% if line.quantityReceived is not null and line.quantityReceived != line.quantity %}
+                                                    <span class="d-block text-muted">reçu {{ line.quantityReceived }}</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>{{ line.stage }}{% if line.inspection == 'issue' %} — écart{% endif %}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
                     {% endif %}
 
                     {% if supplyChain.receiveLineIds is not empty %}
@@ -103,7 +108,7 @@
                                         </div>
                                         <div class="col-md-3">
                                             <label class="form-label">Date</label>
-                                            <input class="form-control form-control-sm" type="date" name="date" value="{{ 'now'|date('Y-m-d') }}" required>
+                                            {{ form.date_field('date', 'now'|date('d/m/Y'), true, true) }}
                                         </div>
                                         <div class="col-md-2">
                                             <label class="form-label">Qté reçue</label>
@@ -131,7 +136,7 @@
                                         </div>
                                         <div class="col-md-3">
                                             <label class="form-label">Date</label>
-                                            <input class="form-control form-control-sm" type="date" name="date" value="{{ 'now'|date('Y-m-d') }}" required>
+                                            {{ form.date_field('date', 'now'|date('d/m/Y'), true, true) }}
                                         </div>
                                         <div class="col-md-2">
                                             <label class="form-label">Contrôle</label>
@@ -164,14 +169,14 @@
                             <div class="row g-2 mt-2">
                                 <div class="col-md-4">
                                     <label class="form-label">Date de départ</label>
-                                    <input class="form-control" type="date" name="date" required>
+                                    {{ form.date_field('date', '', true, false) }}
                                 </div>
                                 <div class="col-md-4">
                                     {{ form.mode_select(fulfillment.preferredMode, 'depart') }}
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label">Arrivée prévue</label>
-                                    <input class="form-control" type="date" name="eta">
+                                    {{ form.date_field('eta', '', false, false) }}
                                 </div>
                                 <div class="col-md-3">
                                     <label class="form-label">Poids (kg)</label>
@@ -251,7 +256,7 @@
                                 <div class="row g-2">
                                     <div class="col-md-4">
                                         <label class="form-label">Date</label>
-                                        <input class="form-control" type="date" name="date" required>
+                                        {{ form.date_field('date', '', true, false) }}
                                     </div>
                                     <div class="col-md-8">
                                         <label class="form-label">Lieu</label>
@@ -269,7 +274,7 @@
                                 <div class="row g-2">
                                     <div class="col-md-3">
                                         <label class="form-label">Date</label>
-                                        <input class="form-control" type="date" name="date" required>
+                                        {{ form.date_field('date', '', true, false) }}
                                     </div>
                                     <div class="col-md-3">
                                         <label class="form-label">Remise</label>
@@ -294,7 +299,7 @@
                                 <div class="row g-2">
                                     <div class="col-md-4">
                                         <label class="form-label">Date</label>
-                                        <input class="form-control" type="date" name="date" required>
+                                        {{ form.date_field('date', '', true, false) }}
                                     </div>
                                     <div class="col-md-8">
                                         <label class="form-label">Réceptionné par</label>
@@ -306,33 +311,212 @@
                         {% endif %}
                     {% endfor %}
 
-                    <form method="post" action="{{ path('app_admin_supply_chain_alerts', { id: fulfillment.id }) }}" class="border-top pt-3">
-                        <input type="hidden" name="_token" value="{{ csrf_token('supply' ~ fulfillment.id) }}">
-                        <p class="mb-2"><strong>Signalements</strong></p>
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" name="supplierDelay" value="1" id="supplierDelay" {{ supplyChain.alerts.supplier_delay ? 'checked' : '' }}>
-                            <label class="form-check-label" for="supplierDelay">Retard fournisseur</label>
-                        </div>
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" name="awaitingDeparture" value="1" id="awaitingDeparture" {{ supplyChain.alerts.awaiting_departure ? 'checked' : '' }}>
-                            <label class="form-check-label" for="awaitingDeparture">En attente du prochain départ</label>
-                        </div>
-                        <div class="mt-2 mb-2" style="max-width: 220px;">
-                            <label class="form-label">Date du prochain départ</label>
-                            <input class="form-control" type="date" name="nextDepartureOn" value="{{ fulfillment.nextDepartureOn ? fulfillment.nextDepartureOn|date('Y-m-d') : '' }}">
-                        </div>
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" name="customsHold" value="1" id="customsHold" {{ supplyChain.alerts.customs_hold ? 'checked' : '' }}>
-                            <label class="form-check-label" for="customsHold">Formalités en cours à l'arrivée</label>
-                        </div>
-                        <div class="mt-2">
-                            <label class="form-label">Note interne</label>
-                            <textarea class="form-control" name="customsNote" rows="2">{{ fulfillment.customsNote }}</textarea>
-                        </div>
-                        <button class="btn btn-outline-secondary mt-3" type="submit">Enregistrer les signalements</button>
-                    </form>
+                    <details class="mt-3"{% if supplyChain.alerts.supplier_delay or supplyChain.alerts.awaiting_departure or supplyChain.alerts.customs_hold or fulfillment.customsNote %} open{% endif %}>
+                        <summary>Signalements</summary>
+                        <form method="post" action="{{ path('app_admin_supply_chain_alerts', { id: fulfillment.id }) }}" class="pt-2">
+                            <input type="hidden" name="_token" value="{{ csrf_token('supply' ~ fulfillment.id) }}">
+                            <div class="d-flex flex-wrap gap-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="supplierDelay" value="1" id="supplierDelay" {{ supplyChain.alerts.supplier_delay ? 'checked' : '' }}>
+                                    <label class="form-check-label" for="supplierDelay">Retard fournisseur</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="awaitingDeparture" value="1" id="awaitingDeparture" {{ supplyChain.alerts.awaiting_departure ? 'checked' : '' }}>
+                                    <label class="form-check-label" for="awaitingDeparture">Prochain départ</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="customsHold" value="1" id="customsHold" {{ supplyChain.alerts.customs_hold ? 'checked' : '' }}>
+                                    <label class="form-check-label" for="customsHold">Formalités à l'arrivée</label>
+                                </div>
+                            </div>
+                            <div class="row g-2 mt-2">
+                                <div class="col-md-4">
+                                    <label class="form-label">Date du prochain départ</label>
+                                    {{ form.date_field('nextDepartureOn', fulfillment.nextDepartureOn ? fulfillment.nextDepartureOn|date('d/m/Y') : '', false, true) }}
+                                </div>
+                                <div class="col-md-8">
+                                    <label class="form-label">Note interne</label>
+                                    <input class="form-control form-control-sm" type="text" name="customsNote" value="{{ fulfillment.customsNote }}">
+                                </div>
+                            </div>
+                            <button class="btn btn-outline-secondary btn-sm mt-2" type="submit">Enregistrer</button>
+                        </form>
+                    </details>
                 </div>
             </div>
         </div>
     </div>
+    <style>
+        .duo-date { position: relative; }
+        .duo-date > .form-control { padding-right: 2.1rem; }
+        .duo-date-btn {
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 2.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: #495057;
+        }
+        .duo-date-btn svg { width: 16px; height: 16px; }
+        .duo-cal {
+            position: fixed;
+            z-index: 30;
+            width: 16.5rem;
+            padding: 8px;
+            background: #fff;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        .duo-cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+        .duo-cal-head button, .duo-cal-grid button {
+            border: 0;
+            background: transparent;
+            height: 28px;
+            padding: 0;
+        }
+        .duo-cal-head button { width: 28px; }
+        .duo-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+        .duo-cal-dow { color: #6c757d; font-size: 12px; line-height: 24px; }
+        .duo-cal-grid button[aria-pressed="true"] { background: var(--bs-primary); color: #fff; }
+    </style>
+    <script>
+        (function () {
+            var months = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+            var popup = null;
+            var field = null;
+            var shown = null;
+
+            function parseDay(value) {
+                var match = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec((value || '').trim());
+                if (!match) {
+                    return null;
+                }
+                var date = new Date(Number(match[3]), Number(match[2]) - 1, Number(match[1]));
+                if (date.getFullYear() !== Number(match[3]) || date.getMonth() !== Number(match[2]) - 1 || date.getDate() !== Number(match[1])) {
+                    return null;
+                }
+                return date;
+            }
+
+            function formatDay(date) {
+                return String(date.getDate()).padStart(2, '0') + '/' + String(date.getMonth() + 1).padStart(2, '0') + '/' + date.getFullYear();
+            }
+
+            function close() {
+                if (popup) {
+                    popup.hidden = true;
+                }
+                field = null;
+            }
+
+            function draw() {
+                var selected = field ? parseDay(field.value) : null;
+                var title = document.createElement('div');
+                title.className = 'duo-cal-head';
+                var prev = document.createElement('button');
+                prev.type = 'button';
+                prev.textContent = '‹';
+                prev.setAttribute('aria-label', 'Mois précédent');
+                var next = document.createElement('button');
+                next.type = 'button';
+                next.textContent = '›';
+                next.setAttribute('aria-label', 'Mois suivant');
+                var label = document.createElement('span');
+                label.textContent = months[shown.getMonth()] + ' ' + shown.getFullYear();
+                title.append(prev, label, next);
+                var grid = document.createElement('div');
+                grid.className = 'duo-cal-grid';
+                ['lu', 'ma', 'me', 'je', 've', 'sa', 'di'].forEach(function (name) {
+                    var cell = document.createElement('span');
+                    cell.className = 'duo-cal-dow';
+                    cell.textContent = name;
+                    grid.appendChild(cell);
+                });
+                var first = new Date(shown.getFullYear(), shown.getMonth(), 1);
+                var offset = (first.getDay() + 6) % 7;
+                for (var i = 0; i < offset; i++) {
+                    grid.appendChild(document.createElement('span'));
+                }
+                var days = new Date(shown.getFullYear(), shown.getMonth() + 1, 0).getDate();
+                for (var day = 1; day <= days; day++) {
+                    var button = document.createElement('button');
+                    button.type = 'button';
+                    button.textContent = String(day);
+                    var date = new Date(shown.getFullYear(), shown.getMonth(), day);
+                    if (selected && formatDay(selected) === formatDay(date)) {
+                        button.setAttribute('aria-pressed', 'true');
+                    }
+                    button.addEventListener('click', function (event) {
+                        var chosen = new Date(shown.getFullYear(), shown.getMonth(), Number(event.currentTarget.textContent));
+                        field.value = formatDay(chosen);
+                        close();
+                    });
+                    grid.appendChild(button);
+                }
+                popup.replaceChildren(title, grid);
+                prev.addEventListener('click', function () {
+                    shown = new Date(shown.getFullYear(), shown.getMonth() - 1, 1);
+                    draw();
+                });
+                next.addEventListener('click', function () {
+                    shown = new Date(shown.getFullYear(), shown.getMonth() + 1, 1);
+                    draw();
+                });
+            }
+
+            function open(wrap) {
+                field = wrap.querySelector('input[type="text"]');
+                if (!popup) {
+                    popup = document.createElement('div');
+                    popup.className = 'duo-cal';
+                    popup.hidden = true;
+                    document.body.appendChild(popup);
+                }
+                var parsed = parseDay(field.value) || new Date();
+                shown = new Date(parsed.getFullYear(), parsed.getMonth(), 1);
+                draw();
+                popup.hidden = false;
+                var height = popup.offsetHeight;
+                var rect = wrap.getBoundingClientRect();
+                if (rect.bottom + height + 12 > window.innerHeight) {
+                    window.scrollBy(0, rect.bottom + height + 12 - window.innerHeight);
+                    rect = wrap.getBoundingClientRect();
+                }
+                popup.style.top = (rect.bottom + 4) + 'px';
+                popup.style.left = Math.max(8, Math.min(rect.left, window.innerWidth - popup.offsetWidth - 8)) + 'px';
+            }
+
+            document.querySelectorAll('.duo-date').forEach(function (wrap) {
+                var button = wrap.querySelector('.duo-date-btn');
+                if (!button) {
+                    return;
+                }
+                button.addEventListener('click', function (event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    if (popup && !popup.hidden && field === wrap.querySelector('input[type="text"]')) {
+                        close();
+                        return;
+                    }
+                    open(wrap);
+                });
+            });
+            document.addEventListener('click', function (event) {
+                if (!popup || popup.hidden) {
+                    return;
+                }
+                if (popup.contains(event.target) || event.target.closest('.duo-date')) {
+                    return;
+                }
+                close();
+            });
+        })();
+    </script>
 {% endif %}

@@ -228,6 +228,24 @@ final class SupplyChain
         return $first;
     }
 
+    public static function parseDay(string $value): \DateTimeImmutable
+    {
+        $value = trim($value);
+        if (preg_match('#^(\d{1,2})/(\d{1,2})/(\d{4})$#', $value, $match) === 1) {
+            $value = sprintf('%04d-%02d-%02d', (int) $match[3], (int) $match[2], (int) $match[1]);
+        }
+        $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+        $errors = \DateTimeImmutable::getLastErrors();
+        if (
+            !$date instanceof \DateTimeImmutable
+            || ($errors !== false && (($errors['warning_count'] ?? 0) > 0 || ($errors['error_count'] ?? 0) > 0))
+        ) {
+            throw new \InvalidArgumentException('Indiquez une date au format jj/mm/aaaa.');
+        }
+
+        return $date;
+    }
+
     public static function modeLabel(?string $mode): ?string
     {
         if ($mode === null || $mode === '') {

@@ -231,12 +231,7 @@ class SupplyChainController extends AbstractController
 
             return null;
         }
-        $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $raw);
-        if (!$date instanceof \DateTimeImmutable) {
-            throw new \InvalidArgumentException('Indiquez une date valide.');
-        }
-
-        return $date;
+        return $this->fulfillment->parseDay($raw);
     }
 
     private function intField(Request $request, string $field): int
