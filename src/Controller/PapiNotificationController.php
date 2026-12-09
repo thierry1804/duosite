@@ -8,6 +8,7 @@ use App\Entity\QuoteStatusHistory;
 use App\Repository\ImportOrderRepository;
 use App\Repository\PapiPaymentRepository;
 use App\Repository\QuoteRepository;
+use App\Service\FulfillmentService;
 use App\Service\ImportOrderTrackerService;
 use App\Service\PapiPaymentService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -35,6 +36,7 @@ class PapiNotificationController extends AbstractController
         Request $request,
         ImportOrderRepository $importOrderRepository,
         ImportOrderTrackerService $importOrderTrackerService,
+        FulfillmentService $fulfillmentService,
         QuoteRepository $quoteRepository,
         EntityManagerInterface $entityManager,
         PapiPaymentRepository $papiPaymentRepository,
@@ -82,7 +84,8 @@ class PapiNotificationController extends AbstractController
                 $papiOwnReference,
                 $merchantReference,
                 $paymentMethod,
-                $importOrderTrackerService
+                $importOrderTrackerService,
+                $fulfillmentService
             );
         }
 
@@ -113,7 +116,8 @@ class PapiNotificationController extends AbstractController
         mixed $papiOwnReference,
         string $merchantReference,
         ?string $paymentMethod,
-        ImportOrderTrackerService $importOrderTrackerService
+        ImportOrderTrackerService $importOrderTrackerService,
+        FulfillmentService $fulfillmentService
     ): JsonResponse {
         if ($paymentStatus !== 'SUCCESS') {
             // PENDING ou FAILED : on journalise, on ne change pas le statut. Le client peut
@@ -122,7 +126,7 @@ class PapiNotificationController extends AbstractController
         }
 
         if ($order->getStatus() === 'paid') {
-            // Notification dupliquée (Papi peut réessayer) : idempotent, on ne refait rien.
+            $fulfillmentService->ensureForImportOrder($order);
             $this->logger->info('Papi: notification de succès ignorée, commande déjà marquée payée', [
                 'order_number' => $order->getOrderNumber(),
             ]);
@@ -148,6 +152,7 @@ class PapiNotificationController extends AbstractController
             sprintf('Paiement confirmé automatiquement via Papi (%s).', $paymentMethod ?? 'mobile money'),
             'papi_webhook'
         );
+        $fulfillmentService->ensureForImportOrder($order);
 
         $this->logger->info('Papi: commande marquée payée', [
             'order_number' => $order->getOrderNumber(),

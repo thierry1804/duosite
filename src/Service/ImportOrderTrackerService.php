@@ -39,7 +39,8 @@ class ImportOrderTrackerService
         ImportOrder $order,
         string $newStatus,
         ?string $comment = null,
-        ?string $changedBy = null
+        ?string $changedBy = null,
+        bool $notify = true
     ): ImportOrder {
         $oldStatus = $order->getStatus();
 
@@ -72,8 +73,10 @@ class ImportOrderTrackerService
         $this->entityManager->persist($order);
         $this->entityManager->flush();
 
-        $event = new ImportOrderStatusChangedEvent($order, $oldStatus, $newStatus, $changedBy, $comment);
-        $this->eventDispatcher->dispatch($event, ImportOrderStatusChangedEvent::NAME);
+        if ($notify) {
+            $event = new ImportOrderStatusChangedEvent($order, $oldStatus, $newStatus, $changedBy, $comment);
+            $this->eventDispatcher->dispatch($event, ImportOrderStatusChangedEvent::NAME);
+        }
 
         return $order;
     }

@@ -1,0 +1,57 @@
+{% if supplyChain is defined and supplyChain %}
+    <style>
+        .chain { list-style: none; margin: 0; padding: 0; }
+        .chain-step { display: grid; grid-template-columns: 16px 1fr; gap: 0 12px; padding: 0 0 14px; }
+        .chain-mark { width: 10px; height: 10px; margin-top: 5px; border: 1px solid #6b7280; background: transparent; border-radius: 50%; }
+        .chain-step.is-done .chain-mark { background: #374151; border-color: #374151; }
+        .chain-step.is-current .chain-mark { background: #111827; border-color: #111827; }
+        .chain-step.is-upcoming .chain-label { color: #6b7280; }
+        .chain-label { font-weight: 600; line-height: 1.3; }
+        .chain-meta { display: block; color: #4b5563; font-size: 14px; font-weight: 400; }
+        .chain-note { margin: 12px 0 0; color: #111827; }
+    </style>
+    <ol class="chain" aria-label="Suivi de la commande">
+        {% for step in supplyChain.steps %}
+            <li class="chain-step is-{{ step.state }}">
+                <span class="chain-mark" aria-hidden="true"></span>
+                <span>
+                    <span class="chain-label">{{ step.label }}</span>
+                    {% if step.date %}
+                        <span class="chain-meta">{{ step.date }}</span>
+                    {% endif %}
+                    {% if step.detail %}
+                        <span class="chain-meta">{{ step.detail }}</span>
+                    {% endif %}
+                </span>
+            </li>
+        {% endfor %}
+    </ol>
+    {% if supplyChain.alerts.supplier_delay %}
+        <p class="chain-note">Le fournisseur a du retard.</p>
+    {% endif %}
+    {% if supplyChain.alerts.non_conform %}
+        <p class="chain-note">Un écart a été signalé sur la marchandise.</p>
+    {% endif %}
+    {% for shipment in supplyChain.shipments %}
+        {% if shipment.weight or shipment.freight or shipment.eta or shipment.receivedBy %}
+            <p class="chain-note">
+                {% if shipment.mode %}{{ shipment.mode }}{% endif %}
+                {% if shipment.departedAt %} · parti le {{ shipment.departedAt }}{% endif %}
+                {% if shipment.weight %} · {{ shipment.weight }}{% endif %}
+                {% if shipment.volume %} · {{ shipment.volume }}{% endif %}
+                {% if shipment.quotedFreight and shipment.freight and shipment.quotedFreight != shipment.freight %}
+                    · fret estimé {{ shipment.quotedFreight }} · fret réel {{ shipment.freight }}
+                {% elseif shipment.freight %}
+                    · fret {{ shipment.freight }}
+                {% endif %}
+                {% if shipment.goodsValue %} · valeur {{ shipment.goodsValue }}{% endif %}
+                {% if shipment.reference %} · réf. {{ shipment.reference }}{% endif %}
+                {% if shipment.eta %} · arrivée prévue {{ shipment.eta }}{% endif %}
+                {% if shipment.arrivalPlace %} · {{ shipment.arrivalPlace }}{% endif %}
+                {% if shipment.handoverMode %} · {{ shipment.handoverMode }}{% endif %}
+                {% if shipment.handoverPlace %} · {{ shipment.handoverPlace }}{% endif %}
+                {% if shipment.receivedBy %} · reçu par {{ shipment.receivedBy }}{% endif %}
+            </p>
+        {% endif %}
+    {% endfor %}
+{% endif %}

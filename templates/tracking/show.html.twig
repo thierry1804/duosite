@@ -48,81 +48,236 @@
         .status-delivered { background-color: #20c997; color: white; }
         .status-canceled { background-color: #6c757d; color: white; }
         
-        .timeline {
+        .route {
+            --node: 44px;
+        }
+
+        .route-track {
             position: relative;
-            padding-left: 2rem;
         }
-        
-        .timeline::before {
-            content: '';
+
+        .route-line {
             position: absolute;
-            left: 1rem;
-            top: 0;
-            bottom: 0;
-            width: 2px;
-            background: #dee2e6;
+            z-index: 0;
+            left: calc(100% / var(--stops) / 2);
+            right: calc(100% / var(--stops) / 2);
+            top: calc(1.15rem + 0.45rem + (var(--node) - 8px) / 2);
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
         }
-        
-        .timeline-item {
-            position: relative;
-            margin-bottom: 2rem;
-            padding-left: 2rem;
+
+        .route-line span {
+            display: block;
+            height: 100%;
+            background: #198754;
+            border-radius: 4px;
         }
-        
-        .timeline-item::before {
-            content: '';
-            position: absolute;
-            left: -1.5rem;
-            top: 0.5rem;
-            width: 1rem;
-            height: 1rem;
-            border-radius: 50%;
-            background: #0d6efd;
-            border: 3px solid white;
-            box-shadow: 0 0 0 3px #dee2e6;
-        }
-        
-        .timeline-item.completed::before {
-            background: #28a745;
-        }
-        
-        .timeline-item.rejected::before {
+
+        .route.is-stop .route-line span {
             background: #dc3545;
         }
-        
-        .timeline-item.current::before {
-            background: #ffc107;
-            animation: pulse 2s infinite;
+
+        .route.is-single .route-line {
+            display: none;
         }
-        
-        @keyframes pulse {
-            0% { box-shadow: 0 0 0 0 rgba(255, 193, 7, 0.7); }
-            70% { box-shadow: 0 0 0 10px rgba(255, 193, 7, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(255, 193, 7, 0); }
+
+        .route-stops {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            grid-template-columns: repeat(var(--stops), minmax(0, 1fr));
+            list-style: none;
+            margin: 0;
+            padding: 0;
         }
-        
-        .timeline-content {
-            background: white;
-            padding: 1.5rem;
-            border-radius: 10px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+
+        .route-stop {
+            display: grid;
+            grid-template-rows: 1.15rem var(--node) 2.5em auto;
+            justify-items: center;
+            align-items: center;
+            row-gap: 0.45rem;
+            min-width: 0;
         }
-        
-        .timeline-date {
-            color: #6c757d;
-            font-size: 0.9rem;
-            margin-bottom: 0.5rem;
+
+        .route-day,
+        .route-stop time {
+            font-size: 0.75rem;
+            color: #495057;
+            font-variant-numeric: tabular-nums;
         }
-        
-        .timeline-title {
+
+        .route-day {
             font-weight: 600;
-            margin-bottom: 0.5rem;
         }
-        
-        .timeline-comment {
+
+        .route-node {
+            width: var(--node);
+            height: var(--node);
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: #198754;
+            color: #fff;
+            font-size: 0.95rem;
+            box-shadow: 0 0 0 4px #fff;
+        }
+
+        .route-stop.is-current .route-node {
+            box-shadow: 0 0 0 4px #fff, 0 0 0 6px #198754;
+        }
+
+        .route-stop.is-stop .route-node,
+        .route.is-stop .route-stop.is-current .route-node {
+            background: #dc3545;
+            box-shadow: 0 0 0 4px #fff, 0 0 0 6px #dc3545;
+        }
+
+        .route-name {
+            font-size: 0.8125rem;
+            font-weight: 600;
+            line-height: 1.25;
+            text-align: center;
+        }
+
+        .route-board {
+            position: relative;
+            margin-top: 1.35rem;
+        }
+
+        .route-board::before {
+            content: "";
+            position: absolute;
+            top: -8px;
+            left: calc(100% - (100% / var(--stops) / 2));
+            transform: translateX(-50%);
+            border-left: 8px solid transparent;
+            border-right: 8px solid transparent;
+            border-bottom: 8px solid #dee2e6;
+        }
+
+        .route.is-single .route-board::before {
+            left: 50%;
+        }
+
+        .route-pay {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-bottom: 0.75rem;
+            padding: 0.45rem 0.7rem;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            background: #f8f9fa;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.8125rem;
+        }
+
+        .route-pay i {
+            color: #198754;
+        }
+
+        .history-detail {
+            margin: 0.75rem 0 0;
+            color: #495057;
+        }
+
+        .history-order {
+            margin-top: 0.55rem;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .history-lines,
+        .history-dropped {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .history-lines li,
+        .history-dropped li {
+            display: grid;
+            grid-template-columns: 1.4rem minmax(0, 1fr) auto auto;
+            column-gap: 0.7rem;
+            align-items: center;
+            padding: 0.55rem 0.75rem;
+        }
+
+        .history-lines li + li {
+            border-top: 1px solid #eef0f2;
+        }
+
+        .history-dropped li {
+            grid-template-columns: 1.4rem minmax(0, 1fr);
+        }
+
+        .history-tick,
+        .history-x {
+            width: 1.4rem;
+            height: 1.4rem;
+            display: grid;
+            place-items: center;
+            border-radius: 4px;
+            font-size: 0.7rem;
+        }
+
+        .history-tick {
+            background: #e8f5e9;
+            color: #198754;
+        }
+
+        .history-x {
+            background: #f1f3f5;
             color: #6c757d;
-            font-style: italic;
-            margin-top: 0.5rem;
+        }
+
+        .history-dropped li span:last-child {
+            color: #6c757d;
+            text-decoration: line-through;
+        }
+
+        .history-qty {
+            min-width: 1.7rem;
+            height: 1.7rem;
+            display: grid;
+            place-items: center;
+            padding: 0 0.35rem;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .history-price,
+        .history-sum strong {
+            font-variant-numeric: tabular-nums;
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .history-sum {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: 0.6rem 0.75rem;
+            background: #f8f9fa;
+            border-top: 1px solid #dee2e6;
+        }
+
+        .history-sum span {
+            font-weight: 600;
+        }
+
+        .history-dropped {
+            border-top: 1px solid #dee2e6;
+        }
+
+        .history-dropped li:last-child {
+            border-bottom: 0;
         }
         
         .quote-info {
@@ -209,21 +364,90 @@
             .tracking-card-body {
                 padding: 1rem;
             }
-            
-            .timeline {
-                padding-left: 1.5rem;
+
+            .route {
+                --node: 36px;
             }
-            
-            .timeline::before {
-                left: 0.75rem;
+
+            .route-line {
+                left: calc((var(--node) - 8px) / 2);
+                right: auto;
+                top: calc(1.15rem + 0.35rem + 4px);
+                bottom: 1.5rem;
+                width: 8px;
+                height: auto;
             }
-            
-            .timeline-item {
-                padding-left: 1.5rem;
+
+            .route-line span {
+                width: 100%;
+                height: 100%;
             }
-            
-            .timeline-item::before {
-                left: -0.25rem;
+
+            .route-stops {
+                display: flex;
+                flex-direction: column;
+            }
+
+            .route-stop {
+                grid-template-columns: var(--node) minmax(0, 1fr) auto;
+                grid-template-rows: auto auto;
+                justify-items: start;
+                align-items: center;
+                column-gap: 0.85rem;
+                row-gap: 0.15rem;
+                padding: 0.85rem 0;
+            }
+
+            .route-node {
+                grid-column: 1;
+                grid-row: 1 / span 2;
+                font-size: 0.85rem;
+            }
+
+            .route-name {
+                grid-column: 2 / -1;
+                grid-row: 1;
+                text-align: left;
+            }
+
+            .route-day {
+                grid-column: 2;
+                grid-row: 2;
+            }
+
+            .route-day:empty {
+                display: none;
+            }
+
+            .route-stop time {
+                grid-column: 2;
+                grid-row: 2;
+            }
+
+            .route-day:not(:empty) ~ time {
+                grid-column: 3;
+            }
+
+            .route-board::before {
+                display: none;
+            }
+
+            .history-lines li {
+                grid-template-columns: 1.4rem minmax(0, 1fr) auto;
+                row-gap: 0.2rem;
+            }
+
+            .history-lines .history-name {
+                grid-column: 2 / -1;
+            }
+
+            .history-qty {
+                grid-column: 2;
+                justify-self: start;
+            }
+
+            .history-price {
+                grid-column: 3;
             }
         }
     </style>
@@ -307,6 +531,17 @@
         </div>
     </div>
 
+    {% if supplyChain is defined and supplyChain %}
+        <div class="tracking-card">
+            <div class="tracking-card-header">
+                <h3 class="mb-0">Suivi de la commande</h3>
+            </div>
+            <div class="tracking-card-body">
+                {% include 'supply_chain/_timeline.html.twig' %}
+            </div>
+        </div>
+    {% endif %}
+
     <!-- Timeline des statuts -->
     <div class="tracking-card">
         <div class="tracking-card-header">
@@ -316,39 +551,80 @@
             </h3>
         </div>
         <div class="tracking-card-body">
-            {% if statusHistory is not empty %}
-                <div class="timeline">
-                    {% for history in statusHistory %}
-                        <div class="timeline-item {% if loop.first %}current{% endif %}">
-                            <div class="timeline-content">
-                                <div class="timeline-date">
-                                    {{ history.createdAt|date('d/m/Y à H:i') }}
-                                </div>
-                                <div class="timeline-title">
-                                    {% if history.oldStatus == 'new' %}
-                                        Devis créé
-                                    {% else %}
-                                        Changement de statut : {{ history.oldStatusLabel }} → {{ history.newStatusLabel }}
+            {% set track = historyTrack|default({stops: [], order: null, payment: null, note: null}) %}
+            {% set stops = track.stops %}
+            {% set icons = {
+                check: 'fa-check',
+                receipt: 'fa-receipt',
+                file: 'fa-file-lines',
+                clipboard: 'fa-clipboard-list',
+                inbox: 'fa-inbox',
+                ship: 'fa-ship',
+                stop: 'fa-xmark',
+                pen: 'fa-pen'
+            } %}
+            {% if stops is empty %}
+                <p class="mb-0">Aucun historique pour le moment.</p>
+            {% else %}
+                {% set order = track.order %}
+                {% set payment = track.payment %}
+                {% set note = track.note %}
+                {% set last = stops|last %}
+                <div class="route{% if stops|length < 2 %} is-single{% endif %}{% if last.tone == 'stop' %} is-stop{% endif %}" style="--stops: {{ stops|length }}">
+                    <div class="route-track">
+                        <div class="route-line" aria-hidden="true"><span></span></div>
+                        <ol class="route-stops">
+                            {% set seen = '' %}
+                            {% for stop in stops %}
+                                <li class="route-stop{% if loop.last %} is-current{% endif %}{% if stop.tone == 'stop' %} is-stop{% endif %}" aria-label="{{ stop.title }}, {{ stop.day }}, {{ stop.time }}">
+                                    <span class="route-day">{% if stop.day != seen %}{{ stop.day }}{% endif %}</span>
+                                    <span class="route-node" aria-hidden="true"><i class="fas {{ icons[stop.mark]|default('fa-pen') }}"></i></span>
+                                    <span class="route-name">{{ stop.caption }}</span>
+                                    <time datetime="{{ stop.time }}">{{ stop.time }}</time>
+                                </li>
+                                {% set seen = stop.day %}
+                            {% endfor %}
+                        </ol>
+                    </div>
+                    {% if order or payment or note %}
+                        <div class="route-board">
+                            {% if payment %}
+                                <p class="route-pay"><i class="fas fa-receipt" aria-hidden="true"></i><span>{{ payment }}</span></p>
+                            {% endif %}
+                            {% if order %}
+                                <div class="history-order">
+                                    {% if order.kept %}
+                                        <ul class="history-lines">
+                                            {% for line in order.kept %}
+                                                <li>
+                                                    <span class="history-tick" aria-hidden="true"><i class="fas fa-check"></i></span>
+                                                    <span class="history-name">{{ line.name }}</span>
+                                                    {% if line.qty %}<span class="history-qty">{{ line.qty }}</span>{% endif %}
+                                                    {% if line.price %}<span class="history-price">{{ line.price }}</span>{% endif %}
+                                                </li>
+                                            {% endfor %}
+                                        </ul>
+                                    {% endif %}
+                                    {% if order.total %}
+                                        <p class="history-sum"><span>Total</span><strong>{{ order.total }}</strong></p>
+                                    {% endif %}
+                                    {% if order.removed %}
+                                        <ul class="history-dropped">
+                                            {% for name in order.removed %}
+                                                <li>
+                                                    <span class="history-x" aria-hidden="true"><i class="fas fa-xmark"></i></span>
+                                                    <span>{{ name }}</span>
+                                                </li>
+                                            {% endfor %}
+                                        </ul>
                                     {% endif %}
                                 </div>
-                                {% if history.comment %}
-                                    <div class="timeline-comment">
-                                        "{{ history.comment }}"
-                                    </div>
-                                {% endif %}
-                                {% if history.changedBy %}
-                                    <small class="text-muted">
-                                        Modifié par : {{ history.changedBy }}
-                                    </small>
-                                {% endif %}
-                            </div>
+                            {% endif %}
+                            {% if note %}
+                                <p class="history-detail">{{ note }}</p>
+                            {% endif %}
                         </div>
-                    {% endfor %}
-                </div>
-            {% else %}
-                <div class="text-center text-muted py-4">
-                    <i class="fas fa-info-circle fa-2x mb-3"></i>
-                    <p>Aucun historique disponible pour ce devis.</p>
+                    {% endif %}
                 </div>
             {% endif %}
         </div>

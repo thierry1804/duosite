@@ -82,6 +82,9 @@
     <div class="container">
         <h1 class="mb-4">Suivi de votre commande</h1>
 
+        {% if supplyChain is defined and supplyChain %}
+            {% include 'supply_chain/_timeline.html.twig' %}
+        {% else %}
         {% set timelineEntries = statusHistory|reverse %}
         <div class="tracking-timeline" aria-label="Historique de statut">
             <div class="tracking-step {{ timelineEntries|length == 0 ? 'is-current' : '' }}">
@@ -107,6 +110,7 @@
                 </div>
             {% endfor %}
         </div>
+        {% endif %}
 
         <div class="card border-0 shadow-sm mb-4">
             <div class="card-body p-4">

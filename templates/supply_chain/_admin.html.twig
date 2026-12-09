@@ -1,0 +1,306 @@
+{% macro mode_select(selected, key) %}
+    <label class="form-label" for="shippingMode-{{ key }}">Mode</label>
+    <select class="form-select" name="shippingMode" id="shippingMode-{{ key }}" required>
+        <option value="">Choisir</option>
+        <option value="maritime" {{ selected == 'maritime' ? 'selected' : '' }}>Maritime</option>
+        <option value="aerien_express" {{ selected in ['aerien_express', 'air_express'] ? 'selected' : '' }}>Aérien express</option>
+        <option value="aerien_normal" {{ selected in ['aerien_normal', 'air_normal'] ? 'selected' : '' }}>Aérien normal</option>
+    </select>
+{% endmacro %}
+{% import _self as form %}
+
+{% if supplyChainBlocked|default(false) %}
+    <div class="alert alert-warning">Le paiement doit être confirmé avant d'ouvrir le suivi logistique.</div>
+{% endif %}
+
+{% if fulfillment is defined and fulfillment and supplyChain is defined and supplyChain %}
+    <div class="admin-card mb-4" id="chaine-logistique">
+        <div class="admin-card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Suivi logistique</h5>
+            <a href="{{ path('app_admin_supply_chain', { queue: supplyChain.queue }) }}">Files de travail</a>
+        </div>
+        <div class="admin-card-body">
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    {% include 'supply_chain/_timeline.html.twig' with { supplyChain: supplyChain } %}
+                </div>
+                <div class="col-lg-8">
+                    <div class="table-responsive mb-4">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Article</th>
+                                    <th class="text-end">Qté</th>
+                                    <th>Étape</th>
+                                    <th>Fournisseur</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for line in supplyChain.lines %}
+                                    <tr>
+                                        <td>{{ line.label }}</td>
+                                        <td class="text-end">
+                                            {{ line.quantity }}
+                                            {% if line.quantityReceived is not null and line.quantityReceived != line.quantity %}
+                                                <span class="text-muted">(reçu {{ line.quantityReceived }})</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ line.stage }}{% if line.inspection == 'issue' %} — écart{% endif %}</td>
+                                        <td>{{ line.supplierReference ?? '—' }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {% for line in supplyChain.lines %}
+                        {% if line.id in supplyChain.purchaseLineIds %}
+                            <form method="post" action="{{ path('app_admin_supply_chain_purchase', { id: fulfillment.id }) }}" class="border-top pt-3 mb-3">
+                                <input type="hidden" name="_token" value="{{ csrf_token('supply' ~ fulfillment.id) }}">
+                                <input type="hidden" name="line" value="{{ line.id }}">
+                                <p class="mb-2"><strong>Achat — {{ line.label }}</strong></p>
+                                <div class="row g-2">
+                                    <div class="col-md-3">
+                                        <label class="form-label">Date</label>
+                                        <input class="form-control" type="date" name="date" required>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <label class="form-label">Référence fournisseur</label>
+                                        <input class="form-control" type="text" name="supplierReference" maxlength="100">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">Arrivée dépôt prévue</label>
+                                        <input class="form-control" type="date" name="expected">
+                                    </div>
+                                </div>
+                                <button class="btn btn-primary mt-3" type="submit">Enregistrer l'achat</button>
+                            </form>
+                        {% endif %}
+                        {% if line.id in supplyChain.receiveLineIds %}
+                            <form method="post" action="{{ path('app_admin_supply_chain_receive', { id: fulfillment.id }) }}" class="border-top pt-3 mb-3">
+                                <input type="hidden" name="_token" value="{{ csrf_token('supply' ~ fulfillment.id) }}">
+                                <input type="hidden" name="line" value="{{ line.id }}">
+                                <p class="mb-2"><strong>Réception fournisseur — {{ line.label }}</strong></p>
+                                <div class="row g-2">
+                                    <div class="col-md-4">
+                                        <label class="form-label">Date</label>
+                                        <input class="form-control" type="date" name="date" required>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">Quantité reçue (sur {{ line.quantity }})</label>
+                                        <input class="form-control" type="number" name="quantity" min="1" max="{{ line.quantity }}" value="{{ line.quantity }}" required>
+                                    </div>
+                                </div>
+                                <button class="btn btn-primary mt-3" type="submit">Enregistrer la réception</button>
+                            </form>
+                        {% endif %}
+                        {% if line.id in supplyChain.warehouseLineIds %}
+                            <form method="post" action="{{ path('app_admin_supply_chain_warehouse', { id: fulfillment.id }) }}" class="border-top pt-3 mb-3">
+                                <input type="hidden" name="_token" value="{{ csrf_token('supply' ~ fulfillment.id) }}">
+                                <input type="hidden" name="line" value="{{ line.id }}">
+                                <p class="mb-2"><strong>Entrée au dépôt — {{ line.label }}</strong></p>
+                                <div class="row g-2">
+                                    <div class="col-md-4">
+                                        <label class="form-label">Date</label>
+                                        <input class="form-control" type="date" name="date" required>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">Contrôle</label>
+                                        <select class="form-select" name="inspection" required>
+                                            <option value="ok">Conforme</option>
+                                            <option value="issue">Écart</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <button class="btn btn-primary mt-3" type="submit">Enregistrer l'entrée au dépôt</button>
+                            </form>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if supplyChain.departLineIds is not empty %}
+                        <form method="post" action="{{ path('app_admin_supply_chain_depart', { id: fulfillment.id }) }}" class="border-top pt-3 mb-3">
+                            <input type="hidden" name="_token" value="{{ csrf_token('supply' ~ fulfillment.id) }}">
+                            <p class="mb-2"><strong>Départ de Chine</strong></p>
+                            {% for line in supplyChain.lines %}
+                                {% if line.id in supplyChain.departLineIds %}
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="lines[]" value="{{ line.id }}" id="depart-{{ line.id }}" checked>
+                                        <label class="form-check-label" for="depart-{{ line.id }}">{{ line.label }} × {{ line.quantity }}</label>
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                            <div class="row g-2 mt-2">
+                                <div class="col-md-4">
+                                    <label class="form-label">Date de départ</label>
+                                    <input class="form-control" type="date" name="date" required>
+                                </div>
+                                <div class="col-md-4">
+                                    {{ form.mode_select(fulfillment.preferredMode, 'depart') }}
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Arrivée prévue</label>
+                                    <input class="form-control" type="date" name="eta">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Poids (kg)</label>
+                                    <input class="form-control" type="text" name="weightKg" inputmode="decimal" required>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Volume (m³)</label>
+                                    <input class="form-control" type="text" name="volumeM3" inputmode="decimal" required>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Fret (Ar)</label>
+                                    <input class="form-control" type="text" name="freightCost" inputmode="decimal" required>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Valeur marchandise (Ar)</label>
+                                    <input class="form-control" type="text" name="goodsValue" inputmode="decimal" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Fret estimé au devis (Ar)</label>
+                                    <input class="form-control" type="text" name="quotedFreight" inputmode="decimal">
+                                </div>
+                                <div class="col-md-8">
+                                    <label class="form-label">Référence de transport</label>
+                                    <input class="form-control" type="text" name="transportReference" maxlength="100">
+                                </div>
+                            </div>
+                            <button class="btn btn-primary mt-3" type="submit">Enregistrer le départ</button>
+                        </form>
+                    {% endif %}
+
+                    {% if supplyChain.freightMissing %}
+                        {% for shipment in supplyChain.shipments %}
+                            {% if not shipment.weight or not shipment.freight %}
+                                <form method="post" action="{{ path('app_admin_supply_chain_freight', { id: fulfillment.id }) }}" class="border-top pt-3 mb-3">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('supply' ~ fulfillment.id) }}">
+                                    <input type="hidden" name="shipment" value="{{ shipment.id }}">
+                                    <p class="mb-2"><strong>Compléter le fret</strong>{% if shipment.departedAt %} — parti le {{ shipment.departedAt }}{% endif %}</p>
+                                    <div class="row g-2">
+                                        <div class="col-md-4">{{ form.mode_select(fulfillment.preferredMode, 'freight-' ~ shipment.id) }}</div>
+                                        <div class="col-md-4">
+                                            <label class="form-label">Poids (kg)</label>
+                                            <input class="form-control" type="text" name="weightKg" inputmode="decimal" required>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label">Volume (m³)</label>
+                                            <input class="form-control" type="text" name="volumeM3" inputmode="decimal" required>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label">Fret (Ar)</label>
+                                            <input class="form-control" type="text" name="freightCost" inputmode="decimal" required>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label">Valeur marchandise (Ar)</label>
+                                            <input class="form-control" type="text" name="goodsValue" inputmode="decimal" required>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label">Fret estimé au devis (Ar)</label>
+                                            <input class="form-control" type="text" name="quotedFreight" inputmode="decimal">
+                                        </div>
+                                        <div class="col-12">
+                                            <label class="form-label">Référence de transport</label>
+                                            <input class="form-control" type="text" name="transportReference" maxlength="100" value="{{ shipment.reference }}">
+                                        </div>
+                                    </div>
+                                    <button class="btn btn-outline-secondary mt-3" type="submit">Enregistrer les chiffres</button>
+                                </form>
+                            {% endif %}
+                        {% endfor %}
+                    {% endif %}
+
+                    {% for shipment in supplyChain.shipments %}
+                        {% if shipment.id in supplyChain.arriveShipmentIds %}
+                            <form method="post" action="{{ path('app_admin_supply_chain_arrive', { id: fulfillment.id }) }}" class="border-top pt-3 mb-3">
+                                <input type="hidden" name="_token" value="{{ csrf_token('supply' ~ fulfillment.id) }}">
+                                <input type="hidden" name="shipment" value="{{ shipment.id }}">
+                                <p class="mb-2"><strong>Arrivée à Madagascar</strong></p>
+                                <div class="row g-2">
+                                    <div class="col-md-4">
+                                        <label class="form-label">Date</label>
+                                        <input class="form-control" type="date" name="date" required>
+                                    </div>
+                                    <div class="col-md-8">
+                                        <label class="form-label">Lieu</label>
+                                        <input class="form-control" type="text" name="place" maxlength="150" required placeholder="Port, aéroport ou dépôt">
+                                    </div>
+                                </div>
+                                <button class="btn btn-primary mt-3" type="submit">Enregistrer l'arrivée</button>
+                            </form>
+                        {% endif %}
+                        {% if shipment.id in supplyChain.availableShipmentIds %}
+                            <form method="post" action="{{ path('app_admin_supply_chain_available', { id: fulfillment.id }) }}" class="border-top pt-3 mb-3">
+                                <input type="hidden" name="_token" value="{{ csrf_token('supply' ~ fulfillment.id) }}">
+                                <input type="hidden" name="shipment" value="{{ shipment.id }}">
+                                <p class="mb-2"><strong>Disponible pour le client</strong></p>
+                                <div class="row g-2">
+                                    <div class="col-md-3">
+                                        <label class="form-label">Date</label>
+                                        <input class="form-control" type="date" name="date" required>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label">Remise</label>
+                                        <select class="form-select" name="handoverMode" required>
+                                            <option value="pickup">Retrait</option>
+                                            <option value="delivery">Livraison</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Lieu ou adresse</label>
+                                        <input class="form-control" type="text" name="place" required value="{{ fulfillment.deliveryAddress }}">
+                                    </div>
+                                </div>
+                                <button class="btn btn-primary mt-3" type="submit">Marquer disponible</button>
+                            </form>
+                        {% endif %}
+                        {% if shipment.id in supplyChain.handoverShipmentIds %}
+                            <form method="post" action="{{ path('app_admin_supply_chain_handover', { id: fulfillment.id }) }}" class="border-top pt-3 mb-3">
+                                <input type="hidden" name="_token" value="{{ csrf_token('supply' ~ fulfillment.id) }}">
+                                <input type="hidden" name="shipment" value="{{ shipment.id }}">
+                                <p class="mb-2"><strong>Remise au client</strong></p>
+                                <div class="row g-2">
+                                    <div class="col-md-4">
+                                        <label class="form-label">Date</label>
+                                        <input class="form-control" type="date" name="date" required>
+                                    </div>
+                                    <div class="col-md-8">
+                                        <label class="form-label">Réceptionné par</label>
+                                        <input class="form-control" type="text" name="receivedBy" maxlength="150" required>
+                                    </div>
+                                </div>
+                                <button class="btn btn-primary mt-3" type="submit">Enregistrer la remise</button>
+                            </form>
+                        {% endif %}
+                    {% endfor %}
+
+                    <form method="post" action="{{ path('app_admin_supply_chain_alerts', { id: fulfillment.id }) }}" class="border-top pt-3">
+                        <input type="hidden" name="_token" value="{{ csrf_token('supply' ~ fulfillment.id) }}">
+                        <p class="mb-2"><strong>Signalements</strong></p>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="supplierDelay" value="1" id="supplierDelay" {{ supplyChain.alerts.supplier_delay ? 'checked' : '' }}>
+                            <label class="form-check-label" for="supplierDelay">Retard fournisseur</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="awaitingDeparture" value="1" id="awaitingDeparture" {{ supplyChain.alerts.awaiting_departure ? 'checked' : '' }}>
+                            <label class="form-check-label" for="awaitingDeparture">En attente du prochain départ</label>
+                        </div>
+                        <div class="mt-2 mb-2" style="max-width: 220px;">
+                            <label class="form-label">Date du prochain départ</label>
+                            <input class="form-control" type="date" name="nextDepartureOn" value="{{ fulfillment.nextDepartureOn ? fulfillment.nextDepartureOn|date('Y-m-d') : '' }}">
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="customsHold" value="1" id="customsHold" {{ supplyChain.alerts.customs_hold ? 'checked' : '' }}>
+                            <label class="form-check-label" for="customsHold">Formalités en cours à l'arrivée</label>
+                        </div>
+                        <div class="mt-2">
+                            <label class="form-label">Note interne</label>
+                            <textarea class="form-control" name="customsNote" rows="2">{{ fulfillment.customsNote }}</textarea>
+                        </div>
+                        <button class="btn btn-outline-secondary mt-3" type="submit">Enregistrer les signalements</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endif %}

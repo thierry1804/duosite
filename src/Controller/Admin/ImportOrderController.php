@@ -4,7 +4,9 @@ namespace App\Controller\Admin;
 
 use App\Entity\ImportOrder;
 use App\Repository\ImportOrderRepository;
+use App\Service\FulfillmentService;
 use App\Service\ImportOrderTrackerService;
+use App\SupplyChain\SupplyChain;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -17,7 +19,8 @@ class ImportOrderController extends AbstractController
     public function __construct(
         private ImportOrderRepository $orderRepository,
         private ImportOrderTrackerService $trackerService,
-        private EntityManagerInterface $entityManager
+        private EntityManagerInterface $entityManager,
+        private FulfillmentService $fulfillmentService,
     ) {}
 
     #[Route('', name: 'app_admin_import_orders', methods: ['GET'])]
@@ -76,11 +79,15 @@ class ImportOrderController extends AbstractController
             return $this->redirectToRoute('app_admin_import_order_show', ['id' => $order->getId()]);
         }
 
+        $fulfillment = $this->fulfillmentService->ensureForImportOrder($order);
+
         return $this->render('admin/import_order/show.html.twig', [
             'order' => $order,
             'possibleTransitions' => $possibleTransitions,
             'trackingUrl' => $trackingUrl,
             'statusLabels' => ImportOrderTrackerService::VALID_STATUSES,
+            'fulfillment' => $fulfillment,
+            'supplyChain' => $fulfillment ? SupplyChain::present($fulfillment->snapshot()) : null,
         ]);
     }
 }

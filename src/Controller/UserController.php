@@ -17,7 +17,9 @@ use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
+use App\Service\FulfillmentService;
 use App\Service\PdfGenerator;
+use App\SupplyChain\SupplyChain;
 
 #[Route('/user')]
 class UserController extends AbstractController
@@ -107,15 +109,18 @@ class UserController extends AbstractController
     }
 
     #[Route('/quotes/{id}', name: 'app_user_quote_show', methods: ['GET'])]
-    public function showQuote(Quote $quote): Response
+    public function showQuote(Quote $quote, FulfillmentService $fulfillmentService): Response
     {
         $user = $this->getUser();
         if (!$user || $quote->getUser() !== $user) {
             throw $this->createAccessDeniedException('Vous n\'êtes pas autorisé à accéder à cette demande de devis.');
         }
 
+        $fulfillment = $fulfillmentService->ensureForQuote($quote);
+
         return $this->render('user/quote_show.html.twig', [
             'quote' => $quote,
+            'supplyChain' => $fulfillment ? SupplyChain::present($fulfillment->snapshot()) : null,
         ]);
     }
 

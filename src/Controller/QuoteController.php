@@ -33,6 +33,7 @@ use App\Service\QuoteFeeCalculator;
 use App\Service\QuoteOfferClientPdfMailService;
 use App\Service\SiteContactProvider;
 use App\Service\UserIdentityTracker;
+use App\Service\FulfillmentService;
 use App\Service\QuoteTrackerService;
 use App\Service\PapiPaymentService;
 use App\Event\QuoteCreatedEvent;
@@ -1065,7 +1066,7 @@ class QuoteController extends AbstractController
     }
 
     #[Route('/quote/{id}/view', name: 'app_quote_view')]
-    public function viewQuote(int $id, QuoteFeeCalculator $feeCalculator, EntityManagerInterface $entityManager, QuoteTrackerService $quoteTrackerService): Response
+    public function viewQuote(int $id, QuoteFeeCalculator $feeCalculator, EntityManagerInterface $entityManager, QuoteTrackerService $quoteTrackerService, FulfillmentService $fulfillmentService): Response
     {
         // Charger le devis manuellement
         $quote = $entityManager->getRepository(Quote::class)->find($id);
@@ -1107,6 +1108,9 @@ class QuoteController extends AbstractController
         $canReopenForOffer = $this->isGranted('ROLE_ADMIN')
             && in_array($quote->getStatus(), $treatedStatuses, true)
             && !$hasOfferPdf;
+
+        $fulfillment = $fulfillmentService->ensureForQuote($quote);
+        $supplyChain = $fulfillment ? \App\SupplyChain\SupplyChain::present($fulfillment->snapshot()) : null;
         
         return $this->render('quote/view.html.twig', [
             'quote' => $quote,
@@ -1115,6 +1119,9 @@ class QuoteController extends AbstractController
             'statusHistory' => $statusHistory,
             'quoteTrackerService' => $quoteTrackerService,
             'canReopenForOffer' => $canReopenForOffer,
+            'fulfillment' => $fulfillment,
+            'supplyChain' => $supplyChain,
+            'supplyChainBlocked' => $quote->getStatus() === 'converted' && $fulfillment === null && $quote->isPaymentRequired() && !$quote->isPaid(),
         ]);
     }
 
@@ -1197,7 +1204,7 @@ class QuoteController extends AbstractController
     }
 
     #[Route('/quote/{id}/convert', name: 'app_quote_convert', methods: ['POST'])]
-    public function convertQuote(Quote $quote, QuoteTrackerService $quoteTrackerService): Response
+    public function convertQuote(Quote $quote, QuoteTrackerService $quoteTrackerService, FulfillmentService $fulfillmentService): Response
     {
         // Vérifier que l'utilisateur a le rôle ROLE_ADMIN
         $this->denyAccessUnlessGranted('ROLE_ADMIN');
@@ -1217,7 +1224,11 @@ class QuoteController extends AbstractController
                 $this->getUser()?->getEmail()
             );
             
-            $this->addFlash('success', 'Le devis a été converti en commande avec succès.');
+            if ($fulfillmentService->ensureForQuote($quote) instanceof \App\Entity\FulfillmentCase) {
+                $this->addFlash('success', 'Le devis a été converti en commande. Le suivi logistique est ouvert.');
+            } else {
+                $this->addFlash('success', 'Le devis a été converti en commande. Confirmez le paiement pour ouvrir le suivi logistique.');
+            }
             
         } catch (\InvalidArgumentException $e) {
             $this->addFlash('error', 'Erreur lors de la conversion : ' . $e->getMessage());
@@ -1228,7 +1239,7 @@ class QuoteController extends AbstractController
     }
 
     #[Route('/quote/{id}/mark-as-paid', name: 'app_quote_mark_as_paid')]
-    public function markAsPaid(Request $request, Quote $quote, EntityManagerInterface $entityManager): Response
+    public function markAsPaid(Request $request, Quote $quote, EntityManagerInterface $entityManager, FulfillmentService $fulfillmentService): Response
     {
         // Vérifier que l'utilisateur a le rôle ROLE_ADMIN
         $this->denyAccessUnlessGranted('ROLE_ADMIN');
@@ -1287,6 +1298,9 @@ class QuoteController extends AbstractController
             $entityManager->persist($history);
 
             $entityManager->flush();
+            if ($quote->getStatus() === 'converted') {
+                $fulfillmentService->ensureForQuote($quote);
+            }
             
             $this->addFlash('success', 'Le paiement du devis a été confirmé. Vous pouvez maintenant le traiter.');
             return $this->redirectToRoute('app_quote_view', ['id' => $quote->getId()]);

@@ -7,7 +7,9 @@ use App\Entity\ImportOrderItem;
 use App\Form\ImportOrderType;
 use App\Repository\ImportOrderRepository;
 use App\Repository\ImportProductRepository;
+use App\Service\FulfillmentService;
 use App\Service\PapiPaymentService;
+use App\SupplyChain\SupplyChain;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -343,16 +345,18 @@ class ImportOrderController extends AbstractController
     }
 
     #[Route('/suivi-commande/{token}', name: 'app_import_order_tracking_show', methods: ['GET'])]
-    public function trackingShow(string $token, ImportOrderRepository $orderRepository): Response
+    public function trackingShow(string $token, ImportOrderRepository $orderRepository, FulfillmentService $fulfillmentService): Response
     {
         $order = $orderRepository->findOneByTrackingToken($token);
         if (!$order) {
             throw $this->createNotFoundException('Lien de suivi invalide ou commande introuvable.');
         }
         $statusHistory = $order->getStatusHistory();
+        $fulfillment = $fulfillmentService->ensureForImportOrder($order);
         return $this->render('import_order/tracking_show.html.twig', [
             'order' => $order,
             'statusHistory' => $statusHistory,
+            'supplyChain' => $fulfillment ? SupplyChain::present($fulfillment->snapshot()) : null,
         ]);
     }
 }

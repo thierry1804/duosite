@@ -8,7 +8,10 @@ use App\Entity\QuoteOffer;
 use App\Repository\QuoteRepository;
 use App\Service\PdfGenerator;
 use App\Service\QuoteFeeCalculator;
+use App\Service\FulfillmentService;
 use App\Service\QuoteTrackerService;
+use App\SupplyChain\SupplyChain;
+use App\Tracking\StatusHistoryFormatter;
 use App\Service\PapiPaymentService;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
@@ -27,6 +30,7 @@ class TrackingController extends AbstractController
     public function __construct(
         private QuoteRepository $quoteRepository,
         private QuoteTrackerService $quoteTrackerService,
+        private FulfillmentService $fulfillmentService,
         private PdfGenerator $pdfGenerator,
         private EntityManagerInterface $entityManager,
         private QuoteFeeCalculator $feeCalculator,
@@ -54,6 +58,8 @@ class TrackingController extends AbstractController
         $downloadableOffer = $this->findDownloadableOffer($quote);
         $offerIdsWithPdf = $this->getOfferIdsWithPdf($quote);
 
+        $fulfillment = $this->fulfillmentService->ensureForQuote($quote);
+
         return $this->render('tracking/show.html.twig', [
             'quote' => $quote,
             'statusHistory' => $statusHistory,
@@ -63,6 +69,9 @@ class TrackingController extends AbstractController
             'downloadableOffer' => $downloadableOffer,
             'offerIdsWithPdf' => $offerIdsWithPdf,
             'feeDetails' => $this->feeCalculator->calculateFee($quote),
+            'supplyChain' => $fulfillment ? SupplyChain::present($fulfillment->snapshot()) : null,
+            'historyDays' => (new StatusHistoryFormatter())->forClient($statusHistory),
+            'historyTrack' => (new StatusHistoryFormatter())->track($statusHistory),
         ]);
     }
 

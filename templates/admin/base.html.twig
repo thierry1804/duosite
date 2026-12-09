@@ -82,6 +82,11 @@
                     </a>
                 </li>
                 <li>
+                    <a href="{{ path('app_admin_supply_chain') }}" class="{{ app.request.get('_route') starts with 'app_admin_supply_chain' ? 'active' : '' }}">
+                        <i data-lucide="route"></i> <span>Suivi logistique</span>
+                    </a>
+                </li>
+                <li>
                     <a href="{{ path('app_admin_traffic_dashboard') }}" class="{{ app.request.get('_route') starts with 'app_admin_traffic_' ? 'active' : '' }}">
                         <i data-lucide="bar-chart-3"></i> <span>Statistiques trafic</span>
                     </a>

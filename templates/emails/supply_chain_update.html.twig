@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ label }}</title>
+</head>
+<body style="font-family: Arial, sans-serif; line-height: 1.5; color: #222; max-width: 600px; margin: 0 auto; padding: 20px;">
+    <p>Bonjour {{ clientName }},</p>
+    <p>Votre dossier <strong>{{ reference }}</strong> est passé à l'étape : <strong>{{ label }}</strong>.</p>
+    {% if detail %}
+        <p>{{ detail }}</p>
+    {% endif %}
+    {% for shipment in shipments %}
+        {% if shipment.weight or shipment.freight %}
+            <p>
+                {% if shipment.mode %}{{ shipment.mode }}. {% endif %}
+                {% if shipment.weight %}Poids : {{ shipment.weight }}. {% endif %}
+                {% if shipment.volume %}Volume : {{ shipment.volume }}. {% endif %}
+                {% if shipment.quotedFreight and shipment.freight and shipment.quotedFreight != shipment.freight %}
+                    Fret estimé au devis : {{ shipment.quotedFreight }}. Fret réel : {{ shipment.freight }}.
+                {% elseif shipment.freight %}
+                    Fret : {{ shipment.freight }}.
+                {% endif %}
+                {% if shipment.eta %}Arrivée prévue : {{ shipment.eta }}.{% endif %}
+            </p>
+        {% endif %}
+    {% endfor %}
+    {% if trackingUrl %}
+        <p><a href="{{ trackingUrl }}">Voir le suivi</a></p>
+    {% endif %}
+    <p>Cordialement,<br>Duo Import MDG</p>
+</body>
+</html>

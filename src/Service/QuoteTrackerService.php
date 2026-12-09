@@ -57,8 +57,9 @@ class QuoteTrackerService
     public function changeStatus(
         Quote $quote, 
         string $newStatus, 
-        ?string $comment = null, 
-        ?string $changedBy = null
+        ?string $comment = null,
+        ?string $changedBy = null,
+        bool $notify = true
     ): Quote {
         $oldStatus = $quote->getStatus();
         
@@ -101,9 +102,10 @@ class QuoteTrackerService
         $this->entityManager->persist($quote);
         $this->entityManager->flush();
 
-        // Dispatcher l'événement pour les notifications
-        $event = new \App\Event\QuoteStatusChangedEvent($quote, $oldStatus, $newStatus, $changedBy, $comment);
-        $this->eventDispatcher->dispatch($event);
+        if ($notify) {
+            $event = new \App\Event\QuoteStatusChangedEvent($quote, $oldStatus, $newStatus, $changedBy, $comment);
+            $this->eventDispatcher->dispatch($event);
+        }
 
         return $quote;
     }

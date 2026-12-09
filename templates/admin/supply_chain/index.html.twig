@@ -1,0 +1,63 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Suivi logistique - Administration{% endblock %}
+
+{% block breadcrumb %}
+    <li><a class="dropdown-item" href="{{ path('app_admin_dashboard') }}">Tableau de bord</a></li>
+    <li><span class="dropdown-item disabled" aria-current="page">Suivi logistique</span></li>
+{% endblock %}
+
+{% block body %}
+    <h1 class="mb-4">Suivi logistique</h1>
+
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        {% for key, label in queues %}
+            <a href="{{ path('app_admin_supply_chain', { queue: key }) }}" class="btn btn-sm {{ queue == key ? 'btn-dark' : 'btn-outline-secondary' }}">{{ label }}</a>
+        {% endfor %}
+    </div>
+
+    <div class="admin-card">
+        <div class="admin-card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Dossier</th>
+                            <th>Client</th>
+                            <th>Étape</th>
+                            <th>Signalement</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in rows %}
+                            <tr>
+                                <td>{{ row.case.reference }}</td>
+                                <td>{{ row.case.clientName }}</td>
+                                <td>{{ row.view.currentLabel }}</td>
+                                <td>
+                                    {% if row.view.alerts.supplier_delay %}Retard fournisseur{% endif %}
+                                    {% if row.view.alerts.partial %} Réception partielle{% endif %}
+                                    {% if row.view.alerts.non_conform %} Écart{% endif %}
+                                    {% if row.view.alerts.customs_hold %} Formalités{% endif %}
+                                    {% if row.view.alerts.awaiting_departure %} Attente départ{% endif %}
+                                </td>
+                                <td>
+                                    {% if row.case.quote %}
+                                        <a href="{{ path('app_quote_view', { id: row.case.quote.id }) }}#chaine-logistique">Ouvrir</a>
+                                    {% elseif row.case.importOrder %}
+                                        <a href="{{ path('app_admin_import_order_show', { id: row.case.importOrder.id }) }}#chaine-logistique">Ouvrir</a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="5" class="text-muted p-3">Aucun dossier dans cette file.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+{% endblock %}
