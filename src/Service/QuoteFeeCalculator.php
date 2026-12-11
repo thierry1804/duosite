@@ -3,85 +3,105 @@
 namespace App\Service;
 
 use App\Entity\Quote;
+use App\Repository\QuoteRepository;
 use App\Repository\QuoteSettingsRepository;
 
 class QuoteFeeCalculator
 {
+    /** Articles gratuits cumulés sur le compte, toutes demandes confondues. */
+    public const FREE_ITEMS_LIMIT = 2;
+
     private QuoteSettingsRepository $settingsRepository;
+    private QuoteRepository $quoteRepository;
 
     /** Cache des paramètres pour éviter une requête par devis (même requête). */
     private ?\App\Entity\QuoteSettings $cachedSettings = null;
 
     public function __construct(
-        QuoteSettingsRepository $settingsRepository
+        QuoteSettingsRepository $settingsRepository,
+        QuoteRepository $quoteRepository
     ) {
         $this->settingsRepository = $settingsRepository;
+        $this->quoteRepository = $quoteRepository;
     }
 
     /**
-     * @param array<int, int>|null $userQuotesCountMap [user_id => nombre de devis du client] pour déterminer
-     *        s'il s'agit de son premier devis sans requête N+1 (optionnel). Si absent, on considère le devis
-     *        comme un premier devis par défaut (comportement historique, cas d'appel sans ce contexte).
+     * Frais de cette demande.
+     * Les 2 premiers articles du compte sont gratuits. $priorItemCount = articles
+     * des devis déjà enregistrés avant celui-ci. Si null, le total est lu en base.
+     *
+     * @return array{
+     *     totalFee: int,
+     *     itemCount: int,
+     *     freeItems: int,
+     *     paidItems: int,
+     *     itemPrice: int,
+     *     priorItemCount: int,
+     *     freeItemsLimit: int,
+     *     freeRemaining: int,
+     *     isFirstQuote: bool,
+     *     paymentRequired: bool
+     * }
      */
-    public function calculateFee(Quote $quote, ?array $userQuotesCountMap = null): array
+    public function calculateFee(Quote $quote, ?int $priorItemCount = null): array
     {
-        // Paramètres mis en cache pour toute la requête
+        if ($priorItemCount === null) {
+            $priorItemCount = $this->quoteRepository->sumPriorItemCount($quote);
+        }
+
+        $details = $this->feeForCounts(count($quote->getItems()), $priorItemCount);
+
+        if ($details['paidItems'] === 0) {
+            if ($quote->getPaymentStatus() !== 'completed') {
+                $quote->setPaymentStatus('not_required');
+            }
+        } elseif ($quote->getPaymentStatus() !== 'completed') {
+            $quote->setPaymentStatus('pending');
+        }
+
+        $details['paymentRequired'] = $details['paidItems'] > 0 && $quote->getPaymentStatus() !== 'completed';
+
+        return $details;
+    }
+
+    /**
+     * @return array{
+     *     totalFee: int,
+     *     itemCount: int,
+     *     freeItems: int,
+     *     paidItems: int,
+     *     itemPrice: int,
+     *     priorItemCount: int,
+     *     freeItemsLimit: int,
+     *     freeRemaining: int,
+     *     isFirstQuote: bool,
+     *     paymentRequired: bool
+     * }
+     */
+    public function feeForCounts(int $itemCount, int $priorItemCount): array
+    {
         if ($this->cachedSettings === null) {
             $this->cachedSettings = $this->settingsRepository->getSettings();
         }
         $settings = $this->cachedSettings;
-        // Règle métier fixe: 2 articles gratuits maximum par demande.
-        $freeItemsLimit = 2;
+        $freeItemsLimit = self::FREE_ITEMS_LIMIT;
         $itemPrice = $settings ? $settings->getItemPrice() : 2000;
-        $itemCount = count($quote->getItems());
-        $isFirstQuote = $this->isFirstQuote($quote, $userQuotesCountMap);
-
-        if ($itemCount <= $freeItemsLimit) {
-            $quote->setPaymentStatus('not_required');
-
-            return [
-                'totalFee' => 0,
-                'itemCount' => $itemCount,
-                'freeItems' => $itemCount,
-                'paidItems' => 0,
-                'itemPrice' => $itemPrice,
-                'isFirstQuote' => $isFirstQuote,
-                'freeItemsLimit' => $freeItemsLimit,
-                'paymentRequired' => false
-            ];
-        }
-
-        $paidItems = $itemCount - $freeItemsLimit;
-        $totalFee = $paidItems * $itemPrice;
-
-        if ($quote->getPaymentStatus() !== 'completed') {
-            $quote->setPaymentStatus('pending');
-        } else {
-            $quote->setPaymentStatus('completed');
-        }
+        $priorItemCount = max(0, $priorItemCount);
+        $freeRemaining = max(0, $freeItemsLimit - $priorItemCount);
+        $freeItems = min($itemCount, $freeRemaining);
+        $paidItems = $itemCount - $freeItems;
 
         return [
-            'totalFee' => $totalFee,
+            'totalFee' => $paidItems * $itemPrice,
             'itemCount' => $itemCount,
-            'freeItems' => $freeItemsLimit,
+            'freeItems' => $freeItems,
             'paidItems' => $paidItems,
             'itemPrice' => $itemPrice,
-            'isFirstQuote' => $isFirstQuote,
+            'priorItemCount' => $priorItemCount,
             'freeItemsLimit' => $freeItemsLimit,
-            'paymentRequired' => true
+            'freeRemaining' => $freeRemaining,
+            'isFirstQuote' => $priorItemCount === 0,
+            'paymentRequired' => $paidItems > 0,
         ];
     }
-
-    /**
-     * @param array<int, int>|null $userQuotesCountMap [user_id => nombre de devis du client]
-     */
-    private function isFirstQuote(Quote $quote, ?array $userQuotesCountMap): bool
-    {
-        $user = $quote->getUser();
-        if ($user === null || $userQuotesCountMap === null) {
-            return true;
-        }
-
-        return ($userQuotesCountMap[$user->getId()] ?? 0) <= 1;
-    }
-} 
+}

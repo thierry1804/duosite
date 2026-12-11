@@ -251,6 +251,152 @@ class QuoteRepository extends ServiceEntityRepository
             ->getSingleScalarResult();
     }
 
+    /**
+     * Tous les articles déjà enregistrés pour ce compte.
+     */
+    public function sumItemCountForUser(User $user): int
+    {
+        if ($user->getId() === null) {
+            return 0;
+        }
+
+        return (int) $this->createQueryBuilder('q')
+            ->select('COUNT(i.id)')
+            ->join('q.items', 'i')
+            ->where('q.user = :user')
+            ->setParameter('user', $user)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /**
+     * @param int[] $userIds
+     * @return array<int, int> [user_id => nombre d'articles]
+     */
+    public function sumItemCountByUserIds(array $userIds): array
+    {
+        $userIds = array_values(array_unique(array_filter($userIds)));
+        if ($userIds === []) {
+            return [];
+        }
+
+        $rows = $this->createQueryBuilder('q')
+            ->select('IDENTITY(q.user) AS uid', 'COUNT(i.id) AS cnt')
+            ->join('q.items', 'i')
+            ->where('q.user IN (:ids)')
+            ->setParameter('ids', $userIds)
+            ->groupBy('q.user')
+            ->getQuery()
+            ->getArrayResult();
+
+        $map = [];
+        foreach ($rows as $row) {
+            $map[(int) $row['uid']] = (int) $row['cnt'];
+        }
+
+        return $map;
+    }
+
+    /**
+     * Articles des devis du même compte créés avant celui-ci.
+     */
+    public function sumPriorItemCount(Quote $quote): int
+    {
+        $user = $quote->getUser();
+        if ($user === null || $user->getId() === null) {
+            return 0;
+        }
+
+        $qb = $this->createQueryBuilder('q')
+            ->select('COUNT(i.id)')
+            ->join('q.items', 'i')
+            ->where('q.user = :user')
+            ->setParameter('user', $user);
+
+        if ($quote->getId() !== null && $quote->getCreatedAt() !== null) {
+            $qb->andWhere('(q.createdAt < :createdAt OR (q.createdAt = :createdAt AND q.id < :id))')
+                ->setParameter('createdAt', $quote->getCreatedAt())
+                ->setParameter('id', $quote->getId());
+        }
+
+        return (int) $qb->getQuery()->getSingleScalarResult();
+    }
+
+    /**
+     * @param int[] $userIds
+     * @return array<int, list<array{id: int, createdAt: \DateTimeInterface|string, itemCount: int}>>
+     */
+    public function itemStatsByUserIds(array $userIds): array
+    {
+        $userIds = array_values(array_unique(array_filter($userIds)));
+        if ($userIds === []) {
+            return [];
+        }
+
+        $rows = $this->createQueryBuilder('q')
+            ->select('IDENTITY(q.user) AS uid', 'q.id AS id', 'q.createdAt AS createdAt', 'COUNT(i.id) AS itemCount')
+            ->leftJoin('q.items', 'i')
+            ->where('q.user IN (:ids)')
+            ->setParameter('ids', $userIds)
+            ->groupBy('q.id')
+            ->addGroupBy('q.createdAt')
+            ->addGroupBy('q.user')
+            ->orderBy('q.createdAt', 'ASC')
+            ->addOrderBy('q.id', 'ASC')
+            ->getQuery()
+            ->getArrayResult();
+
+        $map = [];
+        foreach ($rows as $row) {
+            $uid = (int) $row['uid'];
+            $map[$uid][] = [
+                'id' => (int) $row['id'],
+                'createdAt' => $row['createdAt'],
+                'itemCount' => (int) $row['itemCount'],
+            ];
+        }
+
+        return $map;
+    }
+
+    /**
+     * @param list<array{id: int|string, createdAt: \DateTimeInterface|string, itemCount: int|string}> $rows
+     */
+    public static function sumPriorFromRows(Quote $quote, array $rows): int
+    {
+        $user = $quote->getUser();
+        if ($user === null || $user->getId() === null) {
+            return 0;
+        }
+
+        $prior = 0;
+        $quoteId = $quote->getId();
+        $quoteAt = $quote->getCreatedAt()?->getTimestamp();
+
+        foreach ($rows as $row) {
+            $rowId = (int) $row['id'];
+            $itemCount = (int) $row['itemCount'];
+            if ($quoteId === null || $quoteAt === null) {
+                $prior += $itemCount;
+                continue;
+            }
+            if ($rowId === $quoteId) {
+                continue;
+            }
+
+            $createdAt = $row['createdAt'];
+            $rowAt = $createdAt instanceof \DateTimeInterface
+                ? $createdAt->getTimestamp()
+                : strtotime((string) $createdAt);
+
+            if ($rowAt < $quoteAt || ($rowAt === $quoteAt && $rowId < $quoteId)) {
+                $prior += $itemCount;
+            }
+        }
+
+        return $prior;
+    }
+
     public function save(Quote $entity, bool $flush = false): void
     {
         $this->getEntityManager()->persist($entity);

@@ -10,6 +10,7 @@ use App\Entity\QuoteItem;
 use App\Entity\QuoteStatusHistory;
 use App\Form\AdminManualQuoteType;
 use App\Form\QuoteType;
+use App\Repository\QuoteRepository;
 use App\Repository\QuoteSettingsRepository;
 use App\Repository\UserRepository;
 use App\Entity\ProductProposal;
@@ -42,6 +43,7 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Psr\Log\LoggerInterface;
@@ -60,6 +62,7 @@ class QuoteController extends AbstractController
         UserPasswordHasherInterface $passwordHasher,
         SluggerInterface $slugger,
         QuoteSettingsRepository $quoteSettingsRepository,
+        QuoteRepository $quoteRepository,
         QuoteFeeCalculator $feeCalculator,
         UserIdentityTracker $identityTracker,
         QuoteTrackerService $quoteTrackerService,
@@ -103,7 +106,6 @@ class QuoteController extends AbstractController
         }
         $form->handleRequest($request);
 
-        $freeItemsLimit = 2;
         $itemPrice = $quoteSettings->getItemPrice();
 
         if ($form->isSubmitted()) {
@@ -122,17 +124,6 @@ class QuoteController extends AbstractController
                 }
             }
 
-            $itemCount = count($quote->getItems());
-            if ($itemCount > $freeItemsLimit) {
-                // Le paiement n'est plus déclaré par le client : il sera réglé en ligne via Papi
-                // après la création du devis, et confirmé automatiquement par le webhook de paiement.
-                $quote->setPaymentStatus('pending');
-                $quote->setTransactionReference(null);
-            } else {
-                $quote->setPaymentStatus('not_required');
-                $quote->setTransactionReference(null);
-            }
-            
             if ($form->isValid() && $itemsValid) {
                 try {
                     // Définir le statut initial
@@ -241,6 +232,9 @@ class QuoteController extends AbstractController
                         }
                     }
                     
+                    // Frais avant flush : le devis n'est pas encore en base, donc il ne consomme pas son propre quota.
+                    $feeDetails = $feeCalculator->calculateFee($quote);
+
                     // Sauvegarde dans la base de données
                     $entityManager->persist($quote);
                     $entityManager->flush();
@@ -250,9 +244,6 @@ class QuoteController extends AbstractController
                     
                     // Créer l'historique initial du devis
                     $quoteTrackerService->createInitialHistory($quote, $this->getUser()?->getEmail() ?? 'system');
-                    
-                    // Calcul des frais de devis
-                    $feeDetails = $feeCalculator->calculateFee($quote);
                     
                     // Création de l'email pour l'administrateur
                     $emailAdmin = (new Email())
@@ -303,7 +294,7 @@ class QuoteController extends AbstractController
                     
                     $this->addFlash('success', 'Votre demande de devis a été envoyée avec succès !');
 
-                    // Si des frais sont dus (plus de 2 articles), rediriger vers le paiement en ligne
+                    // Si des frais sont dus (quota gratuit du compte dépassé), rediriger vers le paiement en ligne
                     // Papi (MVola/Orange Money/Airtel Money) au lieu de demander une référence déclarée.
                     if ($feeDetails['paymentRequired']) {
                         $redirect = $this->createQuotePapiPaymentRedirect($quote, $feeDetails, $papiPaymentService, $logger);
@@ -332,17 +323,75 @@ class QuoteController extends AbstractController
             }
         }
         
+        $accountFreeLimit = QuoteFeeCalculator::FREE_ITEMS_LIMIT;
+        $slotsLocked = $user instanceof User;
+        $accountUser = $slotsLocked ? $user : null;
+        if (!$accountUser && $request->isMethod('POST')) {
+            $postedQuote = $request->request->all('quote');
+            $accountUser = $this->matchQuoteAccount(
+                $userRepository,
+                (string) ($postedQuote['email'] ?? ''),
+                (string) ($postedQuote['phone'] ?? '')
+            );
+        }
+        $consumedItems = $accountUser instanceof User ? $quoteRepository->sumItemCountForUser($accountUser) : 0;
+        $freeItemsRemaining = max(0, $accountFreeLimit - $consumedItems);
+
         return $this->render('quote/index.html.twig', [
             'form' => $form->createView(),
-            'freeItemsLimit' => $freeItemsLimit,
+            'freeItemsLimit' => $freeItemsRemaining,
+            'freeItemsRemaining' => $freeItemsRemaining,
+            'accountFreeLimit' => $accountFreeLimit,
+            'slotsLocked' => $slotsLocked,
             'itemPrice' => $itemPrice,
             'primaryContactPhone' => $siteContactProvider->getPrimaryPhone()?->getNumber() ?? '',
             'quotesSuspended' => $quotesSuspended,
         ]);
     }
 
+    #[Route('/quote/free-slots', name: 'app_quote_free_slots', methods: ['GET'])]
+    public function freeSlots(Request $request, UserRepository $userRepository, QuoteRepository $quoteRepository): JsonResponse
+    {
+        $currentUser = $this->getUser();
+        $accountUser = $currentUser instanceof User
+            ? $currentUser
+            : $this->matchQuoteAccount(
+                $userRepository,
+                (string) $request->query->get('email', ''),
+                (string) $request->query->get('phone', '')
+            );
+        $limit = QuoteFeeCalculator::FREE_ITEMS_LIMIT;
+        $consumed = $accountUser instanceof User ? $quoteRepository->sumItemCountForUser($accountUser) : 0;
+
+        $response = new JsonResponse([
+            'freeItemsLimit' => $limit,
+            'consumedItems' => $consumed,
+            'freeRemaining' => max(0, $limit - $consumed),
+        ]);
+        $response->headers->set('Cache-Control', 'no-store');
+
+        return $response;
+    }
+
+    private function matchQuoteAccount(UserRepository $userRepository, string $email, string $phone): ?User
+    {
+        $email = trim($email);
+        $phone = trim($phone);
+        if ($email !== '' && $phone !== '') {
+            return $userRepository->findByEmailOrPhone($email, $phone);
+        }
+        if ($email !== '') {
+            return $userRepository->findByEmail($email);
+        }
+        if ($phone !== '') {
+            return $userRepository->findOneBy(['phone' => $phone]);
+        }
+
+        return null;
+    }
+
     /**
-     * Crée un lien de paiement Papi pour les frais d'un devis (>2 articles) et renvoie
+     * Crée un lien de paiement Papi pour les frais d'un devis (quota gratuit du compte dépassé) et renvoie
      * la redirection vers ce lien, ou null si la création échoue (un flash warning est
      * ajouté dans ce cas et l'appelant doit continuer normalement).
      *
@@ -404,6 +453,8 @@ class QuoteController extends AbstractController
         PdfGenerator $pdfGenerator,
         QuoteOfferClientPdfMailService $offerMailService,
         MailerInterface $mailer,
+        QuoteRepository $quoteRepository,
+        QuoteFeeCalculator $feeCalculator,
     ): Response {
         $this->denyAccessUnlessGranted('ROLE_ADMIN');
 
@@ -449,16 +500,29 @@ class QuoteController extends AbstractController
                 $itemCount = count($articleLines);
                 $paymentConfirmed = (bool) $form->get('paymentConfirmed')->getData();
                 $transactionReference = trim((string) $quote->getTransactionReference());
-                $freeItemsLimit = 2;
 
-                if ($itemCount > $freeItemsLimit) {
+                $feeUser = $form->get('selectedUser')->getData();
+                if (!$feeUser instanceof User) {
+                    $feeUser = $this->matchQuoteAccount(
+                        $userRepository,
+                        (string) ($quote->getEmail() ?? ''),
+                        (string) ($quote->getPhone() ?? '')
+                    );
+                }
+                $priorItems = $feeUser instanceof User ? $quoteRepository->sumItemCountForUser($feeUser) : 0;
+                $feePreview = $feeCalculator->feeForCounts($itemCount, $priorItems);
+
+                if ($feePreview['paidItems'] > 0) {
                     if ($transactionReference === '') {
-                        $this->addFlash('error', 'Une référence de paiement est obligatoire pour plus de 2 articles.');
+                        $paidItems = $feePreview['paidItems'];
+                        $this->addFlash('error', $paidItems > 1
+                            ? sprintf('%d articles dépassent les 2 articles gratuits de ce compte. Référence de paiement obligatoire.', $paidItems)
+                            : '1 article dépasse les 2 articles gratuits de ce compte. Référence de paiement obligatoire.');
 
                         return $this->render('quote/create_manual.html.twig', [
                             'form' => $form->createView(),
                             'rmb_rate' => $rmbRate,
-                            'users_json' => $this->buildUsersJsonForManualQuote($userRepository),
+                            'users_json' => $this->buildUsersJsonForManualQuote($userRepository, $quoteRepository),
                             'wizard_step' => 2,
                         ]);
                     }
@@ -478,7 +542,7 @@ class QuoteController extends AbstractController
                     return $this->render('quote/create_manual.html.twig', [
                         'form' => $form->createView(),
                         'rmb_rate' => $rmbRate,
-                        'users_json' => $this->buildUsersJsonForManualQuote($userRepository),
+                        'users_json' => $this->buildUsersJsonForManualQuote($userRepository, $quoteRepository),
                         'wizard_step' => 2,
                     ]);
                 }
@@ -593,7 +657,7 @@ class QuoteController extends AbstractController
                     return $this->render('quote/create_manual.html.twig', [
                         'form' => $form->createView(),
                         'rmb_rate' => $rmbRate,
-                        'users_json' => $this->buildUsersJsonForManualQuote($userRepository),
+                        'users_json' => $this->buildUsersJsonForManualQuote($userRepository, $quoteRepository),
                         'wizard_step' => 2,
                     ]);
                 }
@@ -614,7 +678,7 @@ class QuoteController extends AbstractController
                     return $this->render('quote/create_manual.html.twig', [
                         'form' => $form->createView(),
                         'rmb_rate' => $rmbRate,
-                        'users_json' => $this->buildUsersJsonForManualQuote($userRepository),
+                        'users_json' => $this->buildUsersJsonForManualQuote($userRepository, $quoteRepository),
                         'wizard_step' => 2,
                     ]);
                 }
@@ -715,7 +779,7 @@ class QuoteController extends AbstractController
         return $this->render('quote/create_manual.html.twig', [
             'form' => $form->createView(),
             'rmb_rate' => $rmbRate,
-            'users_json' => $this->buildUsersJsonForManualQuote($userRepository),
+            'users_json' => $this->buildUsersJsonForManualQuote($userRepository, $quoteRepository),
             'wizard_step' => $wizardStep,
         ]);
     }
@@ -744,13 +808,21 @@ class QuoteController extends AbstractController
     /**
      * @return list<array{id: int, firstName: ?string, lastName: ?string, email: ?string, phone: ?string, company: ?string}>
      */
-    private function buildUsersJsonForManualQuote(UserRepository $userRepository): array
+    private function buildUsersJsonForManualQuote(UserRepository $userRepository, QuoteRepository $quoteRepository): array
     {
         $users = $userRepository->createQueryBuilder('u')
             ->orderBy('u.lastName', 'ASC')
             ->addOrderBy('u.firstName', 'ASC')
             ->getQuery()
             ->getResult();
+
+        $ids = [];
+        foreach ($users as $user) {
+            if ($user->getId() !== null) {
+                $ids[] = $user->getId();
+            }
+        }
+        $itemCounts = $quoteRepository->sumItemCountByUserIds($ids);
 
         $payload = [];
         foreach ($users as $user) {
@@ -762,6 +834,7 @@ class QuoteController extends AbstractController
                 'email' => $user->getEmail(),
                 'phone' => $user->getPhone(),
                 'company' => $user->getCompany(),
+                'priorItems' => $itemCounts[$user->getId()] ?? 0,
             ];
         }
 
@@ -813,13 +886,16 @@ class QuoteController extends AbstractController
         $allQuotes = array_merge($pendingQuotes, $inProgressQuotes, $waitingCustomerQuotes, $completedQuotes, $rejectedQuotes);
 
         // Un seul chargement des paramètres + une requête pour les comptes par user (au lieu de N)
-        $quoteSettings = $entityManager->getRepository(QuoteSettings::class)->findOneBy([]);
-        $freeItemsLimit = 2;
         $userIds = array_unique(array_filter(array_map(fn (Quote $q) => $q->getUser()?->getId(), $allQuotes)));
         $userQuotesCountMap = $quoteRepository->countByUserIds($userIds);
+        $itemStatsByUser = $quoteRepository->itemStatsByUserIds($userIds);
+        $paidItemsByQuoteId = [];
 
         foreach ($allQuotes as $quote) {
-            $feeCalculator->calculateFee($quote, $userQuotesCountMap);
+            $userId = $quote->getUser()?->getId() ?? 0;
+            $priorItems = QuoteRepository::sumPriorFromRows($quote, $itemStatsByUser[$userId] ?? []);
+            $fee = $feeCalculator->calculateFee($quote, $priorItems);
+            $paidItemsByQuoteId[$quote->getId()] = $fee['paidItems'];
         }
         $entityManager->flush();
 
@@ -857,7 +933,7 @@ class QuoteController extends AbstractController
             'completedQuotes' => $completedQuotes,
             'rejectedQuotes' => $rejectedQuotes,
             'processedQuotes' => array_merge($completedQuotes, $rejectedQuotes),
-            'freeItemsLimit' => $freeItemsLimit,
+            'paidItemsByQuoteId' => $paidItemsByQuoteId,
             'firstQuoteQuoteIds' => $firstQuoteQuoteIds,
             'search' => $search,
             'activeTab' => $activeTab,

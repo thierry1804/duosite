@@ -145,7 +145,7 @@
                                                 {% if quote.isPaymentRequired %}
                                                     <span class="badge bg-warning text-dark" data-bs-toggle="tooltip" 
                                                           title="Ce devis contient des produits payants">
-                                                        {{ quote.id in firstQuoteQuoteIds ? (quote.items|length - freeItemsLimit) : quote.items|length }} payant(s)
+                                                        {{ paidItemsByQuoteId[quote.id]|default(0) }} payant(s)
                                                     </span>
                                                 {% endif %}
                                             </td>
@@ -245,7 +245,7 @@
                                                 {% if quote.isPaymentRequired %}
                                                     <span class="badge bg-warning text-dark" data-bs-toggle="tooltip" 
                                                           title="Ce devis contient des produits payants">
-                                                        {{ quote.id in firstQuoteQuoteIds ? (quote.items|length - freeItemsLimit) : quote.items|length }} payant(s)
+                                                        {{ paidItemsByQuoteId[quote.id]|default(0) }} payant(s)
                                                     </span>
                                                 {% endif %}
                                             </td>
@@ -321,7 +321,7 @@
                                                 {% if quote.isPaymentRequired %}
                                                     <span class="badge bg-warning text-dark" data-bs-toggle="tooltip"
                                                           title="Ce devis contient des produits payants">
-                                                        {{ quote.id in firstQuoteQuoteIds ? (quote.items|length - freeItemsLimit) : quote.items|length }} payant(s)
+                                                        {{ paidItemsByQuoteId[quote.id]|default(0) }} payant(s)
                                                     </span>
                                                 {% endif %}
                                             </td>
@@ -410,7 +410,7 @@
                                                 {% if quote.isPaymentRequired %}
                                                     <span class="badge bg-warning text-dark" data-bs-toggle="tooltip" 
                                                           title="Ce devis contient des produits payants">
-                                                        {{ quote.id in firstQuoteQuoteIds ? (quote.items|length - freeItemsLimit) : quote.items|length }} payant(s)
+                                                        {{ paidItemsByQuoteId[quote.id]|default(0) }} payant(s)
                                                     </span>
                                                 {% endif %}
                                             </td>
@@ -483,7 +483,7 @@
                                                 {% if quote.isPaymentRequired %}
                                                     <span class="badge bg-warning text-dark" data-bs-toggle="tooltip" 
                                                           title="Ce devis contient des produits payants">
-                                                        {{ quote.id in firstQuoteQuoteIds ? (quote.items|length - freeItemsLimit) : quote.items|length }} payant(s)
+                                                        {{ paidItemsByQuoteId[quote.id]|default(0) }} payant(s)
                                                     </span>
                                                 {% endif %}
                                             </td>

@@ -80,11 +80,11 @@ class AdminManualQuoteType extends AbstractType
                 'required' => false,
                 'attr' => [
                     'class' => 'form-control',
-                    'placeholder' => 'Obligatoire si plus de 2 articles',
+                    'placeholder' => 'Obligatoire si le compte dépasse 2 articles gratuits',
                 ],
             ])
             ->add('paymentConfirmed', CheckboxType::class, [
-                'label' => 'Paiement confirmé (requis pour envoyer si > 2 articles)',
+                'label' => 'Paiement confirmé (requis pour envoyer si le compte dépasse 2 articles gratuits)',
                 'required' => false,
                 'mapped' => false,
             ])

@@ -41,7 +41,7 @@ class QuoteSettingsType extends AbstractType
                     'min' => 1,
                     'class' => 'form-control',
                 ],
-                'help' => 'Quel est le prix à payer pour chaque article au-delà de la limite gratuite ?',
+                'help' => 'Prix de chaque article au-delà des 2 articles gratuits du compte.',
             ])
         ;
     }

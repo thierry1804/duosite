@@ -38,7 +38,7 @@
 
         <h4>Informations sur les frais</h4>
         <div style="background-color: #e9ecef; padding: 15px; margin-bottom: 20px; border-radius: 5px;">
-            <p>Limite d'articles gratuits par demande : <strong>{{ feeDetails.freeItemsLimit|default(2) }}</strong></p>
+            <p>Articles gratuits du compte : <strong>2</strong>, toutes demandes confondues. Déjà demandés avant ce devis : <strong>{{ feeDetails.priorItemCount|default(0) }}</strong></p>
             <p>Nombre total d'articles : <strong>{{ feeDetails.itemCount|default(quote.items|length) }}</strong></p>
             <p>Articles gratuits : <strong>{{ feeDetails.freeItems|default(0) }}</strong></p>
             <p>Articles payants : <strong>{{ feeDetails.paidItems|default(quote.items|length) }}</strong></p>

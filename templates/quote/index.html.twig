@@ -558,7 +558,8 @@
 {% endblock %}
 
 {% block body %}
-{% set freeLimit = freeItemsLimit|default(2) %}
+{% set accountFreeLimit = accountFreeLimit|default(2) %}
+{% set freeLimit = freeItemsRemaining|default(freeItemsLimit|default(accountFreeLimit)) %}
 {% set priceAr = itemPrice|default(0) %}
 {% set itemCount = form.items|length %}
 {% set extraCount = itemCount > freeLimit ? (itemCount - freeLimit) : 0 %}
@@ -614,6 +615,9 @@
         'id': 'quoteForm',
         'novalidate': 'novalidate',
         'data-free-items-limit': freeLimit,
+        'data-account-free-limit': accountFreeLimit,
+        'data-slots-locked': (slotsLocked|default(false) ? '1' : '0'),
+        'data-free-slots-url': path('app_quote_free_slots'),
         'data-item-price': priceAr
     }}) }}
         {{ form_errors(form) }}
@@ -623,7 +627,7 @@
                 <div id="tour-quote-products-block" class="d-flex flex-column gap-3">
                     <div>
                         <h2 class="quote-cart-main-title">Qu'est-ce qu'on vous importe ?</h2>
-                        <p class="quote-cart-main-sub">Ajoutez vos articles comme dans un panier. Le coût de la demande s'affiche à droite en temps réel. Vous ne payez qu'à partir du {{ freeLimit + 1 }}e article.</p>
+                        <p class="quote-cart-main-sub" id="quoteFreeHint">{% if freeLimit > 0 %}Les 2 premiers articles de votre compte sont gratuits. Il vous en reste {{ freeLimit }}.{% else %}Les 2 articles gratuits de votre compte sont déjà utilisés. Chaque article de cette demande est facturé.{% endif %}</p>
                     </div>
 
                     <div class="alert alert-info mb-0">
@@ -767,7 +771,7 @@
 
                     <div class="quote-cart-payment {{ extraCount > 0 ? '' : 'd-none' }}" id="quoteInlinePayment">
                         <div class="quote-cart-payment-box">
-                            <p class="mb-0">Des frais de <strong id="quoteInlinePaymentTotal">{{ totalAr|number_format(0, ',', ' ') }} Ar</strong> s'appliquent au-delà des {{ freeItemsLimit }} premiers articles gratuits. Après validation, vous serez redirigé vers une page de paiement sécurisée (MVola, Orange Money ou Airtel Money) pour les régler en ligne.</p>
+                            <p class="mb-0">Des frais de <strong id="quoteInlinePaymentTotal">{{ totalAr|number_format(0, ',', ' ') }} Ar</strong> s'appliquent aux articles au-delà des 2 gratuits de votre compte. Après validation, vous serez redirigé vers une page de paiement sécurisée (MVola, Orange Money ou Airtel Money) pour les régler en ligne.</p>
                         </div>
                     </div>
 

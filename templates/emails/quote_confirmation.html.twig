@@ -57,6 +57,7 @@
                     <p>Pour traiter votre demande, un paiement de <strong>{{ feeDetails.totalFee|default(2000)|number_format(0, ',', ' ') }} Ar</strong> est nécessaire.</p>
                     
                     <h4>Détails du calcul:</h4>
+                    <p>Les 2 premiers articles de votre compte sont gratuits, toutes demandes confondues.</p>
                     <ul>
                         <li>Nombre total de produits: <strong>{{ feeDetails.itemCount|default(quote.items|length) }}</strong></li>
                         <li>Produits gratuits: <strong>{{ feeDetails.freeItems|default(0) }}</strong></li>

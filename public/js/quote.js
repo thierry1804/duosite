@@ -14,7 +14,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const inlinePayment = document.querySelector('#quoteInlinePayment');
     const inlinePaymentTotal = document.querySelector('#quoteInlinePaymentTotal');
 
-    const freeItemsLimit = form ? (parseInt(form.dataset.freeItemsLimit, 10) || 2) : 2;
+    let freeItemsLimit = form ? (parseInt(form.dataset.freeItemsLimit, 10) || 0) : 0;
     const itemPrice = form ? (parseInt(form.dataset.itemPrice, 10) || 0) : 0;
 
     function fmt(n) {
@@ -170,6 +170,57 @@ document.addEventListener('DOMContentLoaded', function() {
             if (e.target && e.target.classList.contains('quote-item-qty')) {
                 updateRecap();
             }
+        });
+    }
+
+    function freeHintText(remaining) {
+        if (remaining > 0) {
+            return 'Les 2 premiers articles de votre compte sont gratuits. Il vous en reste ' + remaining + '.';
+        }
+        return 'Les 2 articles gratuits de votre compte sont déjà utilisés. Chaque article de cette demande est facturé.';
+    }
+
+    function applyFreeRemaining(remaining) {
+        freeItemsLimit = Math.max(0, parseInt(remaining, 10) || 0);
+        const hint = document.getElementById('quoteFreeHint');
+        if (hint) {
+            hint.textContent = freeHintText(freeItemsLimit);
+        }
+        updateRecap();
+    }
+
+    if (form && form.dataset.slotsLocked !== '1' && form.dataset.freeSlotsUrl) {
+        const emailInput = form.querySelector('[name$="[email]"]');
+        const phoneInput = form.querySelector('[name$="[phone]"]');
+        const accountFreeLimit = parseInt(form.dataset.accountFreeLimit, 10) || 2;
+        let slotsTimer = null;
+
+        function refreshFreeSlots() {
+            const params = new URLSearchParams();
+            const email = emailInput ? emailInput.value.trim() : '';
+            const phone = phoneInput ? phoneInput.value.trim() : '';
+            if (email) params.set('email', email);
+            if (phone) params.set('phone', phone);
+            if (!params.toString()) {
+                applyFreeRemaining(accountFreeLimit);
+                return;
+            }
+            fetch(form.dataset.freeSlotsUrl + '?' + params.toString(), {
+                headers: { 'Accept': 'application/json' }
+            })
+                .then(function(response) { return response.json(); })
+                .then(function(data) {
+                    applyFreeRemaining(data.freeRemaining);
+                })
+                .catch(function() {});
+        }
+
+        [emailInput, phoneInput].forEach(function(input) {
+            if (!input) return;
+            input.addEventListener('input', function() {
+                clearTimeout(slotsTimer);
+                slotsTimer = setTimeout(refreshFreeSlots, 400);
+            });
         });
     }
 
