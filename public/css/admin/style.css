@@ -1926,13 +1926,24 @@ svg.lucide {
         width: 100%;
     }
 
+    /* Largeur selon le libellé : un bouton passe à la ligne plutôt que de couper son texte. */
     .page-toolbar__actions > *,
     .page-toolbar > .btn,
     .page-toolbar > form {
-        flex: 1 1 0;
+        flex: 1 1 auto;
     }
 
-    .page-toolbar__actions :is(.btn, form),
+    .page-toolbar .btn {
+        white-space: nowrap;
+    }
+
+    /* Au doigt, un bouton grisé ne dit pas pourquoi : l’action à faire suffit. */
+    .admin-content .page-toolbar__actions > .btn:disabled {
+        display: none;
+    }
+
+    .page-toolbar__actions > .dropdown > .btn,
+    .page-toolbar__actions > form > .btn,
     .page-toolbar > form > .btn {
         width: 100%;
     }
