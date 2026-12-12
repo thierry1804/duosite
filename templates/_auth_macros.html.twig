@@ -1,0 +1,35 @@
+{# Champ avec icône ; attr complète les attributs définis dans le FormType. #}
+{% macro field(field, icon, attr) %}
+    <div class="auth-field">
+        {{ form_label(field) }}
+        <div class="auth-input">
+            <i data-lucide="{{ icon }}" aria-hidden="true"></i>
+            {{ form_widget(field, { attr: field.vars.attr|merge(attr|default({})) }) }}
+        </div>
+        {{ form_errors(field) }}
+    </div>
+{% endmacro %}
+
+{# Étapes de la réinitialisation : e-mail, code, mot de passe. #}
+{% macro steps(current) %}
+    <a class="auth-back" href="{{ path('app_login') }}">
+        <i data-lucide="arrow-left" aria-hidden="true"></i> Connexion
+    </a>
+    <ol class="auth-steps">
+        {% for label in ['Email', 'Code', 'Mot de passe'] %}
+            <li{% if loop.index == current %} aria-current="step"{% endif %}{% if loop.index < current %} class="is-done"{% endif %}>{{ label }}</li>
+        {% endfor %}
+    </ol>
+{% endmacro %}
+
+{% macro tabs(current) %}
+    <nav class="auth-tabs" aria-label="Compte">
+        {% if current == 'login' %}
+            <span aria-current="page">Connexion</span>
+            <a href="{{ path('app_user_register') }}">Créer un compte</a>
+        {% else %}
+            <a href="{{ path('app_login') }}">Connexion</a>
+            <span aria-current="page">Créer un compte</span>
+        {% endif %}
+    </nav>
+{% endmacro %}

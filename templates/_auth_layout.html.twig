@@ -1,0 +1,38 @@
+{% extends 'base.html.twig' %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('css/auth.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="auth-page">
+    <aside class="auth-visual">
+        <div class="auth-caption">
+            <p class="auth-headline">De la Chine à Madagascar, vos imports au même endroit.</p>
+            <div class="auth-route" aria-hidden="true">
+                <span>Chine</span>
+                <i class="auth-route-line"></i>
+                <span>Madagascar</span>
+            </div>
+        </div>
+    </aside>
+
+    <section class="auth-side">
+        <div class="auth-panel{% block auth_panel_class %}{% endblock %}">
+            {% block auth_top %}{% endblock %}
+
+            <h1 class="auth-title">{% block auth_title %}{% endblock %}</h1>
+            <p class="auth-intro">{% block auth_intro %}{% endblock %}</p>
+
+            {% for type in ['success', 'info', 'warning', 'danger'] %}
+                {% for message in app.flashes(type) %}
+                    <div class="alert alert-{{ type }}" role="status">{{ message }}</div>
+                {% endfor %}
+            {% endfor %}
+
+            {% block auth_content %}{% endblock %}
+        </div>
+    </section>
+</div>
+{% endblock %}

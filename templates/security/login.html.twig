@@ -1,63 +1,48 @@
-{% extends 'base.html.twig' %}
+{% extends '_auth_layout.html.twig' %}
+{% import '_auth_macros.html.twig' as auth %}
 
 {% block title %}Connexion - {{ parent() }}{% endblock %}
 
-{% block body %}
-<div class="container my-5">
-    <div class="row justify-content-center">
-        <div class="col-md-6">
-            <div class="card shadow">
-                <div class="card-header bg-primary text-white">
-                    <h2 class="mb-0 fs-4">Connexion</h2>
-                </div>
-                <div class="card-body p-4">
-                    {% for message in app.flashes('success') %}
-                        <div class="alert alert-success">{{ message }}</div>
-                    {% endfor %}
-                    {% for message in app.flashes('info') %}
-                        <div class="alert alert-info">{{ message }}</div>
-                    {% endfor %}
-                    {% for message in app.flashes('danger') %}
-                        <div class="alert alert-danger">{{ message }}</div>
-                    {% endfor %}
-                    {% if error %}
-                        <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
-                    {% endif %}
+{% block auth_top %}{{ auth.tabs('login') }}{% endblock %}
+{% block auth_title %}Bon retour{% endblock %}
+{% block auth_intro %}Accédez à vos devis et à votre profil.{% endblock %}
 
-                    <form method="post">
-                        <div class="mb-3">
-                            <label for="inputEmail" class="form-label">Email</label>
-                            <input type="email" value="{{ last_username }}" name="email" id="inputEmail" class="form-control" autocomplete="email" required autofocus>
-                        </div>
-                        <div class="mb-3">
-                            <label for="inputPassword" class="form-label">Mot de passe</label>
-                            <input type="password" name="password" id="inputPassword" class="form-control" autocomplete="current-password" required>
-                        </div>
-                        <div class="mb-3 text-end">
-                            <a href="{{ path('app_forgot_password') }}">Mot de passe oublié ?</a>
-                        </div>
-                        <div class="mb-3 form-check">
-                            <input type="checkbox" class="form-check-input" id="rememberMe" name="_remember_me">
-                            <label class="form-check-label" for="rememberMe">Se souvenir de moi</label>
-                        </div>
+{% block auth_content %}
+    {% if error %}
+        <div class="alert alert-danger" role="alert" id="loginError">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+    {% endif %}
 
-                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
-
-                        <div class="d-grid gap-2">
-                            <button class="btn btn-primary" type="submit">Se connecter</button>
-                        </div>
-                    </form>
-                </div>
-                <div class="card-footer text-center">
-                    <p class="mb-0">Vous n'avez pas de compte ? <a href="{{ path('app_user_register') }}">Créer un compte</a></p>
-                </div>
+    <form method="post">
+        <div class="auth-field">
+            <label for="inputEmail">Email</label>
+            <div class="auth-input">
+                <i data-lucide="mail" aria-hidden="true"></i>
+                <input type="email" value="{{ last_username }}" name="email" id="inputEmail" class="form-control" placeholder="vous@exemple.com" autocomplete="username" spellcheck="false" required{% if not last_username %} autofocus{% endif %}{% if error %} aria-invalid="true" aria-describedby="loginError"{% endif %}>
             </div>
         </div>
-    </div>
-</div>
+        <div class="auth-field auth-field--password">
+            <label for="inputPassword">Mot de passe</label>
+            <div class="auth-input">
+                <i data-lucide="lock" aria-hidden="true"></i>
+                <input type="password" name="password" id="inputPassword" class="form-control" autocomplete="current-password" required{% if last_username %} autofocus{% endif %}{% if error %} aria-invalid="true" aria-describedby="loginError"{% endif %}>
+            </div>
+            <a class="auth-forgot" href="{{ path('app_forgot_password') }}">Mot de passe oublié ?</a>
+        </div>
+        <div class="form-check form-switch auth-remember">
+            <input type="checkbox" role="switch" class="form-check-input" id="rememberMe" name="_remember_me">
+            <label class="form-check-label" for="rememberMe">Se souvenir de moi</label>
+        </div>
+
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+        <button class="btn btn-primary auth-submit" type="submit">
+            Se connecter
+            <i data-lucide="arrow-right" aria-hidden="true"></i>
+        </button>
+    </form>
 {% endblock %}
 
 {% block javascripts %}
     {{ parent() }}
     {% include '_password_field_assets.html.twig' %}
-{% endblock %} 
+{% endblock %}

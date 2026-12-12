@@ -1,60 +1,37 @@
-{% extends 'base.html.twig' %}
+{% extends '_auth_layout.html.twig' %}
+{% import '_auth_macros.html.twig' as auth %}
 
 {% block title %}Inscription - {{ parent() }}{% endblock %}
 
-{% block body %}
-<div class="container my-5">
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card shadow">
-                <div class="card-header bg-primary text-white">
-                    <h2 class="mb-0 fs-4">Créer un compte</h2>
-                </div>
-                <div class="card-body p-4">
-                    {{ form_start(form) }}
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            {{ form_row(form.firstName) }}
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            {{ form_row(form.lastName) }}
-                        </div>
-                    </div>
-                    <div class="mb-3">
-                        {{ form_row(form.email) }}
-                    </div>
-                    <div class="mb-3">
-                        {{ form_row(form.phone) }}
-                    </div>
-                    <div class="mb-3">
-                        {{ form_row(form.company) }}
-                    </div>
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            {{ form_row(form.plainPassword.first) }}
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            {{ form_row(form.plainPassword.second) }}
-                        </div>
-                    </div>
-                    <div class="mb-3">
-                        {{ form_row(form.agreeTerms) }}
-                    </div>
-                    <div class="d-grid gap-2">
-                        <button type="submit" class="btn btn-primary">S'inscrire</button>
-                    </div>
-                    {{ form_end(form) }}
-                </div>
-                <div class="card-footer text-center">
-                    <p class="mb-0">Vous avez déjà un compte ? <a href="{{ path('app_login') }}">Se connecter</a></p>
-                </div>
-            </div>
+{% block auth_panel_class %} auth-panel--wide{% endblock %}
+{% block auth_top %}{{ auth.tabs('register') }}{% endblock %}
+{% block auth_title %}Créer votre compte{% endblock %}
+{% block auth_intro %}Pour retrouver vos devis et votre profil.{% endblock %}
+
+{% block auth_content %}
+    {{ form_start(form) }}
+        {{ form_errors(form) }}
+        <div class="row gx-2">
+            <div class="col-sm-6">{{ auth.field(form.firstName, 'user', { autocomplete: 'given-name' }) }}</div>
+            <div class="col-sm-6">{{ auth.field(form.lastName, 'user', { autocomplete: 'family-name' }) }}</div>
         </div>
-    </div>
-</div>
+        {{ auth.field(form.email, 'mail', { autocomplete: 'email' }) }}
+        {{ auth.field(form.phone, 'phone', { autocomplete: 'tel' }) }}
+        {{ auth.field(form.company, 'building-2', { autocomplete: 'organization' }) }}
+        {{ auth.field(form.plainPassword.first, 'lock', { autocomplete: 'new-password' }) }}
+        {{ auth.field(form.plainPassword.second, 'lock', { autocomplete: 'new-password' }) }}
+        {{ form_errors(form.plainPassword) }}
+
+        <div class="auth-remember">{{ form_row(form.agreeTerms) }}</div>
+
+        <button class="btn btn-primary auth-submit" type="submit">
+            S'inscrire
+            <i data-lucide="arrow-right" aria-hidden="true"></i>
+        </button>
+    {{ form_end(form) }}
 {% endblock %}
 
 {% block javascripts %}
     {{ parent() }}
     {% include '_password_field_assets.html.twig' with { generate: true } %}
-{% endblock %} 
+{% endblock %}

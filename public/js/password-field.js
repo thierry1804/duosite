@@ -75,6 +75,10 @@
         parent.insertBefore(wrap, input);
         wrap.appendChild(input);
         wrap.appendChild(button);
+        // Moving the input into the wrapper drops the focus given by autofocus.
+        if (input.autofocus) {
+            input.focus();
+        }
     }
 
     function findPasswordPair(root) {
