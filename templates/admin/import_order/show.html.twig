@@ -27,74 +27,41 @@
     <div class="admin-card mb-3">
         <div class="admin-card-header"><i data-lucide="package" aria-hidden="true"></i> Produits</div>
         <div class="admin-card-body p-0">
+            {% import 'admin/_article.html.twig' as art %}
             {% set orderTotal = 0 %}
-            <div class="table-responsive">
-                <table class="table table-sm align-middle mb-0 stack">
-                    <thead>
-                        <tr>
-                            <th>Photo</th>
-                            <th>Code</th>
-                            <th>Produit</th>
-                            <th>Couleur</th>
-                            <th class="text-end">PU (MGA)</th>
-                            <th class="text-end">Qté</th>
-                            <th class="text-end">Sous-total (MGA)</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% if order.items|length > 0 %}
-                            {% for item in order.items %}
-                                {% set lineTotal = (item.productPrice + 0) * item.quantity %}
-                                {% set orderTotal = orderTotal + lineTotal %}
-                                <tr>
-                                    <td>
-                                        {% if item.productPhotoFilename %}
-                                            {% set photoSrc = item.productPhotoFilename starts with 'http' ? item.productPhotoFilename : asset('uploads/import_products/' ~ item.productPhotoFilename) %}
-                                            <img src="{{ photoSrc }}" alt="" class="rounded" style="width: 36px; height: 36px; object-fit: cover;">
-                                        {% else %}
-                                            <span class="text-muted">-</span>
-                                        {% endif %}
-                                    </td>
-                                    <td><code>{{ item.productCode }}</code></td>
-                                    <td class="m-title">
-                                        {{ item.productName }}
-                                        {% if item.productCode and item.productCode starts with 'EBV' %}
-<span class="meta">externe</span>
-                                        {% endif %}
-                                    </td>
-                                    <td>{{ item.color }}</td>
-                                    <td class="text-end">{{ item.productPrice }}</td>
-                                    <td class="text-end">{{ item.quantity }}</td>
-                                    <td class="m-end text-end fw-semibold">{{ lineTotal|number_format(2, '.', ' ') }}</td>
-                                </tr>
-                            {% endfor %}
+            <ul class="articles">
+                {% if order.items|length > 0 %}
+                    {% for item in order.items %}
+                        {% set lineTotal = (item.productPrice + 0) * item.quantity %}
+                        {% set orderTotal = orderTotal + lineTotal %}
+                        {% if item.productPhotoFilename %}
+                            {% set image = item.productPhotoFilename starts with 'http' ? item.productPhotoFilename : asset('uploads/import_products/' ~ item.productPhotoFilename) %}
                         {% else %}
-                            {% set lineTotal = (order.productPrice + 0) %}
-                            {% set orderTotal = lineTotal %}
-                            <tr>
-                                <td><span class="text-muted">-</span></td>
-                                <td><code>{{ order.productCode }}</code></td>
-                                <td class="m-title">
-                                    {{ order.productName }}
-                                    {% if order.productCode and order.productCode starts with 'EBV' %}
-                                        <span class="meta">externe</span>
-                                    {% endif %}
-                                </td>
-                                <td>{{ order.color }}</td>
-                                <td class="text-end">{{ order.productPrice }}</td>
-                                <td class="text-end">1</td>
-                                <td class="m-end text-end fw-semibold">{{ lineTotal|number_format(2, '.', ' ') }}</td>
-                            </tr>
+                            {% set image = null %}
                         {% endif %}
-                    </tbody>
-                    <tfoot>
-                        <tr>
-                            <th colspan="6" class="text-end">Montant total</th>
-                            <th class="text-end">{{ orderTotal|number_format(2, '.', ' ') }} MGA</th>
-                        </tr>
-                    </tfoot>
-                </table>
-            </div>
+                        {{ art.article({
+                            name: item.productName,
+                            category: [item.productCode, item.color]|filter(v => v)|join(' · '),
+                            note: item.productCode and item.productCode starts with 'EBV' ? 'externe' : '',
+                            image: image,
+                            qty: item.quantity,
+                            unit: (item.productPrice + 0)|number_format(0, ',', ' ') ~ ' MGA',
+                            total: lineTotal|number_format(0, ',', ' ') ~ ' MGA'
+                        }) }}
+                    {% endfor %}
+                {% else %}
+                    {% set orderTotal = (order.productPrice + 0) %}
+                    {{ art.article({
+                        name: order.productName,
+                        category: [order.productCode, order.color]|filter(v => v)|join(' · '),
+                        note: order.productCode and order.productCode starts with 'EBV' ? 'externe' : '',
+                        qty: 1,
+                        unit: orderTotal|number_format(0, ',', ' ') ~ ' MGA',
+                        total: orderTotal|number_format(0, ',', ' ') ~ ' MGA'
+                    }) }}
+                {% endif %}
+            </ul>
+            <p class="articles-total"><span>Montant total</span><b>{{ orderTotal|number_format(0, ',', ' ') }} MGA</b></p>
         </div>
     </div>
 

@@ -117,142 +117,49 @@
                             {% set retainedCount = acceptedOffer ? acceptedOffer.productProposals|length : quote.items|length %}
                             {% set keptItemIds = [] %}
                             <h6 class="section-title mb-3"><i data-lucide="package" aria-hidden="true"></i> {{ acceptedOffer ? 'Produits retenus par le client' : 'Produits demandés' }}</h6>
-                            <div class="table-responsive">
-                                <table class="table table-hover stack">
-                                    <thead>
-                                        <tr>
-                                            <th>#</th>
-                                            <th>Type de produit</th>
-                                            <th>Image</th>
-                                            <th>Description</th>
-                                            <th>Quantité</th>
-                                            {% if acceptedOffer %}
-                                                <th>Prix unitaire</th>
-                                                <th>Montant</th>
-                                            {% else %}
-                                                <th>Budget unitaire</th>
-                                            {% endif %}
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {% if acceptedOffer %}
-                                            {% set keptItemIds = [] %}
-                                            {% for proposal in acceptedOffer.productProposals %}
-                                                {% set item = proposal.quoteItem %}
-                                                {% set keptItemIds = keptItemIds|merge([item.id]) %}
-                                                {% set quantity = item.quantity ?: 1 %}
-                                                {% set unitRmb = proposal.maxPrice is not null ? proposal.maxPrice : proposal.minPrice %}
-                                                {% set unitMga = (unitRmb is not null and acceptedOffer.rmbMgaExchangeRate) ? (unitRmb * acceptedOffer.rmbMgaExchangeRate)|round : null %}
-                                                {% set lineMga = unitMga is not null ? (unitMga * quantity)|round : null %}
-                                                <tr>
-                                                    <td class="m-hide">{{ loop.index }}</td>
-                                                    <td class="m-title">{{ item.otherProductType ?: item.productType }}</td>
-                                                    <td>
-                                                        {% if proposal.images|length > 0 %}
-                                                            <a href="{{ asset('uploads/product_proposals/' ~ proposal.images[0]) }}" target="_blank">
-                                                                <img src="{{ asset('uploads/product_proposals/' ~ proposal.images[0]) }}" alt="" style="width: 48px; height: 48px; object-fit: contain;">
-                                                            </a>
-                                                        {% elseif item.photoFilename %}
-                                                            <a href="{{ asset('uploads/quote_photos/' ~ item.photoFilename) }}" target="_blank">
-                                                                <img src="{{ asset('uploads/quote_photos/' ~ item.photoFilename) }}" alt="" style="width: 48px; height: 48px; object-fit: contain;">
-                                                            </a>
-                                                        {% else %}
-                                                            <span class="text-muted"><i data-lucide="image-off" class="icon-sm"></i></span>
-                                                        {% endif %}
-                                                    </td>
-                                                    <td class="desc">
-                                                        {% set description = item.description %}
-                                                        {% if description|length > 100 %}
-                                                            <div class="description-preview d-flex align-items-center gap-2">
-                                                                <span class="description-short">{{ description|slice(0, 100)|nl2br|autolink|raw }}... <a href="#" class="text-primary description-expand-btn fw-medium"><i data-lucide="chevron-down" aria-hidden="true"></i> voir plus</a></span>
-                                                                <span class="description-full d-none">{{ description|nl2br|autolink|raw }} <a href="#" class="text-primary description-expand-btn fw-medium"><i data-lucide="chevron-up" aria-hidden="true"></i> voir moins</a></span>
-                                                            </div>
-                                                        {% else %}
-                                                            {{ description|nl2br|autolink|raw }}
-                                                        {% endif %}
-                                                    </td>
-                                                    <td>{{ quantity }}</td>
-                                                    <td>
-                                                        {% if unitMga is not null %}
-                                                            {{ unitMga|number_format(0, ',', ' ') }} MGA
-                                                        {% elseif unitRmb is not null %}
-                                                            {{ unitRmb|number_format(2, ',', ' ') }} RMB
-                                                        {% else %}
-                                                            <span class="text-muted">Non défini</span>
-                                                        {% endif %}
-                                                    </td>
-                                                    <td>
-                                                        {% if lineMga is not null %}
-                                                            {{ lineMga|number_format(0, ',', ' ') }} MGA
-                                                        {% elseif unitRmb is not null %}
-                                                            {{ (unitRmb * quantity)|number_format(2, ',', ' ') }} RMB
-                                                        {% else %}
-                                                            <span class="text-muted">—</span>
-                                                        {% endif %}
-                                                    </td>
-                                                </tr>
-                                            {% endfor %}
+                            {% import 'admin/_article.html.twig' as art %}
+                            <ul class="articles">
+                                {% if acceptedOffer %}
+                                    {% set sum = 0 %}
+                                    {% set complete = true %}
+                                    {% for proposal in acceptedOffer.productProposals %}
+                                        {% set item = proposal.quoteItem %}
+                                        {% set keptItemIds = keptItemIds|merge([item.id]) %}
+                                        {% set quantity = item.quantity ?: 1 %}
+                                        {% set unitRmb = proposal.maxPrice is not null ? proposal.maxPrice : proposal.minPrice %}
+                                        {% set unitMga = (unitRmb is not null and acceptedOffer.rmbMgaExchangeRate) ? (unitRmb * acceptedOffer.rmbMgaExchangeRate)|round : null %}
+                                        {% set lineMga = unitMga is not null ? (unitMga * quantity)|round : null %}
+                                        {% if lineMga is null %}{% set complete = false %}{% else %}{% set sum = sum + lineMga %}{% endif %}
+                                        {% if proposal.images|length > 0 %}
+                                            {% set image = asset('uploads/product_proposals/' ~ proposal.images[0]) %}
                                         {% else %}
-                                        {% for item in quote.items %}
-                                            <tr>
-                                                <td class="m-hide">{{ loop.index }}</td>
-                                                <td class="m-title">{{ item.productType }}</td>
-                                                <td>
-                                                    {% if item.photoFilename %}
-                                                        <a href="#" class="product-image-link" data-bs-toggle="modal" data-bs-target="#imageModal{{ loop.index }}">
-                                                            <i data-lucide="image" class="icon-md text-primary"></i>
-                                                        </a>
-                                                        
-                                                        <!-- Modal pour l'image -->
-                                                        <div class="modal fade" id="imageModal{{ loop.index }}" tabindex="-1" aria-labelledby="imageModalLabel{{ loop.index }}" aria-hidden="true">
-                                                            <div class="modal-dialog modal-dialog-centered">
-                                                                <div class="modal-content">
-                                                                    <div class="modal-header">
-                                                                        <h5 class="modal-title" id="imageModalLabel{{ loop.index }}">Image du produit</h5>
-                                                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
-                                                                    </div>
-                                                                    <div class="modal-body text-center">
-                                                                        <img src="{{ asset('uploads/quote_photos/' ~ item.photoFilename) }}" alt="Image du produit" class="img-fluid">
-                                                                    </div>
-                                                                    <div class="modal-footer">
-                                                                        <a href="{{ asset('uploads/quote_photos/' ~ item.photoFilename) }}" class="btn btn-primary" target="_blank"><i data-lucide="maximize-2" aria-hidden="true"></i> Voir en taille réelle</a>
-                                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    {% else %}
-                                                        <span class="text-muted"><i data-lucide="image-off" class="icon-sm"></i></span>
-                                                    {% endif %}
-                                                </td>
-                                                <td class="desc">
-                                                    {% set description = item.description %}
-                                                    {% if description|length > 100 %}
-                                                        <div class="position-relative">
-                                                            <div class="description-preview d-flex align-items-center gap-2">
-                                                                <span class="description-short">{{ description|slice(0, 100)|nl2br|autolink|raw }}... <a href="#" class="text-primary description-expand-btn fw-medium"><i data-lucide="chevron-down" aria-hidden="true"></i> voir plus</a></span>
-                                                                <span class="description-full d-none">{{ description|nl2br|autolink|raw }} <a href="#" class="text-primary description-expand-btn fw-medium"><i data-lucide="chevron-up" aria-hidden="true"></i> voir moins</a></span>
-                                                            </div>
-                                                        </div>
-                                                    {% else %}
-                                                        {{ description|nl2br|autolink|raw }}
-                                                    {% endif %}
-                                                </td>
-                                                <td>{{ item.quantity }}</td>
-                                                <td>
-                                                    {% if item.budget %}
-                                                        {{ item.budget|number_format(0, ',', ' ') }} Ar
-                                                    {% else %}
-                                                        <span class="text-muted">Non spécifié</span>
-                                                    {% endif %}
-                                                </td>
-                                            </tr>
-                                        {% endfor %}
+                                            {% set image = item.photoFilename ? asset('uploads/quote_photos/' ~ item.photoFilename) : null %}
                                         {% endif %}
-                                    </tbody>
-                                </table>
-                            </div>
+                                        {{ art.article({
+                                            text: item.description,
+                                            category: item.productType == 'other' ? item.otherProductType : item.productType,
+                                            image: image,
+                                            qty: quantity,
+                                            unit: unitMga is not null ? unitMga|number_format(0, ',', ' ') ~ ' MGA' : (unitRmb is not null ? unitRmb|number_format(2, ',', ' ') ~ ' RMB' : 'prix non défini'),
+                                            total: lineMga is not null ? lineMga|number_format(0, ',', ' ') ~ ' MGA' : (unitRmb is not null ? (unitRmb * quantity)|number_format(2, ',', ' ') ~ ' RMB' : null)
+                                        }) }}
+                                    {% endfor %}
+                                {% else %}
+                                    {% for item in quote.items %}
+                                        {{ art.article({
+                                            text: item.description,
+                                            category: item.productType == 'other' ? item.otherProductType : item.productType,
+                                            image: item.photoFilename ? asset('uploads/quote_photos/' ~ item.photoFilename) : null,
+                                            qty: item.quantity ?: 1,
+                                            unit: item.budget ? 'budget ' ~ item.budget|number_format(0, ',', ' ') ~ ' Ar' : 'budget non précisé'
+                                        }) }}
+                                    {% endfor %}
+                                {% endif %}
+                            </ul>
                             {% if acceptedOffer %}
+                                {% if complete %}
+                                    <p class="articles-total"><span>Total des articles</span><b>{{ sum|number_format(0, ',', ' ') }} MGA</b></p>
+                                {% endif %}
                                 {% set droppedItems = [] %}
                                 {% for item in quote.items %}
                                     {% if item.id not in keptItemIds %}
@@ -260,14 +167,19 @@
                                     {% endif %}
                                 {% endfor %}
                                 {% if droppedItems|length > 0 %}
-                                    <p class="text-muted mb-2">Non retenus par le client</p>
-                                    <ul class="mb-0">
+                                    <p class="text-muted mt-3 mb-0">Non retenus par le client</p>
+                                    <ul class="articles">
                                         {% for item in droppedItems %}
-                                            <li>{{ item.otherProductType ?: item.productType }} — {{ item.description|slice(0, 80) }}</li>
+                                            {{ art.article({
+                                                text: item.description,
+                                                category: item.productType == 'other' ? item.otherProductType : item.productType,
+                                                image: item.photoFilename ? asset('uploads/quote_photos/' ~ item.photoFilename) : null,
+                                                muted: true
+                                            }) }}
                                         {% endfor %}
                                     </ul>
                                 {% endif %}
-                                <p class="text-muted small mt-3 mb-0">Quantités et prix de l'offre acceptée{% if acceptedOffer.rmbMgaExchangeRate %}, au taux {{ acceptedOffer.rmbMgaExchangeRate|number_format(2, ',', ' ') }}{% endif %}.</p>
+                                <p class="text-muted small mt-2 mb-0">Quantités et prix de l'offre acceptée{% if acceptedOffer.rmbMgaExchangeRate %}, au taux {{ acceptedOffer.rmbMgaExchangeRate|number_format(2, ',', ' ') }}{% endif %}.</p>
                             {% endif %}
                             
                             {% if quote.additionalInfo %}

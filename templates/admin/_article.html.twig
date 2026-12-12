@@ -1,0 +1,40 @@
+{#
+    Un article : vignette, nom, liens réduits au nom du site, calcul et montant.
+    a = {name, text?, category?, image?, note?, qty?, unit?, total?, color?, muted?}
+    « text » est la description brute saisie par le client : sa première ligne sert de nom.
+#}
+{% macro article(a) %}
+    {% set parts = a.text|default('')|article_parts %}
+    {% set name = a.name|default(parts.title) ?: (a.category|default('') ?: 'Article') %}
+    <li class="article{{ a.muted|default(false) ? ' article--muted' }}">
+        {% if a.image|default(null) %}
+            <a class="article__pic" href="{{ a.image }}" target="_blank" rel="noopener" aria-label="Voir la photo">
+                <img src="{{ a.image }}" alt="" loading="lazy">
+            </a>
+        {% else %}
+            <span class="article__pic article__pic--none" title="Pas de photo"><i data-lucide="image-off" aria-hidden="true"></i></span>
+        {% endif %}
+        <div class="article__head">
+            <p class="article__name">{{ name }}</p>
+            <p class="article__meta">
+                {% if a.category|default('') and a.category != name %}<span>{{ a.category }}</span>{% endif %}
+                {% if a.note|default('') %}<span>{{ a.note }}</span>{% endif %}
+                {% for link in parts.links %}
+                    <a class="article__link" href="{{ link.url }}" target="_blank" rel="noopener noreferrer nofollow"><i data-lucide="external-link" aria-hidden="true"></i>{{ link.host }}</a>
+                {% endfor %}
+            </p>
+        </div>
+        {% if a.qty|default(null) or a.total|default(null) %}
+            <p class="article__sum">
+                <span class="article__calc">{% if a.qty|default(null) %}<b>{{ a.qty }}</b> ×{% endif %} {{ a.unit|default('') }}</span>
+                {% if a.total|default(null) %}<span class="article__total">{{ a.total }}</span>{% endif %}
+            </p>
+        {% endif %}
+        {% if parts.details %}
+            <details class="article__more">
+                <summary>Détails</summary>
+                <div>{{ parts.details|autolink_text }}</div>
+            </details>
+        {% endif %}
+    </li>
+{% endmacro %}

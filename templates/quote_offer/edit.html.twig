@@ -59,43 +59,16 @@
                     <h5 class="mb-0"><i data-lucide="package" aria-hidden="true"></i> Produits demandés</h5>
                 </div>
                 <div class="admin-card-body">
-                    <ul class="list-group">
+                    {% import 'admin/_article.html.twig' as art %}
+                    <ul class="articles articles--narrow">
                         {% for item in offer.quote.items %}
-                            <li class="list-group-item">
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <div>
-                                        <span class="badge bg-secondary me-2">#{{ loop.index }}</span>
-                                        <strong>{{ item.productType }}</strong>
-                                        {% if item.quantity %}
-                                            <span class="badge bg-primary ms-2">{{ item.quantity }} pcs</span>
-                                        {% endif %}
-                                    </div>
-                                    <div class="d-flex">
-                                        {% if item.budget %}
-                                            <span class="me-2" title="Budget: {{ item.budget }} €">
-                                                <i data-lucide="wallet" class="icon-sm text-success"></i>
-                                            </span>
-                                        {% endif %}
-                                        {% if item.description %}
-                                            <a href="#" class="me-2 toggle-description" data-target="description-{{ loop.index }}">
-                                                <i data-lucide="file-text" class="icon-sm text-primary"></i>
-                                            </a>
-                                        {% endif %}
-                                        {% if item.photoFilename %}
-                                            <a href="#" class="me-2" data-bs-toggle="modal" data-bs-target="#imageModal{{ loop.index }}">
-                                                <i data-lucide="image" class="icon-sm text-primary"></i>
-                                            </a>
-                                        {% else %}
-                                            <span class="me-2" title="Pas d'image disponible">
-                                                <i data-lucide="image-off" class="icon-sm text-muted"></i>
-                                            </span>
-                                        {% endif %}
-                                    </div>
-                                </div>
-                                <div id="description-{{ loop.index }}" class="mt-2 description-content" style="display: none;">
-                                    <p class="text-muted small mb-0" style="word-break: break-word; overflow-wrap: break-word;">{{ item.description|nl2br }}</p>
-                                </div>
-                            </li>
+                            {{ art.article({
+                                text: item.description,
+                                category: item.productType == 'other' ? item.otherProductType : item.productType,
+                                image: item.photoFilename ? asset('uploads/quote_photos/' ~ item.photoFilename) : null,
+                                qty: item.quantity ?: 1,
+                                unit: item.budget ? 'budget ' ~ item.budget|number_format(0, ',', ' ') ~ ' Ar' : 'pièce(s)'
+                            }) }}
                         {% endfor %}
                     </ul>
                 </div>
