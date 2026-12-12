@@ -36,11 +36,12 @@
                         <a href="{{ path('app_quote_mark_as_paid', {'id': quote.id}) }}" class="btn btn-primary"><i data-lucide="wallet" aria-hidden="true"></i> Confirmer le paiement</a>
                         <button type="button" class="btn btn-outline-secondary" disabled title="Le paiement est requis pour traiter ce devis"><i data-lucide="play" aria-hidden="true"></i> Traiter</button>
                     {% elseif quote.status == 'pending' %}
-                        <a href="{{ path('app_quote_process', {'id': quote.id}) }}" class="btn btn-primary"><i data-lucide="play" aria-hidden="true"></i> Traiter</a>
+                        <form method="post" action="{{ path('app_quote_process', {id: quote.id}) }}" class="d-inline m-0"><input type="hidden" name="_token" value="{{ csrf_token('quote_process' ~ quote.id) }}"><button type="submit" class="btn btn-primary"><i data-lucide="play" aria-hidden="true"></i> Traiter</button></form>
                     {% elseif quote.status == 'in_progress' %}
                         <a href="{{ path('app_quote_offer_create', {'id': quote.id}) }}" class="btn btn-primary"><i data-lucide="file-plus" aria-hidden="true"></i> Créer une offre</a>
                     {% elseif quote.status == 'accepted' %}
                         <form method="post" action="{{ path('app_quote_convert', {'id': quote.id}) }}" class="m-0">
+                            <input type="hidden" name="_token" value="{{ csrf_token('quote_convert' ~ quote.id) }}">
                             <button type="submit" class="btn btn-primary" onclick="return confirm('Convertir ce devis en commande ?')"><i data-lucide="shopping-cart" aria-hidden="true"></i> Convertir en commande</button>
                         </form>
                     {% endif %}
@@ -52,12 +53,13 @@
                                 {% if quote.status == 'pending' and quote.isPaymentRequired and not quote.isPaid %}
                                     <li><a class="dropdown-item" href="{{ path('app_quote_mark_as_paid', {'id': quote.id}) }}"><i data-lucide="wallet" aria-hidden="true"></i> Confirmer le paiement</a></li>
                                 {% elseif quote.status == 'pending' %}
-                                    <li><a class="dropdown-item" href="{{ path('app_quote_process', {'id': quote.id}) }}"><i data-lucide="play" aria-hidden="true"></i> Traiter</a></li>
+                                    <li><form method="post" action="{{ path('app_quote_process', {id: quote.id}) }}" class="m-0"><input type="hidden" name="_token" value="{{ csrf_token('quote_process' ~ quote.id) }}"><button type="submit" class="dropdown-item"><i data-lucide="play" aria-hidden="true"></i> Traiter</button></form></li>
                                 {% elseif quote.status == 'in_progress' %}
                                     <li><a class="dropdown-item" href="{{ path('app_quote_offer_create', {'id': quote.id}) }}"><i data-lucide="file-plus" aria-hidden="true"></i> Créer une offre</a></li>
                                 {% elseif quote.status == 'accepted' %}
                                     <li>
                                         <form method="post" action="{{ path('app_quote_convert', {'id': quote.id}) }}">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('quote_convert' ~ quote.id) }}">
                                             <button type="submit" class="dropdown-item" onclick="return confirm('Convertir ce devis en commande ?')"><i data-lucide="shopping-cart" aria-hidden="true"></i> Convertir en commande</button>
                                         </form>
                                     </li>
@@ -67,7 +69,7 @@
                             {% endif %}
                             <li><button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#statusModal"><i data-lucide="repeat" aria-hidden="true"></i> Changer le statut</button></li>
                             {% if quote.status not in ['rejected', 'canceled', 'delivered'] %}
-                                <li><a class="dropdown-item" href="{{ path('app_quote_status', {'id': quote.id, 'status': 'rejected'}) }}" onclick="return confirm('Rejeter ce devis ?');"><i data-lucide="x" aria-hidden="true"></i> Rejeter</a></li>
+                                <li><form method="post" action="{{ path('app_quote_status', {id: quote.id, status: 'rejected'}) }}" class="m-0"><input type="hidden" name="_token" value="{{ csrf_token('quote_status' ~ quote.id) }}"><button type="submit" class="dropdown-item" onclick="return confirm('Rejeter ce devis ?');"><i data-lucide="x" aria-hidden="true"></i> Rejeter</button></form></li>
                             {% endif %}
                             {% if quote.trackingToken %}
                                 <li><a class="dropdown-item" href="{{ path('app_tracking_show', {'token': quote.trackingToken}) }}" target="_blank"><i data-lucide="external-link" aria-hidden="true"></i> Voir le suivi public</a></li>
@@ -384,7 +386,7 @@
                                 <p class="aside">Les 2 premiers articles d'un compte sont gratuits, toutes demandes confondues.{% if feeDetails.priorItemCount|default(0) > 0 %} {{ feeDetails.priorItemCount }} déjà demandé{{ feeDetails.priorItemCount > 1 ? 's' : '' }} avant ce devis.{% endif %}</p>
                                 
                                 <div class="d-flex justify-content-between border-bottom py-2">
-                                    <span>Nombre total de produits:</span>
+                                    <span>Produits demandés:</span>
                                     <strong>{{ feeDetails.itemCount|default(quote.items|length) }}</strong>
                                 </div>
                                 

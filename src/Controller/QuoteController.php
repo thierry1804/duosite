@@ -1006,11 +1006,17 @@ class QuoteController extends AbstractController
         return $offers[0];
     }
 
-    #[Route('/quote/{id}/status/{status}', name: 'app_quote_status')]
-    public function updateStatus(Quote $quote, string $status, QuoteTrackerService $quoteTrackerService): Response
+    #[Route('/quote/{id}/status/{status}', name: 'app_quote_status', methods: ['POST'])]
+    public function updateStatus(Request $request, Quote $quote, string $status, QuoteTrackerService $quoteTrackerService): Response
     {
         // Vérifier que l'utilisateur a le rôle ROLE_ADMIN
         $this->denyAccessUnlessGranted('ROLE_ADMIN');
+
+        if (!$this->isCsrfTokenValid('quote_status' . $quote->getId(), (string) $request->request->get('_token'))) {
+            $this->addFlash('error', 'Jeton de sécurité invalide.');
+
+            return $this->redirectToRoute('app_quote_dashboard');
+        }
         
         try {
             // Utiliser le service de tracking pour changer le statut
@@ -1245,11 +1251,17 @@ class QuoteController extends AbstractController
         return $this->redirectToRoute('app_quote_offer_create', ['id' => $quote->getId()]);
     }
 
-    #[Route('/quote/{id}/process', name: 'app_quote_process')]
-    public function processQuote(Quote $quote, QuoteTrackerService $quoteTrackerService): Response
+    #[Route('/quote/{id}/process', name: 'app_quote_process', methods: ['POST'])]
+    public function processQuote(Request $request, Quote $quote, QuoteTrackerService $quoteTrackerService): Response
     {
         // Vérifier que l'utilisateur a le rôle ROLE_ADMIN
         $this->denyAccessUnlessGranted('ROLE_ADMIN');
+
+        if (!$this->isCsrfTokenValid('quote_process' . $quote->getId(), (string) $request->request->get('_token'))) {
+            $this->addFlash('error', 'Jeton de sécurité invalide.');
+
+            return $this->redirectToRoute('app_quote_view', ['id' => $quote->getId()]);
+        }
         
         // Vérifier si un paiement est requis
         if ($quote->isPaymentRequired()) {
@@ -1280,10 +1292,16 @@ class QuoteController extends AbstractController
     }
 
     #[Route('/quote/{id}/convert', name: 'app_quote_convert', methods: ['POST'])]
-    public function convertQuote(Quote $quote, QuoteTrackerService $quoteTrackerService, FulfillmentService $fulfillmentService): Response
+    public function convertQuote(Request $request, Quote $quote, QuoteTrackerService $quoteTrackerService, FulfillmentService $fulfillmentService): Response
     {
         // Vérifier que l'utilisateur a le rôle ROLE_ADMIN
         $this->denyAccessUnlessGranted('ROLE_ADMIN');
+
+        if (!$this->isCsrfTokenValid('quote_convert' . $quote->getId(), (string) $request->request->get('_token'))) {
+            $this->addFlash('error', 'Jeton de sécurité invalide.');
+
+            return $this->redirectToRoute('app_quote_view', ['id' => $quote->getId()]);
+        }
         
         // Vérifier que le devis est accepté
         if ($quote->getStatus() !== 'accepted') {

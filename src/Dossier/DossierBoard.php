@@ -161,7 +161,7 @@ class DossierBoard
     private function quoteRow(Quote $quote): array
     {
         $items = [];
-        foreach ($quote->getItems() as $item) {
+        foreach ($quote->getRetainedItems() as $item) {
             $name = $item->getDescription() ?: ($item->getOtherProductType() ?: (string) $item->getProductType());
             $items[] = ['name' => SupplyChain::articleName($name), 'quantity' => $item->getQuantity()];
         }

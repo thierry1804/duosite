@@ -475,4 +475,30 @@ class Quote
             mt_rand(0, 0xffff), mt_rand(0, 0xffff), mt_rand(0, 0xffff)
         );
     }
-} 
+
+    /**
+     * Articles retenus : ceux de l'offre acceptée, sinon tous les articles demandés.
+     *
+     * @return list<QuoteItem>
+     */
+    public function getRetainedItems(): array
+    {
+        $accepted = null;
+        foreach ($this->getOffers() as $offer) {
+            if ($offer->getStatus() === 'accepted') {
+                $accepted = $offer;
+            }
+        }
+
+        $retained = [];
+        foreach ($accepted?->getProductProposals() ?? [] as $proposal) {
+            $item = $proposal->getQuoteItem();
+            if ($item !== null) {
+                // Plusieurs propositions peuvent viser le même article.
+                $retained[spl_object_id($item)] = $item;
+            }
+        }
+
+        return array_values($retained !== [] ? $retained : $this->getItems()->toArray());
+    }
+}

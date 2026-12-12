@@ -198,7 +198,10 @@ class QuoteRepository extends ServiceEntityRepository
                 ->setParameter('search', '%' . mb_strtolower($search) . '%');
         }
 
-        return $qb->getQuery()->getResult();
+        $quotes = $qb->getQuery()->getResult();
+        $this->preloadOffers($quotes);
+
+        return $quotes;
     }
 
     /**
@@ -533,4 +536,24 @@ class QuoteRepository extends ServiceEntityRepository
 
         return $numbers;
     }
-} 
+
+    /**
+     * @param list<Quote> $quotes
+     */
+    private function preloadOffers(array $quotes): void
+    {
+        if ($quotes === []) {
+            return;
+        }
+
+        $this->createQueryBuilder('q')
+            ->leftJoin('q.offers', 'o')
+            ->addSelect('o')
+            ->leftJoin('o.productProposals', 'p')
+            ->addSelect('p')
+            ->where('q IN (:quotes)')
+            ->setParameter('quotes', $quotes)
+            ->getQuery()
+            ->getResult();
+    }
+}

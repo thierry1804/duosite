@@ -119,14 +119,19 @@
                                                 <td>{{ r.state(route) }}</td>
                                                 <td class="when">{{ quote.createdAt|date('d/m/Y') }}<span>{{ quote.createdAt|date('H:i') }}</span></td>
                                                 <td>
-                                                    {{ quote.items|length }}
-                                                    {% if quote.isPaymentRequired %}<span class="hint">dont {{ paidItemsByQuoteId[quote.id]|default(0) }} payant{{ paidItemsByQuoteId[quote.id]|default(0) > 1 ? 's' : '' }}</span>{% endif %}
+                                                    {% set retained = quote.retainedItems|length %}
+                                                    {{ retained }}
+                                                    {% if retained < quote.items|length %}
+                                                        <span class="hint">retenu{{ retained > 1 ? 's' : '' }} sur {{ quote.items|length }}</span>
+                                                    {% elseif quote.isPaymentRequired %}
+                                                        <span class="hint">dont {{ paidItemsByQuoteId[quote.id]|default(0) }} payant{{ paidItemsByQuoteId[quote.id]|default(0) > 1 ? 's' : '' }}</span>
+                                                    {% endif %}
                                                 </td>
                                                 <td class="text-end text-nowrap">
                                                     {% if tab.key == 'pending' and quote.isPaymentRequired and not quote.isPaid %}
                                                         <a class="btn btn-sm btn-primary" href="{{ path('app_quote_mark_as_paid', {id: quote.id}) }}"><i data-lucide="wallet" aria-hidden="true"></i> Confirmer le paiement</a>
                                                     {% elseif tab.key == 'pending' %}
-                                                        <a class="btn btn-sm btn-primary" href="{{ path('app_quote_process', {id: quote.id}) }}"><i data-lucide="play" aria-hidden="true"></i> Traiter</a>
+                                                        <form method="post" action="{{ path('app_quote_process', {id: quote.id}) }}" class="d-inline m-0"><input type="hidden" name="_token" value="{{ csrf_token('quote_process' ~ quote.id) }}"><button type="submit" class="btn btn-sm btn-primary"><i data-lucide="play" aria-hidden="true"></i> Traiter</button></form>
                                                     {% elseif tab.key == 'in-progress' %}
                                                         <a class="btn btn-sm btn-primary" href="{{ path('app_quote_offer_create', {id: quote.id}) }}"><i data-lucide="file-plus" aria-hidden="true"></i> Créer l’offre</a>
                                                     {% else %}
@@ -149,16 +154,16 @@
                                                                     </li>
                                                                 {% endif %}
                                                                 {% if tab.key == 'in-progress' %}
-                                                                    <li><a class="dropdown-item" href="{{ path('app_quote_status', {id: quote.id, status: 'completed'}) }}"><i data-lucide="check" aria-hidden="true"></i> Marquer comme complété</a></li>
+                                                                    <li><form method="post" action="{{ path('app_quote_status', {id: quote.id, status: 'completed'}) }}" class="m-0"><input type="hidden" name="_token" value="{{ csrf_token('quote_status' ~ quote.id) }}"><button type="submit" class="dropdown-item"><i data-lucide="check" aria-hidden="true"></i> Marquer comme complété</button></form></li>
                                                                 {% endif %}
                                                                 {% if tab.key == 'waiting-customer' %}
-                                                                    <li><a class="dropdown-item" href="{{ path('app_quote_status', {id: quote.id, status: 'accepted'}) }}"><i data-lucide="check" aria-hidden="true"></i> Marquer accepté</a></li>
-                                                                    <li><a class="dropdown-item" href="{{ path('app_quote_status', {id: quote.id, status: 'declined'}) }}" onclick="return confirm('Le client a refusé l\'offre ?');"><i data-lucide="x" aria-hidden="true"></i> Marquer refusé</a></li>
-                                                                    <li><a class="dropdown-item" href="{{ path('app_quote_status', {id: quote.id, status: 'in_progress'}) }}"><i data-lucide="rotate-ccw" aria-hidden="true"></i> Remettre en cours</a></li>
+                                                                    <li><form method="post" action="{{ path('app_quote_status', {id: quote.id, status: 'accepted'}) }}" class="m-0"><input type="hidden" name="_token" value="{{ csrf_token('quote_status' ~ quote.id) }}"><button type="submit" class="dropdown-item"><i data-lucide="check" aria-hidden="true"></i> Marquer accepté</button></form></li>
+                                                                    <li><form method="post" action="{{ path('app_quote_status', {id: quote.id, status: 'declined'}) }}" class="m-0"><input type="hidden" name="_token" value="{{ csrf_token('quote_status' ~ quote.id) }}"><button type="submit" class="dropdown-item" onclick="return confirm('Le client a refusé l\'offre ?');"><i data-lucide="x" aria-hidden="true"></i> Marquer refusé</button></form></li>
+                                                                    <li><form method="post" action="{{ path('app_quote_status', {id: quote.id, status: 'in_progress'}) }}" class="m-0"><input type="hidden" name="_token" value="{{ csrf_token('quote_status' ~ quote.id) }}"><button type="submit" class="dropdown-item"><i data-lucide="rotate-ccw" aria-hidden="true"></i> Remettre en cours</button></form></li>
                                                                 {% endif %}
                                                                 {% if tab.key in ['pending', 'in-progress'] %}
                                                                     <li><hr class="dropdown-divider"></li>
-                                                                    <li><a class="dropdown-item text-danger" href="{{ path('app_quote_status', {id: quote.id, status: 'rejected'}) }}" onclick="return confirm('Êtes-vous sûr de vouloir rejeter ce devis ?');"><i data-lucide="x" aria-hidden="true"></i> Rejeter</a></li>
+                                                                    <li><form method="post" action="{{ path('app_quote_status', {id: quote.id, status: 'rejected'}) }}" class="m-0"><input type="hidden" name="_token" value="{{ csrf_token('quote_status' ~ quote.id) }}"><button type="submit" class="dropdown-item text-danger" onclick="return confirm('Êtes-vous sûr de vouloir rejeter ce devis ?');"><i data-lucide="x" aria-hidden="true"></i> Rejeter</button></form></li>
                                                                 {% endif %}
                                                             </ul>
                                                         </div>
