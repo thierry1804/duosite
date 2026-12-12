@@ -2205,7 +2205,7 @@ svg.lucide {
         inset: 0;
     }
 
-    .stack td :is(a:not(.num), button, form, .dropdown) {
+    .stack td :is(a:not(.num), button:not(.duo-date-btn), form, .dropdown) {
         position: relative;
         z-index: 1;
     }
@@ -2216,6 +2216,100 @@ svg.lucide {
 
     .admin-content .table.stack > tfoot > tr > th:empty {
         display: none;
+    }
+
+    /* Formulaire d’achat : les deux dates côte à côte, la référence sur toute la largeur. */
+    .admin-content .table.stack--form > :not(caption) > tr > .m-title {
+        flex-basis: calc(100% - 72px);
+    }
+
+    .admin-content .table.stack--form > :not(caption) > tr > .m-half {
+        flex: 1 1 calc(50% - 6px);
+        order: 1;
+    }
+
+    .admin-content .table.stack--form > :not(caption) > tr > td[data-label]:not(.m-title, .m-end, .m-half) {
+        order: 2;
+    }
+
+    .stack--form td[data-label]:not(.m-title, .m-end, .m-sub)::before {
+        display: block;
+        width: auto;
+        margin-bottom: 3px;
+    }
+
+    .stack td.m-qty::before {
+        content: "× ";
+        color: var(--muted);
+    }
+
+    .chain-work .table-responsive + .btn,
+    .chain-work form > .btn {
+        width: 100%;
+    }
+
+    /* Suivi : une étape par ligne, reliée à la suivante. */
+    .admin-content .chain {
+        display: block;
+    }
+
+    .admin-content .chain-step {
+        position: relative;
+        gap: 12px;
+        padding-bottom: 12px;
+    }
+
+    .admin-content .chain-step:not(:last-child)::before {
+        content: "";
+        position: absolute;
+        top: 14px;
+        bottom: -2px;
+        left: 4.5px;
+        width: 1px;
+        background: var(--line-2);
+    }
+
+    .admin-content .chain-mark {
+        position: relative;
+        top: 1px;
+        width: 10px;
+        height: 10px;
+        border-color: var(--line-2);
+    }
+
+    .admin-content .chain-step.is-done .chain-mark,
+    .admin-content .chain-step.is-current .chain-mark {
+        border-color: var(--accent);
+        background: var(--accent);
+    }
+
+    .admin-content .chain-step.is-current .chain-label {
+        color: var(--accent);
+    }
+
+    .admin-content .chain-label {
+        font-size: 13px;
+    }
+
+    .admin-content .chain-step.is-upcoming .chain-label {
+        color: var(--muted);
+        font-weight: 400;
+    }
+
+    .admin-content .chain-meta {
+        display: inline;
+        margin-left: 8px;
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .admin-content :is(.admin-card-header, .card-header) {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .admin-content :is(.admin-card-header, .card-header) .btn {
+        white-space: nowrap;
     }
 
     /* Route d’une fiche : sept colonnes, libellés centrés sous les points. */

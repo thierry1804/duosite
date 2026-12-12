@@ -32,7 +32,7 @@
                         <form method="post" action="{{ path('app_admin_supply_chain_purchase', { id: fulfillment.id }) }}">
                             <input type="hidden" name="_token" value="{{ csrf_token('supply' ~ fulfillment.id) }}">
                             <div class="table-responsive">
-                                <table class="table table-sm align-middle mb-2">
+                                <table class="table table-sm align-middle mb-2 stack stack--form">
                                     <thead>
                                         <tr>
                                             <th>Article</th>
@@ -45,14 +45,14 @@
                                     <tbody>
                                         {% for line in supplyChain.lines %}
                                             <tr>
-                                                <td>{{ line.label }}</td>
-                                                <td class="text-end">{{ line.quantity }}</td>
+                                                <td class="m-title">{{ line.label }}</td>
+                                                <td class="text-end m-end m-qty">{{ line.quantity }}</td>
                                                 {% if line.id in supplyChain.purchaseLineIds %}
-                                                    <td>{{ form.date_field('purchase[' ~ line.id ~ '][date]', 'now'|date('d/m/Y'), false, true) }}</td>
+                                                    <td class="m-half">{{ form.date_field('purchase[' ~ line.id ~ '][date]', 'now'|date('d/m/Y'), false, true) }}</td>
                                                     <td><input class="form-control form-control-sm" type="text" name="purchase[{{ line.id }}][supplierReference]" maxlength="100" value="{{ line.supplierReference }}"></td>
-                                                    <td>{{ form.date_field('purchase[' ~ line.id ~ '][expected]', '', false, true) }}</td>
+                                                    <td class="m-half">{{ form.date_field('purchase[' ~ line.id ~ '][expected]', '', false, true) }}</td>
                                                 {% else %}
-                                                    <td colspan="3">{{ line.stage }}{% if line.inspection == 'issue' %} — écart{% endif %}</td>
+                                                    <td class="m-sub" colspan="3">{{ line.stage }}{% if line.inspection == 'issue' %} — écart{% endif %}</td>
                                                 {% endif %}
                                             </tr>
                                         {% endfor %}
@@ -63,7 +63,7 @@
                         </form>
                     {% else %}
                         <div class="table-responsive">
-                            <table class="table table-sm align-middle mb-0">
+                            <table class="table table-sm align-middle mb-0 stack">
                                 <thead>
                                     <tr>
                                         <th>Article</th>
@@ -74,11 +74,11 @@
                                 <tbody>
                                     {% for line in supplyChain.lines %}
                                         <tr>
-                                            <td>
+                                            <td class="m-title">
                                                 {{ line.label }}
                                                 {% if line.supplierReference %}<span class="d-block text-muted">{{ line.supplierReference }}</span>{% endif %}
                                             </td>
-                                            <td class="text-end">
+                                            <td class="text-end m-end m-qty">
                                                 {{ line.quantity }}
                                                 {% if line.quantityReceived is not null and line.quantityReceived != line.quantity %}
                                                     <span class="d-block text-muted">reçu {{ line.quantityReceived }}</span>
