@@ -22,7 +22,7 @@
     <div class="admin-card">
         <div class="admin-card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover mb-0">
+                <table class="table table-hover mb-0 stack">
                     <thead>
                         <tr>
                             <th>Dossier</th>
@@ -36,9 +36,9 @@
                     <tbody>
                         {% for row in rows %}
                             <tr>
-                                <td class="ref">{{ row.case.reference }}</td>
-                                <td>{{ row.case.clientName }}</td>
-                                <td>
+                                <td class="m-title ref">{{ row.case.reference }}</td>
+                                <td class="m-sub">{{ row.case.clientName }}</td>
+                                <td class="m-hide">
                                     {% if row.case.quote %}{{ r.gauge(quote_route(row.case.quote)) }}
                                     {% elseif row.case.importOrder %}{{ r.gauge(order_route(row.case.importOrder)) }}{% endif %}
                                 </td>
@@ -50,7 +50,7 @@
                                     {% if row.view.alerts.customs_hold %} Formalités{% endif %}
                                     {% if row.view.alerts.awaiting_departure %} Attente départ{% endif %}
                                 </td>
-                                <td>
+                                <td class="m-end">
                                     {% if row.case.quote %}
                                         <a href="{{ path('app_quote_view', { id: row.case.quote.id }) }}#chaine-logistique">Ouvrir</a>
                                     {% elseif row.case.importOrder %}
@@ -60,7 +60,7 @@
                             </tr>
                         {% else %}
                             <tr>
-                                <td colspan="6" class="mut">Aucun dossier dans cette file.</td>
+                                <td colspan="6" class="m-title mut">Aucun dossier dans cette file.</td>
                             </tr>
                         {% endfor %}
                     </tbody>

@@ -99,7 +99,7 @@
                             <p class="empty">{{ tab.empty }}</p>
                         {% else %}
                             <div class="table-responsive">
-                                <table class="table table-hover">
+                                <table class="table table-hover stack">
                                     <thead>
                                         <tr>
                                             <th>Devis</th><th>Client</th><th>Route</th><th>État</th>
@@ -110,13 +110,13 @@
                                         {% for quote in tab.rows %}
                                             {% set route = quote_route(quote) %}
                                             <tr>
-                                                <td><a class="num" href="{{ path('app_quote_view', {id: quote.id}) }}">#{{ quote.id }}</a></td>
-                                                <td>
+                                                <td class="m-title"><a class="num" href="{{ path('app_quote_view', {id: quote.id}) }}">#{{ quote.id }}</a></td>
+                                                <td class="m-sub">
                                                     <span class="who">{{ quote.fullName ?: quote.email }}</span>
                                                     <span class="meta">{{ quote.user ? quote.user.email : quote.email }}{% if quote.id in firstQuoteQuoteIds %}, premier devis{% endif %}</span>
                                                 </td>
-                                                <td>{{ r.gauge(route) }}</td>
-                                                <td>{{ r.state(route) }}</td>
+                                                <td class="m-hide">{{ r.gauge(route) }}</td>
+                                                <td class="m-end">{{ r.state(route) }}</td>
                                                 <td class="when">{{ quote.createdAt|date('d/m/Y') }}<span>{{ quote.createdAt|date('H:i') }}</span></td>
                                                 <td>
                                                     {% set retained = quote.retainedItems|length %}
@@ -127,7 +127,7 @@
                                                         <span class="hint">dont {{ paidItemsByQuoteId[quote.id]|default(0) }} payant{{ paidItemsByQuoteId[quote.id]|default(0) > 1 ? 's' : '' }}</span>
                                                     {% endif %}
                                                 </td>
-                                                <td class="text-end text-nowrap">
+                                                <td class="m-actions text-end text-nowrap">
                                                     {% if tab.key == 'pending' and quote.isPaymentRequired and not quote.isPaid %}
                                                         <a class="btn btn-sm btn-primary" href="{{ path('app_quote_mark_as_paid', {id: quote.id}) }}"><i data-lucide="wallet" aria-hidden="true"></i> Confirmer le paiement</a>
                                                     {% elseif tab.key == 'pending' %}

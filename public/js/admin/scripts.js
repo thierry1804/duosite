@@ -52,6 +52,26 @@ document.addEventListener('DOMContentLoaded', function () {
         bootstrap.Tooltip.getOrCreateInstance(el);
     });
 
+    /* Listes empilées sur mobile : chaque cellule reprend le titre de sa colonne. */
+    document.querySelectorAll('table.stack').forEach(function (table) {
+        const heads = Array.from(table.querySelectorAll('thead th'), function (th) {
+            return th.textContent.trim();
+        });
+        table.querySelectorAll('tbody tr').forEach(function (row) {
+            Array.from(row.cells).forEach(function (cell, index) {
+                if (cell.colSpan > 1) {
+                    return;
+                }
+                const text = cell.textContent.trim();
+                if ((text === '' || text === '-' || text === '—') && !cell.querySelector('img, input, a, button')) {
+                    cell.classList.add('m-hide');
+                } else if (heads[index]) {
+                    cell.dataset.label = heads[index];
+                }
+            });
+        });
+    });
+
     /* Thème */
     const themeToggle = document.getElementById('themeToggle');
     function paintThemeLabel() {

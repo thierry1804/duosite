@@ -7,7 +7,9 @@
 {% endblock %}
 
 {% block body %}
-    <h1 class="mb-4">Utilisateurs suspects</h1>
+    <div class="page-toolbar">
+        <h1>Utilisateurs suspects</h1>
+    </div>
     
     <div class="admin-card">
         <div class="admin-card-header">
@@ -16,7 +18,7 @@
         <div class="admin-card-body">
             {% if suspiciousUsers|length > 0 %}
                 <div class="table-responsive">
-                    <table class="table table-hover">
+                    <table class="table table-hover stack">
                         <thead>
                             <tr>
                                 <th>Utilisateur</th>
@@ -31,10 +33,10 @@
                         <tbody>
                             {% for suspiciousUser in suspiciousUsers %}
                                 <tr>
-                                    <td>
+                                    <td class="m-title">
                                         {{ suspiciousUser.user.firstName }} {{ suspiciousUser.user.lastName }}
                                     </td>
-                                    <td>{{ suspiciousUser.user.email }}</td>
+                                    <td class="m-sub">{{ suspiciousUser.user.email }}</td>
                                     <td>{{ suspiciousUser.user.createdAt|date('d/m/Y H:i') }}</td>
                                     <td>
                                         {% if suspiciousUser.user.lastLoginAt %}
@@ -53,7 +55,7 @@
                                             <div class="progress-bar {{ colorClass }}" role="progressbar" style="width: {{ riskScore }}%;" aria-valuenow="{{ riskScore }}" aria-valuemin="0" aria-valuemax="100">{{ riskScore }}%</div>
                                         </div>
                                     </td>
-                                    <td>
+                                    <td class="m-actions">
                                         <div class="btn-group" role="group">
                                             <a href="#" class="btn btn-sm btn-outline-primary" data-bs-toggle="tooltip" title="Voir le profil">
                                                 <i class="fas fa-eye"></i>

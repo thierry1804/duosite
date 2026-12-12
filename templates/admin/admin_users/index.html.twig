@@ -15,7 +15,7 @@
     <div class="admin-card">
         <div class="admin-card-body p-0">
             <div class="table-responsive">
-                <table class="table mb-0 align-middle">
+                <table class="table mb-0 align-middle stack">
                     <thead>
                         <tr>
                             <th>Nom</th>
@@ -28,17 +28,17 @@
                     <tbody>
                         {% for admin in admins %}
                             <tr>
-                                <td>{{ admin.fullName }}</td>
-                                <td>{{ admin.email }}</td>
+                                <td class="m-title">{{ admin.fullName }}</td>
+                                <td class="m-sub">{{ admin.email }}</td>
                                 <td>{{ admin.phone ?: '-' }}</td>
-                                <td>
+                                <td class="m-end">
                                     {% if admin.isEnabled %}
                                         <span class="badge bg-success">Actif</span>
                                     {% else %}
                                         <span class="badge bg-warning text-dark">En attente d'activation</span>
                                     {% endif %}
                                 </td>
-                                <td class="text-end">
+                                <td class="m-actions text-end">
                                     {% if admin.id == currentUserId %}
                                         <span class="text-muted">Compte courant</span>
                                     {% else %}
@@ -54,7 +54,7 @@
                             </tr>
                         {% else %}
                             <tr>
-                                <td colspan="5" class="text-center py-4">Aucun administrateur trouvé.</td>
+                                <td colspan="5" class="m-title text-center py-4">Aucun administrateur trouvé.</td>
                             </tr>
                         {% endfor %}
                     </tbody>

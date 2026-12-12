@@ -40,7 +40,7 @@
                 </div>
                 <div class="admin-card-body">
                     <p><strong>Titre:</strong> {{ offer.title }}</p>
-                    <p><strong>Statut:</strong> <span class="badge {{ offer.statusBadgeClass }}">{{ offer.statusLabel }}</span></p>
+                    <p><strong>Statut:</strong> <span class="badge">{{ {draft: 'Brouillon', sent: 'Envoyée', accepted: 'Acceptée', pending: 'En attente'}[offer.status]|default('Refusée') }}</span></p>
                     <p><strong>Date de création:</strong> {{ offer.createdAt|date('d/m/Y H:i') }}</p>
                     <p><strong>Prix total:</strong> <span class="text-primary fw-bold">{{ offer.totalPrice|number_format(2, ',', ' ') }} €</span></p>
                     {% if offer.rmbMgaExchangeRate %}

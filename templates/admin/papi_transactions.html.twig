@@ -59,7 +59,7 @@
                 <p class="mb-0">Aucun paiement connu de Papi.</p>
             {% else %}
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
+                    <table class="table table-hover align-middle mb-0 stack">
                         <thead>
                             <tr>
                                 <th>Date</th>
@@ -78,17 +78,17 @@
                                 {% set payment = row.payment %}
                                 <tr>
                                     <td>{{ payment.paidAt ? payment.paidAt|date('d/m/Y H:i') : '' }}</td>
-                                    <td>{{ payment.clientName ?: '—' }}</td>
+                                    <td class="m-title">{{ payment.clientName ?: '—' }}</td>
                                     <td>{{ payment.paymentMethod ? payment.paymentMethod|replace({'_': ' '}) : '—' }}</td>
                                     <td>{{ payment.phone ?: '—' }}</td>
-                                    <td>{{ payment.amount is not null ? payment.amount|number_format(0, ',', ' ') ~ ' Ar' : '—' }}</td>
+                                    <td class="m-end">{{ payment.amount is not null ? payment.amount|number_format(0, ',', ' ') ~ ' Ar' : '—' }}</td>
                                     <td>
                                         {% if payment.status == 'SUCCESS' %}
-                                            Payé
+                                            <span class="badge bg-success">Payé</span>
                                         {% elseif payment.status == 'FAILED' %}
-                                            Refusé
+                                            <span class="badge bg-danger">Refusé</span>
                                         {% else %}
-                                            En attente
+                                            <span class="badge bg-warning">En attente</span>
                                         {% endif %}
                                     </td>
                                     <td>{{ payment.reference }}</td>

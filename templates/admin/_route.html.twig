@@ -1,6 +1,6 @@
 {# Route d'un dossier : jauge pour les tableaux, liste d'étapes pour les fiches. #}
 {% macro gauge(route) %}
-    <span class="route{{ route.tone ? ' route--' ~ route.tone }}" role="img" aria-label="Étape : {{ route.stageName }}" title="{{ route.stageName }}">
+    <span data-step="{{ route.stage }}" class="route{{ route.tone ? ' route--' ~ route.tone }}" role="img" aria-label="Étape : {{ route.stageName }}" title="{{ route.stageName }}">
         {%- for stage in route_stages() -%}
             <i{% if loop.index0 < route.stage %} class="d"{% elseif loop.index0 == route.stage %} class="c"{% endif %}></i>
         {%- endfor -%}
@@ -9,7 +9,7 @@
 
 {% macro state(route) %}
     {%- set icons = {late: 'triangle-alert', wait: 'hourglass', done: 'circle-check', closed: 'circle-x'} -%}
-    <span class="state state--{{ route.tone ?: 'todo' }}"><i data-lucide="{{ icons[route.tone]|default('circle-arrow-right') }}" aria-hidden="true"></i>{{ route.label }}</span>
+    <span data-step="{{ route.stage }}" class="state state--{{ route.tone ?: 'todo' }}"><i data-lucide="{{ icons[route.tone]|default('circle-arrow-right') }}" aria-hidden="true"></i>{{ route.label }}</span>
 {%- endmacro %}
 
 {% macro path(route) %}

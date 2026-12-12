@@ -29,7 +29,7 @@
         <div class="admin-card-body p-0">
             {% set orderTotal = 0 %}
             <div class="table-responsive">
-                <table class="table table-sm align-middle mb-0">
+                <table class="table table-sm align-middle mb-0 stack">
                     <thead>
                         <tr>
                             <th>Photo</th>
@@ -56,7 +56,7 @@
                                         {% endif %}
                                     </td>
                                     <td><code>{{ item.productCode }}</code></td>
-                                    <td>
+                                    <td class="m-title">
                                         {{ item.productName }}
                                         {% if item.productCode and item.productCode starts with 'EBV' %}
 <span class="meta">externe</span>
@@ -65,7 +65,7 @@
                                     <td>{{ item.color }}</td>
                                     <td class="text-end">{{ item.productPrice }}</td>
                                     <td class="text-end">{{ item.quantity }}</td>
-                                    <td class="text-end fw-semibold">{{ lineTotal|number_format(2, '.', ' ') }}</td>
+                                    <td class="m-end text-end fw-semibold">{{ lineTotal|number_format(2, '.', ' ') }}</td>
                                 </tr>
                             {% endfor %}
                         {% else %}
@@ -74,7 +74,7 @@
                             <tr>
                                 <td><span class="text-muted">-</span></td>
                                 <td><code>{{ order.productCode }}</code></td>
-                                <td>
+                                <td class="m-title">
                                     {{ order.productName }}
                                     {% if order.productCode and order.productCode starts with 'EBV' %}
                                         <span class="meta">externe</span>
@@ -83,7 +83,7 @@
                                 <td>{{ order.color }}</td>
                                 <td class="text-end">{{ order.productPrice }}</td>
                                 <td class="text-end">1</td>
-                                <td class="text-end fw-semibold">{{ lineTotal|number_format(2, '.', ' ') }}</td>
+                                <td class="m-end text-end fw-semibold">{{ lineTotal|number_format(2, '.', ' ') }}</td>
                             </tr>
                         {% endif %}
                     </tbody>
