@@ -1222,19 +1222,63 @@ svg.lucide {
 }
 
 /* ---------- Fiches ---------- */
+/* Fiche : la route passe en bandeau au-dessus, le contenu prend toute la largeur. */
 .fiche {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 240px;
-    gap: 32px;
-    align-items: start;
+    display: flex;
+    flex-direction: column;
 }
 
 .fiche__main {
     min-width: 0;
 }
 
+.fiche__route {
+    order: -1;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+}
+
 .fiche__route h2 {
-    margin-bottom: 8px;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+.fiche__route .path {
+    display: flex;
+}
+
+.fiche__route .path li {
+    flex: 1;
+    min-width: 0;
+    padding: 18px 8px 0 0;
+}
+
+.fiche__route .path li::before {
+    top: 1px;
+}
+
+.fiche__route .path li::after {
+    top: 5px;
+    right: 4px;
+    bottom: auto;
+    left: 14px;
+    width: auto;
+    height: 1px;
+}
+
+/* La description se replie au lieu d’imposer un défilement horizontal. */
+.fiche__main .table td.desc {
+    min-width: 10rem;
+    overflow-wrap: anywhere;
+}
+
+.fiche__main .table td.desc ~ td,
+.description-expand-btn {
+    white-space: nowrap;
 }
 
 .dossier {
@@ -1337,7 +1381,7 @@ svg.lucide {
 }
 
 .chain-work .table td:first-child {
-    min-width: 14rem;
+    min-width: 10rem;
     font-weight: 500;
 }
 
@@ -1702,24 +1746,6 @@ svg.lucide {
 
     .board__main {
         border-right: 0;
-    }
-
-    .fiche {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    .fiche__route {
-        order: -1;
-    }
-
-    .fiche__route .path {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0 8px;
-    }
-
-    .fiche__route .path li::after {
-        display: none;
     }
 }
 
