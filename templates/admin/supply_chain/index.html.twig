@@ -3,16 +3,19 @@
 {% block title %}Suivi logistique - Administration{% endblock %}
 
 {% block breadcrumb %}
-    <li><a class="dropdown-item" href="{{ path('app_admin_dashboard') }}">Tableau de bord</a></li>
     <li><span class="dropdown-item disabled" aria-current="page">Suivi logistique</span></li>
 {% endblock %}
 
 {% block body %}
-    <h1 class="mb-4">Suivi logistique</h1>
+    {% import 'admin/_route.html.twig' as r %}
+    <div class="page-toolbar">
+        <h1>Suivi logistique</h1>
+    </div>
 
-    <div class="d-flex flex-wrap gap-2 mb-4">
+    <div class="page-filters">
+        {% set queueIcons = {to_purchase: 'shopping-bag', awaiting_receipt: 'package', ready_to_ship: 'boxes', in_transit: 'ship', to_hand_over: 'hand-helping'} %}
         {% for key, label in queues %}
-            <a href="{{ path('app_admin_supply_chain', { queue: key }) }}" class="btn btn-sm {{ queue == key ? 'btn-dark' : 'btn-outline-secondary' }}">{{ label }}</a>
+            <a href="{{ path('app_admin_supply_chain', { queue: key }) }}" class="btn btn-sm {{ queue == key ? 'btn-primary' : 'btn-outline-secondary' }}"><i data-lucide="{{ queueIcons[key]|default('list') }}" aria-hidden="true"></i> {{ label }}</a>
         {% endfor %}
     </div>
 
@@ -24,6 +27,7 @@
                         <tr>
                             <th>Dossier</th>
                             <th>Client</th>
+                            <th>Route</th>
                             <th>Étape</th>
                             <th>Signalement</th>
                             <th></th>
@@ -32,8 +36,12 @@
                     <tbody>
                         {% for row in rows %}
                             <tr>
-                                <td>{{ row.case.reference }}</td>
+                                <td class="ref">{{ row.case.reference }}</td>
                                 <td>{{ row.case.clientName }}</td>
+                                <td>
+                                    {% if row.case.quote %}{{ r.gauge(quote_route(row.case.quote)) }}
+                                    {% elseif row.case.importOrder %}{{ r.gauge(order_route(row.case.importOrder)) }}{% endif %}
+                                </td>
                                 <td>{{ row.view.currentLabel }}</td>
                                 <td>
                                     {% if row.view.alerts.supplier_delay %}Retard fournisseur{% endif %}
@@ -52,7 +60,7 @@
                             </tr>
                         {% else %}
                             <tr>
-                                <td colspan="5" class="text-muted p-3">Aucun dossier dans cette file.</td>
+                                <td colspan="6" class="mut">Aucun dossier dans cette file.</td>
                             </tr>
                         {% endfor %}
                     </tbody>

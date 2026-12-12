@@ -33,6 +33,21 @@ class ImportOrderRepository extends ServiceEntityRepository
             ->getResult();
     }
 
+    /**
+     * @param string[] $statuses
+     * @return ImportOrder[]
+     */
+    public function findByStatuses(array $statuses, int $limit = 5): array
+    {
+        return $this->createQueryBuilder('o')
+            ->andWhere('o.status IN (:statuses)')
+            ->setParameter('statuses', $statuses)
+            ->orderBy('o.createdAt', 'DESC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
+
     public function countByStatus(string $status): int
     {
         return (int) $this->createQueryBuilder('o')

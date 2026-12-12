@@ -3,75 +3,61 @@
 {% block title %}Commandes d'import - Administration{% endblock %}
 
 {% block breadcrumb %}
-    <li><a class="dropdown-item" href="{{ path('app_admin_dashboard') }}">Tableau de bord</a></li>
     <li><span class="dropdown-item disabled" aria-current="page">Commandes d'import</span></li>
 {% endblock %}
 
 {% block body %}
-    <h1 class="mb-4">Commandes d'import</h1>
+    {% import 'admin/_route.html.twig' as r %}
+    <div class="page-toolbar">
+        <h1>Commandes d'import</h1>
+    </div>
 
-    {% for message in app.flashes('success') %}
-        <div class="alert alert-success">{{ message }}</div>
-    {% endfor %}
-    {% for message in app.flashes('error') %}
-        <div class="alert alert-danger">{{ message }}</div>
-    {% endfor %}
+    <div class="page-filters">
+        <input type="search" class="form-control form-control-sm" style="max-width: 16rem" placeholder="Filtrer par client, produit, n°" aria-label="Filtrer les commandes" data-filter-table="ordersTable">
+    </div>
 
-    <div class="admin-card">
-        <div class="admin-card-body">
-            <div class="table-responsive">
-                <table class="table table-hover">
-                    <thead>
-                        <tr>
-                            <th>N° commande</th>
-                            <th>Date</th>
-                            <th>Client</th>
-                            <th>Email</th>
-                            <th>Téléphone</th>
-                            <th>Envoi</th>
-                            <th>Produits</th>
-                            <th>Statut</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for order in orders %}
-                        <tr>
-                            <td>{{ order.orderNumber }}</td>
-                            <td>{{ order.createdAt|date('d/m/Y H:i') }}</td>
-                            <td>{{ order.fullName }}</td>
-                            <td>{{ order.email }}</td>
-                            <td>{{ order.phone }}</td>
-                            <td>{{ order.shippingTypeShortLabel }}</td>
-                            <td>
-                                {% if order.items|length > 0 %}
-                                    {% for item in order.items %}
-                                        {{ item.productName }} × {{ item.quantity }}
-                                        {% if item.productCode and item.productCode starts with 'EBV' %}
-                                            <span class="badge bg-info text-dark ms-1">Produit externe (EBV)</span>
-                                        {% endif %}
-                                        {% if not loop.last %}<br>{% endif %}
-                                    {% endfor %}
-                                {% else %}
-                                    {{ order.productName }} — {{ order.color }}
-                                    {% if order.productCode and order.productCode starts with 'EBV' %}
-                                        <span class="badge bg-info text-dark ms-1">Produit externe (EBV)</span>
-                                    {% endif %}
-                                {% endif %}
-                            </td>
-                            <td><span class="badge bg-secondary">{{ order.statusLabel }}</span></td>
-                            <td>
-                                <a href="{{ path('app_admin_import_order_show', { id: order.id }) }}" class="btn btn-sm btn-outline-primary">Voir / Modifier</a>
-                            </td>
-                        </tr>
-                        {% else %}
-                        <tr>
-                            <td colspan="9" class="text-muted">Aucune commande.</td>
-                        </tr>
+    <div class="table-responsive">
+    <table class="table table-hover" id="ordersTable">
+        <thead>
+            <tr>
+                <th>Commande</th>
+                <th>Date</th>
+                <th>Client</th>
+                <th>Route</th>
+                <th>Envoi</th>
+                <th>Produits</th>
+                <th>Statut</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+            <tr>
+                <td><a class="num" href="{{ path('app_admin_import_order_show', { id: order.id }) }}">{{ order.orderNumber }}</a></td>
+                <td class="when">{{ order.createdAt|date('d/m/Y') }}<span>{{ order.createdAt|date('H:i') }}</span></td>
+                <td>
+                    <span class="who">{{ order.fullName }}</span>
+                    <span class="meta">{{ order.email }}</span>
+                </td>
+                <td>{{ r.gauge(order_route(order)) }}</td>
+                <td>{{ order.shippingTypeShortLabel }}</td>
+                <td class="goods">
+                    {% if order.items|length > 0 %}
+                        {% for item in order.items %}
+                            {{ item.productName }} × {{ item.quantity }}{% if item.productCode and item.productCode starts with 'EBV' %} <span class="meta">externe</span>{% endif %}{% if not loop.last %}<br>{% endif %}
                         {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
+                    {% else %}
+                        {{ order.productName }}{% if order.color %}, {{ order.color }}{% endif %}
+                        {% if order.productCode and order.productCode starts with 'EBV' %}<span class="meta">externe</span>{% endif %}
+                    {% endif %}
+                </td>
+                <td>{{ r.state(order_route(order)) }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="7" class="meta">Aucune commande.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
     </div>
 {% endblock %}

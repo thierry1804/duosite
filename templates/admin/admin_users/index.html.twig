@@ -7,13 +7,13 @@
 {% endblock %}
 
 {% block body %}
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="mb-0">Utilisateurs administrateurs</h1>
-        <a href="{{ path('app_admin_admin_users_new') }}" class="btn btn-primary">Ajouter un administrateur</a>
+    <div class="page-toolbar">
+        <h1>Utilisateurs administrateurs</h1>
+        <a href="{{ path('app_admin_admin_users_new') }}" class="btn btn-primary"><i data-lucide="user-plus" aria-hidden="true"></i> Ajouter un administrateur</a>
     </div>
 
-    <div class="card">
-        <div class="card-body p-0">
+    <div class="admin-card">
+        <div class="admin-card-body p-0">
             <div class="table-responsive">
                 <table class="table mb-0 align-middle">
                     <thead>
@@ -42,11 +42,11 @@
                                     {% if admin.id == currentUserId %}
                                         <span class="text-muted">Compte courant</span>
                                     {% else %}
-                                        <a href="{{ path('app_admin_admin_users_edit', {id: admin.id}) }}" class="btn btn-sm btn-outline-primary">Modifier</a>
+                                        <a href="{{ path('app_admin_admin_users_edit', {id: admin.id}) }}" class="btn btn-sm btn-outline-primary"><i data-lucide="pencil" aria-hidden="true"></i> Modifier</a>
                                         <form action="{{ path('app_admin_admin_users_delete', {id: admin.id}) }}" method="post" class="d-inline">
                                             <input type="hidden" name="_token" value="{{ csrf_token('delete_admin_' ~ admin.id) }}">
                                             <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Supprimer cet administrateur ?')">
-                                                Supprimer
+                                                <i data-lucide="trash-2" aria-hidden="true"></i> Supprimer
                                             </button>
                                         </form>
                                     {% endif %}

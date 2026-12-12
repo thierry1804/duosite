@@ -3,61 +3,68 @@
 {% block title %}Confirmer le paiement du devis #{{ quote.id }}{% endblock %}
 
 {% block breadcrumb %}
-    <li><a class="dropdown-item" href="{{ path('app_quote_dashboard') }}">Gestion des devis</a></li>
-    <li><a class="dropdown-item" href="{{ path('app_quote_view', {'id': quote.id}) }}">Détails du devis #{{ quote.id }}</a></li>
-    <li><span class="dropdown-item disabled" aria-current="page">Confirmer le paiement</span></li>
+    <li><a class="dropdown-item" href="{{ path('app_quote_dashboard') }}"><i data-lucide="file-text" aria-hidden="true"></i> Devis</a></li>
+    <li><a class="dropdown-item" href="{{ path('app_quote_view', {'id': quote.id}) }}"><i data-lucide="file-text" aria-hidden="true"></i> Devis #{{ quote.id }}</a></li>
+    <li><span class="dropdown-item disabled" aria-current="page">Paiement</span></li>
 {% endblock %}
 
 {% block body %}
-    <div class="card shadow-sm mb-4">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <h5 class="mb-0">Confirmer le paiement du devis #{{ quote.id }}</h5>
-            <span class="badge bg-primary ms-2">{{ quote.quoteNumber }}</span>
+    {{ form_start(form) }}
+    <div class="page-toolbar">
+        <div class="page-toolbar__lead">
+            <a href="{{ path('app_quote_view', {'id': quote.id}) }}" class="btn btn-outline-secondary page-toolbar__back" aria-label="Retour au devis">
+                <i data-lucide="arrow-left" width="18" height="18"></i>
+            </a>
+            <h1>Paiement du devis #{{ quote.id }}</h1>
         </div>
-        <div class="card-body">
-            <div class="mb-4">
-                <p><strong>Client :</strong> {{ quote.firstName }} {{ quote.lastName }}</p>
-                <p><strong>Email :</strong> {{ quote.email }}</p>
-                <p><strong>Téléphone :</strong> {{ quote.phone }}</p>
+        {{ form_widget(form.submit, {attr: {class: 'btn btn-primary'}}) }}
+    </div>
+
+    <div class="admin-card">
+        <div class="admin-card-body">
+            <dl class="client-facts">
+                <div>
+                    <dt>Client</dt>
+                    <dd>{{ quote.firstName }} {{ quote.lastName }}</dd>
+                </div>
+                <div>
+                    <dt>Email</dt>
+                    <dd>{{ quote.email }}</dd>
+                </div>
+                <div>
+                    <dt>Téléphone</dt>
+                    <dd>{{ quote.phone }}</dd>
+                </div>
                 {% if quote.company %}
-                    <p><strong>Entreprise :</strong> {{ quote.company }}</p>
+                    <div>
+                        <dt>Société</dt>
+                        <dd>{{ quote.company }}</dd>
+                    </div>
                 {% endif %}
-            </div>
-            
-            <div class="alert alert-info">
-                <i data-lucide="info" class="me-2"></i> Veuillez saisir les informations de paiement pour confirmer que ce devis a été payé.
-            </div>
-            
-            <div class="mt-4">
-                {{ form_start(form) }}
-                    <div class="mb-3">
-                        {{ form_label(form.transactionReference) }}
-                        {{ form_widget(form.transactionReference) }}
-                        <div class="form-text">Référence de la transaction bancaire ou du paiement mobile</div>
-                        {{ form_errors(form.transactionReference) }}
-                    </div>
-                    
-                    <div class="mb-3">
-                        {{ form_label(form.paymentDate) }}
-                        {{ form_widget(form.paymentDate) }}
-                        <div class="form-text">Date à laquelle le paiement a été effectué</div>
-                        {{ form_errors(form.paymentDate) }}
-                    </div>
-                    
-                    <div class="d-flex justify-content-between mt-4">
-                        {{ form_widget(form.submit) }}
-                        <a href="{{ path('app_quote_view', {'id': quote.id}) }}" class="btn btn-secondary">Annuler</a>
-                    </div>
-                {{ form_end(form) }}
-            </div>
+                <div>
+                    <dt>N° devis</dt>
+                    <dd>{{ quote.quoteNumber }}</dd>
+                </div>
+            </dl>
+
+                <div class="mb-3">
+                    {{ form_label(form.transactionReference) }}
+                    {{ form_widget(form.transactionReference) }}
+                    <div class="form-text">Référence de la transaction bancaire ou du paiement mobile</div>
+                    {{ form_errors(form.transactionReference) }}
+                </div>
+
+                <div class="mb-3">
+                    {{ form_label(form.paymentDate) }}
+                    {{ form_widget(form.paymentDate) }}
+                    <div class="form-text">Date à laquelle le paiement a été effectué</div>
+                    {{ form_errors(form.paymentDate) }}
+                </div>
+
+                <div class="d-flex justify-content-end mt-4">
+                    <a href="{{ path('app_quote_view', {'id': quote.id}) }}" class="btn btn-outline-secondary"><i data-lucide="x" aria-hidden="true"></i> Annuler</a>
+                </div>
+            {{ form_end(form) }}
         </div>
     </div>
 {% endblock %}
-
-{% block javascripts %}
-    {{ parent() }}
-    <script>
-        // Initialisation des icônes Lucide
-        lucide.createIcons();
-    </script>
-{% endblock %} 

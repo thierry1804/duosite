@@ -1,172 +1,120 @@
 {% extends 'admin/base.html.twig' %}
+{% import 'admin/_route.html.twig' as r %}
 
-{% block title %}Tableau de bord administrateur - Duo Import MDG{% endblock %}
+{% block title %}Aujourd’hui - Administration Duo Import MDG{% endblock %}
 
 {% block breadcrumb %}
-    <li><span class="dropdown-item disabled" aria-current="page">Tableau de bord</span></li>
+    <li><span aria-current="page">Aujourd’hui</span></li>
 {% endblock %}
 
 {% block body %}
-    <h1 class="mb-4">Tableau de bord</h1>
-    
-    <!-- Statistiques -->
-    <div class="row mb-4">
-        <div class="col-xl-3 col-md-6 mb-4">
-            <div class="stats-card">
-                <div class="stats-card-icon bg-primary text-white">
-                    <i class="fas fa-file-invoice-dollar"></i>
-                </div>
-                <div class="stats-card-info">
-                    <h3>{{ pendingQuotesCount|default(0) }}</h3>
-                    <p>Devis en attente</p>
-                </div>
+    {% set stages = route_stages() %}
+    {% set stageIcons = ['inbox', 'tag', 'wallet', 'shopping-bag', 'ship', 'shield-check', 'package-check'] %}
+    {% set groups = {
+        'late': {title: 'En retard ou bloqués', icon: 'triangle-alert', rows: dossiers|filter(d => d.route.tone == 'late')},
+        'todo': {title: 'À faire par vous', icon: 'list-todo', rows: dossiers|filter(d => d.route.tone != 'late' and d.route.isTodo)},
+        'wait': {title: 'En attente d’un tiers', icon: 'hourglass', rows: dossiers|filter(d => d.route.tone != 'late' and not d.route.isTodo)}
+    } %}
+    {% set quoteCount = dossiers|filter(d => d.type == 'quote')|length %}
+
+    <div class="board">
+        <div class="board__main">
+            <div class="line" role="group" aria-label="Filtrer par étape">
+                {% for stage in stages %}
+                    {% set here = dossiers|filter(d => d.route.stage == loop.index0) %}
+                    {% set late = here|filter(d => d.route.tone == 'late')|length %}
+                    <button type="button" data-stage="{{ loop.index0 }}" aria-pressed="false"{% if not here|length %} class="is-empty"{% endif %}>
+                        <span class="line__dot">
+                            <i data-lucide="{{ stageIcons[loop.index0] }}" aria-hidden="true"></i>
+                            {% if late %}<em title="{{ late }} en retard">{{ late }}</em>{% endif %}
+                        </span>
+                        <b>{{ here|length }}</b>
+                        <span>{{ stage }}</span>
+                    </button>
+                {% endfor %}
             </div>
-        </div>
-        
-        <div class="col-xl-3 col-md-6 mb-4">
-            <div class="stats-card">
-                <div class="stats-card-icon bg-success text-white">
-                    <i class="fas fa-check-circle"></i>
+
+            <div class="board__bar">
+                <div class="seg" role="group" aria-label="Type de dossier">
+                    <button type="button" data-type-filter="" aria-pressed="true"><i data-lucide="layers" aria-hidden="true"></i>Tous<span>{{ dossiers|length }}</span></button>
+                    <button type="button" data-type-filter="quote" aria-pressed="false"><i data-lucide="file-text" aria-hidden="true"></i>Devis<span>{{ quoteCount }}</span></button>
+                    <button type="button" data-type-filter="order" aria-pressed="false"><i data-lucide="shopping-cart" aria-hidden="true"></i>Commandes<span>{{ dossiers|length - quoteCount }}</span></button>
                 </div>
-                <div class="stats-card-info">
-                    <h3>{{ completedQuotesCount|default(0) }}</h3>
-                    <p>Devis complétés</p>
-                </div>
-            </div>
-        </div>
-        
-        <div class="col-xl-3 col-md-6 mb-4">
-            <div class="stats-card">
-                <div class="stats-card-icon bg-warning text-dark">
-                    <i class="fas fa-user-shield"></i>
-                </div>
-                <div class="stats-card-info">
-                    <h3>{{ suspiciousUsersCount|default(0) }}</h3>
-                    <p>Utilisateurs suspects</p>
-                </div>
-            </div>
-        </div>
-        
-        <div class="col-xl-3 col-md-6 mb-4">
-            <div class="stats-card">
-                <div class="stats-card-icon bg-info text-white">
-                    <i class="fas fa-users"></i>
-                </div>
-                <div class="stats-card-info">
-                    <h3>{{ totalUsersCount|default(0) }}</h3>
-                    <p>Utilisateurs inscrits</p>
-                </div>
-            </div>
-        </div>
-    </div>
-    
-    <div class="row">
-        <!-- Devis récents -->
-        <div class="col-lg-8 mb-4">
-            <div class="admin-card">
-                <div class="admin-card-header">
-                    <h5 class="mb-0">Devis récents</h5>
-                    <a href="{{ path('app_quote_dashboard') }}" class="btn btn-sm btn-primary">Voir tous</a>
-                </div>
-                <div class="admin-card-body">
-                    <div class="table-responsive">
-                        <table class="table table-hover">
-                            <thead>
-                                <tr>
-                                    <th>ID</th>
-                                    <th>Client</th>
-                                    <th>Date</th>
-                                    <th>Statut</th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% if recentQuotes is defined and recentQuotes|length > 0 %}
-                                    {% for quote in recentQuotes %}
-                                        <tr>
-                                            <td>#{{ quote.id }}</td>
-                                            <td>{{ quote.user ? quote.user.email : quote.email }}</td>
-                                            <td>{{ quote.createdAt|date('d/m/Y') }}</td>
-                                            <td>
-                                                {% if quote.status == 'pending' %}
-                                                    <span class="badge bg-warning text-dark">En attente</span>
-                                                {% elseif quote.status == 'in_progress' %}
-                                                    <span class="badge bg-info">En cours</span>
-                                                {% elseif quote.status == 'completed' %}
-                                                    <span class="badge bg-success">Complété</span>
-                                                {% elseif quote.status == 'rejected' %}
-                                                    <span class="badge bg-danger">Rejeté</span>
-                                                {% endif %}
-                                            </td>
-                                            <td>
-                                                <a href="{{ path('app_quote_view', {'id': quote.id}) }}" class="btn btn-sm btn-outline-primary" data-bs-toggle="tooltip" title="Voir le détail">
-                                                    <i data-lucide="eye"></i>
-                                                </a>
-                                            </td>
-                                        </tr>
-                                    {% endfor %}
-                                {% else %}
-                                    <tr>
-                                        <td colspan="5" class="text-center">Aucun devis récent</td>
-                                    </tr>
-                                {% endif %}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
-        
-        <!-- Activités récentes et utilisateurs suspects -->
-        <div class="col-lg-4">
-            <div class="admin-card mb-4">
-                <div class="admin-card-header">
-                    <h5 class="mb-0">Utilisateurs suspects</h5>
-                    <a href="{{ path('app_admin_suspicious_users') }}" class="btn btn-sm btn-warning">Voir tous</a>
-                </div>
-                <div class="admin-card-body">
-                    {% if suspiciousUsers is defined and suspiciousUsers|length > 0 %}
-                        <ul class="list-group list-group-flush">
-                            {% for suspiciousUser in suspiciousUsers %}
-                                <li class="list-group-item d-flex justify-content-between align-items-center">
-                                    <div>
-                                        <strong>{{ suspiciousUser.user.email }}</strong>
-                                        <br>
-                                        <small class="text-muted">{{ suspiciousUser.fraudDetails.reason }}</small>
-                                    </div>
-                                    <span class="badge bg-danger rounded-pill">
-                                        <i class="fas fa-exclamation-triangle"></i>
-                                    </span>
-                                </li>
-                            {% endfor %}
-                        </ul>
-                    {% else %}
-                        <p class="text-center mb-0">Aucun utilisateur suspect détecté</p>
+                <label class="field-icon">
+                    <i data-lucide="search" aria-hidden="true"></i>
+                    <input type="search" id="boardSearch" class="form-control" placeholder="Client, produit, n°" aria-label="Filtrer les dossiers">
+                </label>
+                <div class="notes">
+                    {% if unmatchedPayments %}
+                        <a href="{{ path('app_admin_papi_transactions') }}">
+                            <i data-lucide="credit-card" aria-hidden="true"></i>{{ unmatchedPayments|length }} paiement{{ unmatchedPayments|length > 1 ? 's' }} Papi à rapprocher<i data-lucide="chevron-right" aria-hidden="true"></i>
+                        </a>
+                    {% endif %}
+                    {% if suspiciousUsersCount %}
+                        <a href="{{ path('app_admin_suspicious_users') }}">
+                            <i data-lucide="shield-alert" aria-hidden="true"></i>{{ suspiciousUsersCount }} compte{{ suspiciousUsersCount > 1 ? 's' }} à vérifier<i data-lucide="chevron-right" aria-hidden="true"></i>
+                        </a>
                     {% endif %}
                 </div>
             </div>
-            
-            <div class="admin-card">
-                <div class="admin-card-header">
-                    <h5 class="mb-0">Liens rapides</h5>
-                </div>
-                <div class="admin-card-body">
-                    <div class="d-grid gap-2">
-                        <a href="{{ path('app_quote_dashboard') }}" class="btn btn-outline-primary">
-                            <i data-lucide="file-text"></i> Gérer les devis
-                        </a>
-                        <a href="{{ path('app_admin_import_orders') }}" class="btn btn-outline-primary">
-                            <i data-lucide="shopping-cart"></i> Commandes d'import ({{ importOrdersCount|default(0) }} en attente)
-                        </a>
-                        <a href="{{ path('app_admin_quote_settings') }}" class="btn btn-outline-secondary">
-                            <i data-lucide="settings"></i> Paramètres des devis
-                        </a>
-                        <a href="{{ path('app_admin_suspicious_users') }}" class="btn btn-outline-warning">
-                            <i data-lucide="user-cog"></i> Utilisateurs suspects
-                        </a>
-                    </div>
-                </div>
+
+            <div class="table-scroll">
+                <table class="sheet">
+                    <thead>
+                        <tr>
+                            <th>Dossier</th><th>Client</th><th class="c-route">Route</th><th>État</th>
+                            <th class="c-since">Depuis</th><th class="r c-money">Montant</th><th class="c-go"><span class="visually-hidden">Ouvrir</span></th>
+                        </tr>
+                    </thead>
+                    {% for key, group in groups %}
+                        {% if group.rows|length %}
+                            <tbody>
+                                <tr class="grp{{ key == 'late' ? ' grp--late' }}">
+                                    <th colspan="7" scope="rowgroup">
+                                        <button type="button" aria-expanded="true">
+                                            <i data-lucide="chevron-down" class="grp__fold" aria-hidden="true"></i>
+                                            <i data-lucide="{{ group.icon }}" aria-hidden="true"></i>
+                                            {{ group.title }}<span class="grp__count">{{ group.rows|length }}</span>
+                                        </button>
+                                    </th>
+                                </tr>
+                                {% for d in group.rows %}
+                                    {% set url = d.type == 'quote' ? path('app_quote_view', {id: d.id}) : path('app_admin_import_order_show', {id: d.id}) %}
+                                    <tr data-dossier="{{ d.type }}-{{ d.id }}" data-type="{{ d.type }}" data-stage="{{ d.route.stage }}" data-url="{{ url }}">
+                                        <td class="ref"><i data-lucide="{{ d.type == 'quote' ? 'file-text' : 'shopping-cart' }}" aria-hidden="true"></i><a href="{{ url }}">{{ d.ref }}</a></td>
+                                        <td class="who">{{ d.client }}<small>{{ d.items ? d.items|first.name : '' }}{% if d.items|length > 1 %} et {{ d.items|length - 1 }} autre{{ d.items|length > 2 ? 's' }}{% endif %}</small></td>
+                                        <td class="c-route">{{ r.gauge(d.route) }}</td>
+                                        <td>{{ r.state(d.route) }}</td>
+                                        <td class="mut c-since">{{ d.since|since }}</td>
+                                        <td class="r c-money">{% if d.amount is not null %}{{ d.amount|number_format(0, ',', ' ') }} Ar{% else %}<span class="mut">à chiffrer</span>{% endif %}</td>
+                                        <td class="c-go"><a href="{{ url }}" aria-label="Ouvrir {{ d.ref }}"><i data-lucide="chevron-right" aria-hidden="true"></i></a></td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        {% endif %}
+                    {% endfor %}
+                </table>
             </div>
+            <p class="empty" id="boardEmpty"{% if dossiers|length %} hidden{% endif %}><i data-lucide="search-x" aria-hidden="true"></i> Aucun dossier ne correspond à ces filtres.</p>
         </div>
+
+        <aside class="peek" aria-label="Aperçu du dossier">
+            {% for d in dossiers %}
+                {% set url = d.type == 'quote' ? path('app_quote_view', {id: d.id}) : path('app_admin_import_order_show', {id: d.id}) %}
+                <div data-peek="{{ d.type }}-{{ d.id }}" hidden>
+                    <h2>{{ d.ref }}</h2>
+                    <div class="peek__who"><i data-lucide="user" aria-hidden="true"></i>{{ d.client }}</div>
+                    {% if d.email %}<a class="peek__who" href="mailto:{{ d.email }}"><i data-lucide="mail" aria-hidden="true"></i>{{ d.email }}</a>{% endif %}
+                    <a class="btn btn-primary peek__go" href="{{ url }}"><i data-lucide="arrow-up-right" aria-hidden="true"></i>{{ d.route.action ?: 'Ouvrir la fiche' }}</a>
+                    <h3><i data-lucide="route" aria-hidden="true"></i>Route</h3>
+                    {{ r.path(d.route) }}
+                    <h3><i data-lucide="package" aria-hidden="true"></i>Produits</h3>
+                    <dl class="kv">
+                        {% for item in d.items %}<dt>{{ item.quantity }} ×</dt><dd>{{ item.name }}</dd>{% endfor %}
+                        {% if d.amount is not null %}<dt>Montant</dt><dd>{{ d.amount|number_format(0, ',', ' ') }} Ar</dd>{% endif %}
+                    </dl>
+                </div>
+            {% endfor %}
+        </aside>
     </div>
-{% endblock %} 
+{% endblock %}

@@ -7,121 +7,42 @@
 {% endblock %}
 
 {% block body %}
-    <style>
-        .traffic-dashboard-wrap {
-            position: relative;
-        }
+    <div class="page-toolbar">
+        <h1>Statistiques trafic</h1>
+    </div>
 
-        .traffic-loading-overlay {
-            position: absolute;
-            inset: 0;
-            background: rgba(255, 255, 255, 0.72);
-            backdrop-filter: blur(1px);
-            z-index: 20;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            border-radius: 0.75rem;
-        }
-
-        .traffic-loading-overlay.is-visible {
-            display: flex;
-        }
-
-        .traffic-kpi-card {
-            height: 100%;
-        }
-
-        .traffic-kpi-icon {
-            min-width: 64px;
-            width: 64px;
-            height: 64px;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.05rem;
-            font-weight: 700;
-            line-height: 1;
-        }
-
-        .traffic-kpi-info p {
-            margin-bottom: 0.1rem;
-        }
-
-        .traffic-kpi-info small {
-            line-height: 1.25;
-        }
-    </style>
-
-    <h1 class="mb-4">Statistiques trafic</h1>
-
-    <div id="trafficDashboardWrap" class="traffic-dashboard-wrap">
-        <div id="trafficLoadingOverlay" class="traffic-loading-overlay" aria-hidden="true">
-            <div class="text-center">
-                <div class="spinner-border text-primary" role="status" aria-label="Chargement"></div>
-                <div class="mt-2 text-muted">Mise a jour des statistiques...</div>
-            </div>
+    <div id="trafficDashboardWrap">
+        <div class="page-filters">
+            <button class="btn btn-outline-primary js-period-btn active" data-period="today"><i data-lucide="calendar-days" aria-hidden="true"></i> Aujourd'hui</button>
+            <button class="btn btn-outline-primary js-period-btn" data-period="7d"><i data-lucide="calendar-range" aria-hidden="true"></i> 7 jours</button>
+            <button class="btn btn-outline-primary js-period-btn" data-period="30d"><i data-lucide="calendar" aria-hidden="true"></i> 30 jours</button>
+            <span id="trafficStatus" class="traffic-status" aria-live="polite"></span>
         </div>
 
-        <div class="d-flex gap-2 mb-4">
-            <button class="btn btn-outline-primary js-period-btn active" data-period="today">Aujourd'hui</button>
-            <button class="btn btn-outline-primary js-period-btn" data-period="7d">7 jours</button>
-            <button class="btn btn-outline-primary js-period-btn" data-period="30d">30 jours</button>
-        </div>
-
-        <div class="row mb-4">
-            <div class="col-xl-3 col-md-6 mb-4">
-                <div class="stats-card traffic-kpi-card">
-                    <div class="stats-card-icon traffic-kpi-icon bg-primary text-white">
-                        <span id="kpiVisitors">0</span>
-                    </div>
-                    <div class="stats-card-info traffic-kpi-info">
-                        <p>Visiteurs</p>
-                        <small class="text-muted d-block">Nombre de personnes uniques sur la periode selectionnee.</small>
-                    </div>
-                </div>
+        <dl class="traffic-figures">
+            <div>
+                <dt>Visiteurs</dt>
+                <dd id="kpiVisitors">0</dd>
             </div>
-            <div class="col-xl-3 col-md-6 mb-4">
-                <div class="stats-card traffic-kpi-card">
-                    <div class="stats-card-icon traffic-kpi-icon bg-info text-white">
-                        <span id="kpiSessions">0</span>
-                    </div>
-                    <div class="stats-card-info traffic-kpi-info">
-                        <p>Sessions</p>
-                        <small class="text-muted d-block">Nombre total de visites (une personne peut visiter plusieurs fois).</small>
-                    </div>
-                </div>
+            <div>
+                <dt>Sessions</dt>
+                <dd id="kpiSessions">0</dd>
             </div>
-            <div class="col-xl-3 col-md-6 mb-4">
-                <div class="stats-card traffic-kpi-card">
-                    <div class="stats-card-icon traffic-kpi-icon bg-success text-white">
-                        <span id="kpiViews">0</span>
-                    </div>
-                    <div class="stats-card-info traffic-kpi-info">
-                        <p>Pages vues</p>
-                        <small class="text-muted d-block">Total des pages consultees sur le site.</small>
-                    </div>
-                </div>
+            <div>
+                <dt>Pages vues</dt>
+                <dd id="kpiViews">0</dd>
             </div>
-            <div class="col-xl-3 col-md-6 mb-4">
-                <div class="stats-card traffic-kpi-card">
-                    <div class="stats-card-icon traffic-kpi-icon bg-warning text-dark">
-                        <span id="kpiEngagement">0 s</span>
-                    </div>
-                    <div class="stats-card-info traffic-kpi-info">
-                        <p>Duree moyenne</p>
-                        <small class="text-muted d-block">Temps moyen d'engagement par session.</small>
-                    </div>
-                </div>
+            <div>
+                <dt>Durée moyenne</dt>
+                <dd id="kpiEngagement">0 s</dd>
             </div>
-        </div>
+        </dl>
 
         <div class="row">
             <div class="col-12 mb-4">
                 <div class="admin-card">
                     <div class="admin-card-header">
-                        <h5 class="mb-0">Evolution du trafic</h5>
+                        <h5 class="mb-0"><i data-lucide="chart-line" aria-hidden="true"></i> Évolution du trafic</h5>
                     </div>
                     <div class="admin-card-body">
                         <div style="height: 340px;">
@@ -132,63 +53,53 @@
             </div>
         </div>
 
-        <div class="row">
-            <div class="col-lg-4 mb-4">
-                <div class="admin-card">
-                    <div class="admin-card-header">
-                        <h5 class="mb-0">Pages les plus consultees</h5>
-                    </div>
-                    <div class="admin-card-body">
-                        <div class="table-responsive">
-                            <table class="table table-hover">
-                                <thead>
-                                    <tr>
-                                        <th>Page</th>
-                                        <th class="text-end">Vues</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="topPagesTable">
-                                    <tr><td colspan="2" class="text-center text-muted">Chargement...</td></tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
+        <ul class="nav nav-tabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="traffic-pages-tab" data-bs-toggle="tab" data-bs-target="#traffic-pages" type="button" role="tab" aria-controls="traffic-pages" aria-selected="true"><i data-lucide="file" aria-hidden="true"></i> Pages consultées</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="traffic-campaigns-tab" data-bs-toggle="tab" data-bs-target="#traffic-campaigns" type="button" role="tab" aria-controls="traffic-campaigns" aria-selected="false"><i data-lucide="megaphone" aria-hidden="true"></i> Campagnes</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="traffic-sources-tab" data-bs-toggle="tab" data-bs-target="#traffic-sources" type="button" role="tab" aria-controls="traffic-sources" aria-selected="false"><i data-lucide="globe" aria-hidden="true"></i> Sources</button>
+            </li>
+        </ul>
+        <div class="tab-content admin-card">
+            <div class="tab-pane fade show active" id="traffic-pages" role="tabpanel" aria-labelledby="traffic-pages-tab">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Page</th>
+                                <th class="text-end">Vues</th>
+                            </tr>
+                        </thead>
+                        <tbody id="topPagesTable">
+                            <tr><td colspan="2" class="text-center text-muted">Chargement…</td></tr>
+                        </tbody>
+                    </table>
                 </div>
             </div>
-            <div class="col-lg-4 mb-4">
-                <div class="admin-card">
-                    <div class="admin-card-header">
-                        <h5 class="mb-0">Campagnes detectees</h5>
-                    </div>
-                    <div class="admin-card-body">
-                        <div class="table-responsive">
-                            <table class="table table-hover">
-                                <thead>
-                                    <tr>
-                                        <th>Campagne</th>
-                                        <th>Source</th>
-                                        <th class="text-end">Sessions</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="campaignsTable">
-                                    <tr><td colspan="3" class="text-center text-muted">Chargement...</td></tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
+            <div class="tab-pane fade" id="traffic-campaigns" role="tabpanel" aria-labelledby="traffic-campaigns-tab">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Campagne</th>
+                                <th>Source</th>
+                                <th class="text-end">Sessions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="campaignsTable">
+                            <tr><td colspan="3" class="text-center text-muted">Chargement…</td></tr>
+                        </tbody>
+                    </table>
                 </div>
             </div>
-            <div class="col-lg-4 mb-4">
-                <div class="admin-card">
-                    <div class="admin-card-header">
-                        <h5 class="mb-0">Sources principales</h5>
-                    </div>
-                    <div class="admin-card-body">
-                        <ul id="sourcesList" class="list-group list-group-flush">
-                            <li class="list-group-item text-muted">Chargement...</li>
-                        </ul>
-                    </div>
-                </div>
+            <div class="tab-pane fade" id="traffic-sources" role="tabpanel" aria-labelledby="traffic-sources-tab">
+                <ul id="sourcesList" class="list-group list-group-flush mb-0">
+                    <li class="list-group-item text-muted">Chargement…</li>
+                </ul>
             </div>
         </div>
     </div>
@@ -204,7 +115,7 @@
             const numberFormat = new Intl.NumberFormat('fr-FR');
             const periodButtons = Array.from(document.querySelectorAll('.js-period-btn'));
             const trafficMeta = document.getElementById('trafficMeta');
-            const loadingOverlay = document.getElementById('trafficLoadingOverlay');
+            const trafficStatus = document.getElementById('trafficStatus');
             let trafficChart = null;
             let isLoading = false;
 
@@ -216,9 +127,8 @@
 
             function setLoading(loading) {
                 isLoading = loading;
-                if (loadingOverlay) {
-                    loadingOverlay.classList.toggle('is-visible', loading);
-                    loadingOverlay.setAttribute('aria-hidden', loading ? 'false' : 'true');
+                if (trafficStatus) {
+                    trafficStatus.textContent = loading ? 'Mise à jour…' : '';
                 }
 
                 periodButtons.forEach((button) => {
@@ -318,7 +228,7 @@
 
                 setLoading(true);
                 setActivePeriod(period);
-                trafficMeta.textContent = 'Chargement des statistiques...';
+                trafficMeta.textContent = '';
                 try {
                     const response = await fetch('{{ path('app_admin_traffic_overview') }}?period=' + encodeURIComponent(period));
                     const payload = await response.json();
@@ -330,21 +240,21 @@
 
                     renderChart(payload.trend || []);
 
-                    renderList('#sourcesList', payload.sources || [], 'Aucune source disponible.', (item) => (
+                    renderList('#sourcesList', payload.sources || [], 'Aucune source.', (item) => (
                         '<li class="list-group-item d-flex justify-content-between align-items-center">' +
                         '<span>' + item.label + '</span>' +
-                        '<span class="badge bg-primary rounded-pill">' + numberFormat.format(item.sessions || 0) + '</span>' +
+                        '<span>' + numberFormat.format(item.sessions || 0) + '</span>' +
                         '</li>'
                     ));
 
-                    renderTable('#topPagesTable', payload.topPages || [], 2, 'Aucune page disponible.', (item) => (
+                    renderTable('#topPagesTable', payload.topPages || [], 2, 'Aucune page.', (item) => (
                         '<tr>' +
                         '<td>' + item.path + '</td>' +
                         '<td class="text-end">' + numberFormat.format(item.views || 0) + '</td>' +
                         '</tr>'
                     ));
 
-                    renderTable('#campaignsTable', payload.campaigns || [], 3, 'Aucune campagne detectee.', (item) => (
+                    renderTable('#campaignsTable', payload.campaigns || [], 3, 'Aucune campagne.', (item) => (
                         '<tr>' +
                         '<td>' + item.name + '</td>' +
                         '<td>' + item.sourceMedium + '</td>' +
@@ -354,7 +264,7 @@
 
                     const updatedAt = payload.lastUpdatedAt ? new Date(payload.lastUpdatedAt).toLocaleString('fr-FR') : null;
                     const errorMessage = payload.error ? ' | ' + payload.error : '';
-                    trafficMeta.textContent = updatedAt ? ('Derniere mise a jour : ' + updatedAt + errorMessage) : errorMessage;
+                    trafficMeta.textContent = updatedAt ? ('Dernière mise à jour : ' + updatedAt + errorMessage) : errorMessage;
                 } finally {
                     setLoading(false);
                 }

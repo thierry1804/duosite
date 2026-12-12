@@ -1,0 +1,20 @@
+<dl class="client-facts">
+    <div>
+        <dt>Nom</dt>
+        <dd>{{ quote.fullName }}</dd>
+    </div>
+    {% if quote.company %}
+        <div>
+            <dt>Société</dt>
+            <dd>{{ quote.company }}</dd>
+        </div>
+    {% endif %}
+    <div>
+        <dt>Email</dt>
+        <dd><a href="mailto:{{ quote.email }}">{{ quote.email }}</a></dd>
+    </div>
+    <div>
+        <dt>Téléphone</dt>
+        <dd><a href="tel:{{ quote.phone }}">{{ quote.phone }}</a></dd>
+    </div>
+</dl>

@@ -7,18 +7,17 @@
 {% endblock %}
 
 {% block body %}
-    <h1 class="mb-4">Paramètres des devis</h1>
-
-    {% for message in app.flashes('success') %}
-        <div class="alert alert-success">{{ message }}</div>
-    {% endfor %}
+    {{ form_start(form) }}
+    <div class="page-toolbar">
+        <h1>Paramètres des devis</h1>
+        <button type="submit" class="btn btn-primary">
+            <i data-lucide="save" width="16" height="16"></i>
+            Enregistrer
+        </button>
+    </div>
 
     <div class="admin-card">
-        <div class="admin-card-header">
-            <h5 class="mb-0">Configuration des devis</h5>
-        </div>
         <div class="admin-card-body">
-            {{ form_start(form) }}
                 <div class="mb-4">
                     <div class="form-check form-switch">
                         {{ form_widget(form.quotesEnabled) }}
@@ -44,19 +43,6 @@
                     </div>
                 </div>
 
-                <div class="alert alert-info">
-                    <h5>Règles de gestion actuelles :</h5>
-                    <ul class="mb-0">
-                        <li>Les 2 premiers articles d'un compte sont gratuits, toutes demandes confondues.</li>
-                        <li>Chaque article au-delà est facturé {{ form.vars.value.itemPrice|number_format(0, ' ', '.') }} Ariary.</li>
-                    </ul>
-                </div>
-
-                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
-                    <button type="submit" class="btn btn-primary">
-                        <i class="fas fa-save me-2"></i> Enregistrer les modifications
-                    </button>
-                </div>
             {{ form_end(form) }}
         </div>
     </div>

@@ -22,15 +22,12 @@
 {% if fulfillment is defined and fulfillment and supplyChain is defined and supplyChain %}
     <div class="admin-card mb-4" id="chaine-logistique">
         <div class="admin-card-header d-flex justify-content-between align-items-center">
-            <h5 class="mb-0">Suivi logistique</h5>
-            <a href="{{ path('app_admin_supply_chain', { queue: supplyChain.queue }) }}">Files de travail</a>
+            <h5 class="mb-0"><i data-lucide="route" aria-hidden="true"></i> Suivi logistique</h5>
+            <a class="quiet-link" href="{{ path('app_admin_supply_chain', { queue: supplyChain.queue }) }}"><i data-lucide="list-todo" aria-hidden="true"></i> Files de travail</a>
         </div>
         <div class="admin-card-body">
-            <div class="row g-4">
-                <div class="col-lg-4">
-                    {% include 'supply_chain/_timeline.html.twig' with { supplyChain: supplyChain } %}
-                </div>
-                <div class="col-lg-8">
+            {% include 'supply_chain/_timeline.html.twig' with { supplyChain: supplyChain } %}
+            <div class="chain-work">
                     {% if supplyChain.purchaseLineIds is not empty %}
                         <form method="post" action="{{ path('app_admin_supply_chain_purchase', { id: fulfillment.id }) }}">
                             <input type="hidden" name="_token" value="{{ csrf_token('supply' ~ fulfillment.id) }}">
@@ -40,9 +37,9 @@
                                         <tr>
                                             <th>Article</th>
                                             <th class="text-end" style="width: 3rem;">Qté</th>
-                                            <th style="width: 12.5rem;">Date d'achat</th>
+                                            <th class="chain-date">Date d'achat</th>
                                             <th>Réf. fournisseur</th>
-                                            <th style="width: 12.5rem;">Dépôt prévu</th>
+                                            <th class="chain-date">Dépôt prévu</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -62,7 +59,7 @@
                                     </tbody>
                                 </table>
                             </div>
-                            <button class="btn btn-primary btn-sm" type="submit">Enregistrer les achats</button>
+                            <button class="btn btn-primary btn-sm" type="submit"><i data-lucide="shopping-bag" aria-hidden="true"></i> Enregistrer les achats</button>
                         </form>
                     {% else %}
                         <div class="table-responsive">
@@ -115,7 +112,7 @@
                                             <input class="form-control form-control-sm" type="number" name="quantity" min="1" max="{{ line.quantity }}" value="{{ line.quantity }}" required>
                                         </div>
                                         <div class="col-md-2">
-                                            <button class="btn btn-primary btn-sm" type="submit">Enregistrer</button>
+                                            <button class="btn btn-primary btn-sm" type="submit"><i data-lucide="save" aria-hidden="true"></i> Enregistrer</button>
                                         </div>
                                     </div>
                                 </form>
@@ -146,7 +143,7 @@
                                             </select>
                                         </div>
                                         <div class="col-md-2">
-                                            <button class="btn btn-primary btn-sm" type="submit">Enregistrer</button>
+                                            <button class="btn btn-primary btn-sm" type="submit"><i data-lucide="save" aria-hidden="true"></i> Enregistrer</button>
                                         </div>
                                     </div>
                                 </form>
@@ -203,7 +200,7 @@
                                     <input class="form-control" type="text" name="transportReference" maxlength="100">
                                 </div>
                             </div>
-                            <button class="btn btn-primary mt-3" type="submit">Enregistrer le départ</button>
+                            <button class="btn btn-primary mt-3" type="submit"><i data-lucide="ship" aria-hidden="true"></i> Enregistrer le départ</button>
                         </form>
                     {% endif %}
 
@@ -241,7 +238,7 @@
                                             <input class="form-control" type="text" name="transportReference" maxlength="100" value="{{ shipment.reference }}">
                                         </div>
                                     </div>
-                                    <button class="btn btn-outline-secondary mt-3" type="submit">Enregistrer les chiffres</button>
+                                    <button class="btn btn-outline-secondary mt-3" type="submit"><i data-lucide="save" aria-hidden="true"></i> Enregistrer les chiffres</button>
                                 </form>
                             {% endif %}
                         {% endfor %}
@@ -263,7 +260,7 @@
                                         <input class="form-control" type="text" name="place" maxlength="150" required placeholder="Port, aéroport ou dépôt">
                                     </div>
                                 </div>
-                                <button class="btn btn-primary mt-3" type="submit">Enregistrer l'arrivée</button>
+                                <button class="btn btn-primary mt-3" type="submit"><i data-lucide="anchor" aria-hidden="true"></i> Enregistrer l'arrivée</button>
                             </form>
                         {% endif %}
                         {% if shipment.id in supplyChain.availableShipmentIds %}
@@ -288,7 +285,7 @@
                                         <input class="form-control" type="text" name="place" required value="{{ fulfillment.deliveryAddress }}">
                                     </div>
                                 </div>
-                                <button class="btn btn-primary mt-3" type="submit">Marquer disponible</button>
+                                <button class="btn btn-primary mt-3" type="submit"><i data-lucide="package-check" aria-hidden="true"></i> Marquer disponible</button>
                             </form>
                         {% endif %}
                         {% if shipment.id in supplyChain.handoverShipmentIds %}
@@ -306,7 +303,7 @@
                                         <input class="form-control" type="text" name="receivedBy" maxlength="150" required>
                                     </div>
                                 </div>
-                                <button class="btn btn-primary mt-3" type="submit">Enregistrer la remise</button>
+                                <button class="btn btn-primary mt-3" type="submit"><i data-lucide="hand-helping" aria-hidden="true"></i> Enregistrer la remise</button>
                             </form>
                         {% endif %}
                     {% endfor %}
@@ -339,10 +336,9 @@
                                     <input class="form-control form-control-sm" type="text" name="customsNote" value="{{ fulfillment.customsNote }}">
                                 </div>
                             </div>
-                            <button class="btn btn-outline-secondary btn-sm mt-2" type="submit">Enregistrer</button>
+                            <button class="btn btn-outline-secondary btn-sm mt-2" type="submit"><i data-lucide="save" aria-hidden="true"></i> Enregistrer</button>
                         </form>
                     </details>
-                </div>
             </div>
         </div>
     </div>

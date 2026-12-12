@@ -22,21 +22,17 @@
 
     <div class="page-toolbar">
         <h1>Coordonnées du site</h1>
-        <button type="submit" class="btn btn-primary btn-sm">
-            <i data-lucide="save" class="me-1" style="width:16px;height:16px;"></i>
+        <button type="submit" class="btn btn-primary">
+            <i data-lucide="save" width="16" height="16"></i>
             Enregistrer
         </button>
     </div>
-
-    {% for message in app.flashes('success') %}
-        <div class="alert alert-success py-2">{{ message }}</div>
-    {% endfor %}
 
     {{ form_errors(form) }}
 
     <div class="admin-card mb-3" id="papi-checkout">
         <div class="admin-card-header">
-            <h5 class="mb-0">Paiement Papi</h5>
+            <h5 class="mb-0"><i data-lucide="wallet" aria-hidden="true"></i> Paiement Papi</h5>
         </div>
         <div class="admin-card-body">
             <div class="mb-0">
@@ -52,7 +48,7 @@
         <div class="col-12 col-lg-6">
             <div class="admin-card">
                 <div class="admin-card-header">
-                    <h5 class="mb-0">Contact</h5>
+                    <h5 class="mb-0"><i data-lucide="mail" aria-hidden="true"></i> Contact</h5>
                 </div>
                 <div class="admin-card-body">
                     <div class="mb-3">
@@ -81,7 +77,7 @@
 
             <div class="admin-card">
                 <div class="admin-card-header">
-                    <h5 class="mb-0">Horaires</h5>
+                    <h5 class="mb-0"><i data-lucide="clock" aria-hidden="true"></i> Horaires</h5>
                 </div>
                 <div class="admin-card-body">
                     <div class="table-responsive">
@@ -126,8 +122,8 @@
         <div class="col-12 col-lg-6">
             <div class="admin-card">
                 <div class="admin-card-header">
-                    <h5 class="mb-0">Téléphones</h5>
-                    <button type="button" class="btn btn-sm btn-outline-primary" data-collection-add="phones">+ Ajouter</button>
+                    <h5 class="mb-0"><i data-lucide="phone" aria-hidden="true"></i> Téléphones</h5>
+                    <button type="button" class="btn btn-sm btn-outline-primary" data-collection-add="phones"><i data-lucide="plus" aria-hidden="true"></i> Ajouter</button>
                 </div>
                 <div class="admin-card-body">
                     {{ form_errors(form.phones) }}
@@ -173,8 +169,8 @@
 
             <div class="admin-card">
                 <div class="admin-card-header">
-                    <h5 class="mb-0">Réseaux sociaux</h5>
-                    <button type="button" class="btn btn-sm btn-outline-primary" data-collection-add="social">+ Ajouter</button>
+                    <h5 class="mb-0"><i data-lucide="share-2" aria-hidden="true"></i> Réseaux sociaux</h5>
+                    <button type="button" class="btn btn-sm btn-outline-primary" data-collection-add="social"><i data-lucide="plus" aria-hidden="true"></i> Ajouter</button>
                 </div>
                 <div class="admin-card-body">
                     <div class="table-responsive">
@@ -216,13 +212,6 @@
                 </div>
             </div>
         </div>
-    </div>
-
-    <div class="site-contact-actions">
-        <button type="submit" class="btn btn-primary">
-            <i data-lucide="save" class="me-1" style="width:16px;height:16px;"></i>
-            Enregistrer les modifications
-        </button>
     </div>
 
     {{ form_end(form) }}

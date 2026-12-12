@@ -64,7 +64,23 @@ class QuoteRepository extends ServiceEntityRepository
     }
 
     /**
-     * Même chose que findRecentWithoutOfferSent mais avec user pré-chargé (évite N+1 sur le dashboard admin).
+     * @return Quote[]
+     */
+    public function findPendingWithUser(int $limit = 5): array
+    {
+        return $this->createQueryBuilder('q')
+            ->leftJoin('q.user', 'u')
+            ->addSelect('u')
+            ->where('q.status = :status')
+            ->setParameter('status', 'pending')
+            ->orderBy('q.createdAt', 'DESC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * Même chose que findRecentWithoutOfferSent mais avec user pré-chargé (évite N+1).
      *
      * @return Quote[]
      */

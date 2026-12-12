@@ -3,9 +3,9 @@
 {% block title %}Modifier l'offre | {{ parent() }}{% endblock %}
 
 {% block breadcrumb %}
-    <li><a class="dropdown-item" href="{{ path('app_quote_dashboard') }}">Gestion des devis</a></li>
-    <li><a class="dropdown-item" href="{{ path('app_quote_view', {'id': offer.quote.id}) }}">Détails du devis #{{ offer.quote.id }}</a></li>
-    <li><span class="dropdown-item disabled" aria-current="page">Modifier l'offre #{{ offer.id }}</span></li>
+    <li><a class="dropdown-item" href="{{ path('app_quote_dashboard') }}"><i data-lucide="file-text" aria-hidden="true"></i> Devis</a></li>
+    <li><a class="dropdown-item" href="{{ path('app_quote_view', {'id': offer.quote.id}) }}"><i data-lucide="file-text" aria-hidden="true"></i> Devis #{{ offer.quote.id }}</a></li>
+    <li><span class="dropdown-item disabled" aria-current="page">Offre</span></li>
 {% endblock %}
 
 {# Filtre personnalisé pour rendre les liens cliquables #}
@@ -14,106 +14,49 @@
 {% endif %}
 
 {% block body %}
-<div class="container-fluid py-4">
-    <div class="d-flex justify-content-between align-items-center gap-3 mb-4 flex-wrap">
-        <div class="d-flex align-items-center gap-2 min-w-0">
-            <a href="{{ path('app_quote_view', {'id': offer.quote.id}) }}" class="btn btn-outline-secondary btn-sm p-2 d-inline-flex align-items-center justify-content-center flex-shrink-0" aria-label="Retour au devis" title="Retour au devis">
-                <i data-lucide="arrow-left" width="20" height="20" aria-hidden="true"></i>
+<div>
+    <div class="page-toolbar">
+        <div class="page-toolbar__lead">
+            <a href="{{ path('app_quote_view', {'id': offer.quote.id}) }}" class="btn btn-outline-secondary page-toolbar__back" aria-label="Retour au devis">
+                <i data-lucide="arrow-left" width="18" height="18"></i>
             </a>
-            <h1 class="mb-0">Modifier l'offre #{{ offer.id }}</h1>
+            <h1>Offre #{{ offer.id }}</h1>
         </div>
-        <div class="d-flex flex-wrap align-items-center gap-2">
-            {% if offer.status == 'draft' %}
-                <form method="post" action="{{ path('app_quote_offer_send', {'id': offer.id}) }}" style="display: inline-block" class="me-2">
-                    <input type="hidden" name="_token" value="{{ csrf_token('send' ~ offer.id) }}">
-                    <button type="submit" class="btn btn-success">
-                        <i data-lucide="send" class="me-2"></i> Envoyer au client
-                    </button>
-                </form>
-            {% endif %}
-            {% if offer.pdfFilePath %}
-                <form method="post" action="{{ path('app_quote_offer_send_pdf', {'id': offer.id}) }}" style="display: inline-block" class="me-2">
-                    <input type="hidden" name="_token" value="{{ csrf_token('send_pdf' ~ offer.id) }}">
-                    <button type="submit" class="btn btn-success">
-                        <i data-lucide="mail" class="me-2"></i> Envoyer le devis
-                    </button>
-                </form>
-                <a href="{{ asset(offer.pdfFilePath) }}" class="btn btn-primary me-2" target="_blank">
-                    <i data-lucide="file-text" class="me-2"></i> Voir le PDF
-                </a>
-            {% endif %}
-            <a href="{{ path('app_quote_offer_generate_pdf', {'id': offer.id}) }}" class="btn btn-info" target="_blank">
-                <i data-lucide="file-plus" class="me-2"></i> Générer le PDF
-            </a>
-        </div>
-    </div>
-
-    <div class="row">
-        <div class="col-md-6">
-            <div class="admin-card mb-4">
-                <div class="admin-card-header">
-                    <h5 class="mb-0">Informations générales</h5>
-                </div>
-                <div class="admin-card-body">
-                    <div class="d-flex align-items-center mb-3">
-                        <div class="flex-shrink-0">
-                            <i data-lucide="info" class="icon-lg text-primary"></i>
-                        </div>
-                        <div class="flex-grow-1 ms-3">
-                            <h6 class="mb-0">Offre #{{ offer.id }}</h6>
-                            <p class="text-muted mb-0">{{ offer.title }}</p>
-                        </div>
-                    </div>
-                    <hr>
-                    <div class="d-flex align-items-center justify-content-between">
-                        <div class="d-flex align-items-center">
-                            <span class="badge {{ offer.status == 'draft' ? 'bg-secondary' : (offer.status == 'sent' ? 'bg-info' : (offer.status == 'accepted' ? 'bg-success' : (offer.status == 'pending' ? 'bg-warning' : 'bg-danger'))) }}">
-                                {{ offer.status == 'draft' ? 'Brouillon' : (offer.status == 'sent' ? 'Envoyée' : (offer.status == 'accepted' ? 'Acceptée' : (offer.status == 'pending' ? 'En attente' : 'Refusée'))) }}
-                            </span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-6">
-            <div class="admin-card mb-4">
-                <div class="admin-card-header">
-                    <h5 class="mb-0">Informations client</h5>
-                </div>
-                <div class="admin-card-body">
-                    <div class="d-flex align-items-center mb-3">
-                        <div class="flex-shrink-0">
-                            <i data-lucide="user" class="icon-lg text-primary"></i>
-                        </div>
-                        <div class="flex-grow-1 ms-3">
-                            <h6 class="mb-0">{{ offer.quote.fullName }}</h6>
-                            {% if offer.quote.company %}
-                                <p class="text-muted mb-0">{{ offer.quote.company }}</p>
-                            {% endif %}
-                        </div>
-                    </div>
-                    <hr>
-                    <div class="d-flex align-items-center justify-content-between">
-                        <div class="d-flex align-items-center">
-                            <a href="mailto:{{ offer.quote.email }}" class="btn btn-sm btn-light me-2" data-bs-toggle="tooltip" title="Email: {{ offer.quote.email }}">
-                                <i data-lucide="mail" class="icon-sm"></i>
-                            </a>
-                            <a href="tel:{{ offer.quote.phone }}" class="btn btn-sm btn-light" data-bs-toggle="tooltip" title="Téléphone: {{ offer.quote.phone }}">
-                                <i data-lucide="phone" class="icon-sm"></i>
-                            </a>
-                        </div>
-                    </div>
-                </div>
+        <div class="page-toolbar__actions">
+            <button type="submit" form="offer-form" class="btn btn-primary"><i data-lucide="save" aria-hidden="true"></i> Enregistrer l'offre</button>
+            <div class="dropdown">
+                <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"><i data-lucide="ellipsis" aria-hidden="true"></i> Autres actions</button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    {% if offer.status == 'draft' %}
+                        <li>
+                            <form method="post" action="{{ path('app_quote_offer_send', {'id': offer.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('send' ~ offer.id) }}">
+                                <button type="submit" class="dropdown-item"><i data-lucide="send" aria-hidden="true"></i> Envoyer au client</button>
+                            </form>
+                        </li>
+                    {% endif %}
+                    {% if offer.pdfFilePath %}
+                        <li>
+                            <form method="post" action="{{ path('app_quote_offer_send_pdf', {'id': offer.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('send_pdf' ~ offer.id) }}">
+                                <button type="submit" class="dropdown-item"><i data-lucide="send" aria-hidden="true"></i> Envoyer le devis</button>
+                            </form>
+                        </li>
+                        <li><a class="dropdown-item" href="{{ asset(offer.pdfFilePath) }}" target="_blank"><i data-lucide="file-text" aria-hidden="true"></i> Voir le PDF</a></li>
+                    {% endif %}
+                    <li><a class="dropdown-item" href="{{ path('app_quote_offer_generate_pdf', {'id': offer.id}) }}" target="_blank"><i data-lucide="file-down" aria-hidden="true"></i> Générer le PDF</a></li>
+                </ul>
             </div>
         </div>
     </div>
+
+    {% include 'quote_offer/_client_facts.html.twig' with {quote: offer.quote} %}
 
     <div class="row">
         <div class="col-md-4">
             <div class="admin-card mb-4">
                 <div class="admin-card-header">
-                    <h5 class="mb-0">Produits demandés</h5>
+                    <h5 class="mb-0"><i data-lucide="package" aria-hidden="true"></i> Produits demandés</h5>
                 </div>
                 <div class="admin-card-body">
                     <ul class="list-group">
@@ -162,10 +105,10 @@
         <div class="col-md-8">
             <div class="admin-card mb-4">
                 <div class="admin-card-header">
-                    <h5 class="mb-0">Détails de l'offre</h5>
+                    <h5 class="mb-0"><i data-lucide="info" aria-hidden="true"></i> Détails de l'offre</h5>
                 </div>
                 <div class="admin-card-body">
-                    {{ form_start(form) }}
+                    {{ form_start(form, {attr: {id: 'offer-form'}}) }}
                     <div class="row">
                         <div class="col-md-4">
                             {{ form_row(form.title) }}
@@ -181,7 +124,7 @@
                     {{ form_row(form.description) }}
 
                     <div class="mt-4 mb-3 d-flex justify-content-between align-items-center">
-                        <h5 class="mb-0">Propositions de produits</h5>
+                        <h5 class="mb-0"><i data-lucide="package" aria-hidden="true"></i> Propositions de produits</h5>
                         <button type="button" class="btn btn-success rounded-circle p-0" id="add-product-proposal" style="width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;" aria-label="Ajouter une proposition">
                             <i data-lucide="plus" style="width: 16px; height: 16px;"></i>
                         </button>
@@ -243,11 +186,6 @@
                         </div>
                     </div>
 
-                    <div class="d-flex justify-content-end">
-                        <button type="submit" class="btn btn-primary">
-                            <i data-lucide="save" class="me-2"></i> Enregistrer les modifications
-                        </button>
-                    </div>
                     {{ form_end(form) }}
                 </div>
             </div>

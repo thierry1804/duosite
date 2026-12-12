@@ -6,7 +6,16 @@
         <meta name="robots" content="noindex, nofollow">
         <title>{% block title %}Administration - Duo Import MDG{% endblock %}</title>
         <link rel="icon" href="{{ asset('favicon.ico') }}">
-        
+        <script>
+            (function () {
+                try {
+                    if (localStorage.getItem('admin_theme') === 'dark') {
+                        document.documentElement.setAttribute('data-bs-theme', 'dark');
+                    }
+                } catch (e) {}
+            })();
+        </script>
+
         <!-- Bootstrap CSS -->
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
         <!-- Lucide Icons -->
@@ -14,156 +23,115 @@
         <!-- Google Fonts -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-        
+        <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
+
         <!-- Admin CSS -->
-        <link rel="stylesheet" href="{{ asset('css/admin/style.min.css') }}">
-        
+        <link rel="stylesheet" href="{{ asset('css/admin/style.min.css') }}?v=20261212c">
+
         {% block stylesheets %}{% endblock %}
     </head>
     <body>
+        {% set route = app.request.get('_route') %}
+        {% set counts = admin_counts() %}
+        {% set menu = [
+            {group: 'Travail', items: [
+                {label: 'Aujourd’hui', icon: 'layout-dashboard', url: path('app_admin_dashboard'), on: route == 'app_admin_dashboard'},
+                {label: 'Devis', icon: 'file-text', url: path('app_quote_dashboard'), count: counts.quotes, on: (route starts with 'app_quote' and route != 'app_admin_quote_settings') or route == 'app_admin_quote_create_manual'},
+                {label: 'Commandes', icon: 'shopping-cart', url: path('app_admin_import_orders'), count: counts.orders, on: route starts with 'app_admin_import_order'},
+                {label: 'Logistique', icon: 'route', url: path('app_admin_supply_chain'), count: counts.supply, on: route starts with 'app_admin_supply_chain'},
+                {label: 'Paiements Papi', icon: 'credit-card', url: path('app_admin_papi_transactions'), count: counts.payments, on: route starts with 'app_admin_papi_'}
+            ]},
+            {group: 'Catalogue', items: [
+                {label: 'Produits d’import', icon: 'package', url: path('app_admin_import_products'), on: route starts with 'app_admin_import_product'}
+            ]},
+            {group: 'Réglages', items: [
+                {label: 'Devis', icon: 'sliders-horizontal', title: 'Paramètres des devis', url: path('app_admin_quote_settings'), on: route == 'app_admin_quote_settings'},
+                {label: 'Coordonnées', icon: 'contact', url: path('app_admin_site_contact'), on: route == 'app_admin_site_contact'},
+                {label: 'Pages légales', icon: 'scale', url: path('app_admin_legal_pages'), on: route == 'app_admin_legal_pages'},
+                {label: 'Administrateurs', icon: 'users', url: path('app_admin_admin_users_index'), on: route starts with 'app_admin_admin_users_'},
+                {label: 'Comptes suspects', icon: 'shield-alert', url: path('app_admin_suspicious_users'), count: counts.suspects, on: route == 'app_admin_suspicious_users'},
+                {label: 'Trafic', icon: 'chart-column', title: 'Statistiques trafic', url: path('app_admin_traffic_dashboard'), on: route starts with 'app_admin_traffic_'}
+            ]}
+        ] %}
+
         {# Fond assombri mobile : clic pour fermer le menu latéral #}
         <div id="adminSidebarBackdrop" class="admin-sidebar-backdrop" aria-hidden="true"></div>
-        <div id="admin-sidebar" class="admin-sidebar collapsed">
-            <div class="sidebar-header">
-                <img src="{{ asset('images/logo.webp') }}" alt="Duo Import MDG">
-                <h5 class="mt-2 mb-0">Administration</h5>
-            </div>
-            
-            <ul class="sidebar-menu">
-                <li>
-                    <a href="{{ path('app_admin_dashboard') }}" class="{{ app.request.get('_route') == 'app_admin_dashboard' ? 'active' : '' }}">
-                        <i data-lucide="layout-dashboard"></i> <span>Tableau de bord</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ path('app_quote_dashboard') }}" class="{{ app.request.get('_route') starts with 'app_quote' ? 'active' : '' }}">
-                        <i data-lucide="file-text"></i> <span>Devis</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ path('app_admin_papi_transactions') }}" class="{{ app.request.get('_route') starts with 'app_admin_papi_' ? 'active' : '' }}">
-                        <i data-lucide="credit-card"></i> <span>Transactions Papi</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ path('app_admin_quote_settings') }}" class="{{ app.request.get('_route') == 'app_admin_quote_settings' ? 'active' : '' }}">
-                        <i data-lucide="settings"></i> <span>Paramètres des devis</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ path('app_admin_site_contact') }}" class="{{ app.request.get('_route') == 'app_admin_site_contact' ? 'active' : '' }}">
-                        <i data-lucide="contact"></i> <span>Coordonnées du site</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ path('app_admin_legal_pages') }}" class="{{ app.request.get('_route') == 'app_admin_legal_pages' ? 'active' : '' }}">
-                        <i data-lucide="scale"></i> <span>Pages légales</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ path('app_admin_suspicious_users') }}" class="{{ app.request.get('_route') == 'app_admin_suspicious_users' ? 'active' : '' }}">
-                        <i data-lucide="user-cog"></i> <span>Utilisateurs suspects</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ path('app_admin_admin_users_index') }}" class="{{ app.request.get('_route') starts with 'app_admin_admin_users_' ? 'active' : '' }}">
-                        <i data-lucide="users"></i> <span>Administrateurs</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ path('app_admin_import_products') }}" class="{{ app.request.get('_route') starts with 'app_admin_import_product' ? 'active' : '' }}">
-                        <i data-lucide="package"></i> <span>Produits d'import</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ path('app_admin_import_orders') }}" class="{{ app.request.get('_route') starts with 'app_admin_import_order' ? 'active' : '' }}">
-                        <i data-lucide="shopping-cart"></i> <span>Commandes d'import</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ path('app_admin_supply_chain') }}" class="{{ app.request.get('_route') starts with 'app_admin_supply_chain' ? 'active' : '' }}">
-                        <i data-lucide="route"></i> <span>Suivi logistique</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ path('app_admin_traffic_dashboard') }}" class="{{ app.request.get('_route') starts with 'app_admin_traffic_' ? 'active' : '' }}">
-                        <i data-lucide="bar-chart-3"></i> <span>Statistiques trafic</span>
-                    </a>
-                </li>
+        <nav id="admin-sidebar" class="admin-sidebar" aria-label="Menu">
+            <a href="{{ path('app_admin_dashboard') }}" class="sidebar-brand"><i data-lucide="ship" aria-hidden="true"></i><span>Duo <b>Import</b> MDG</span></a>
+            {% for section in menu %}
+                <p class="sidebar-group">{{ section.group }}</p>
+                <ul class="sidebar-menu">
+                    {% for item in section.items %}
+                        <li>
+                            <a href="{{ item.url }}" title="{{ item.title|default(item.label) }}"{% if item.on %} class="active" aria-current="page"{% endif %}>
+                                <i data-lucide="{{ item.icon }}" aria-hidden="true"></i>
+                                <span class="label">{{ item.label }}</span>{% if item.count|default(0) %}<span class="count">{{ item.count }}</span>{% endif %}
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endfor %}
+            <ul class="sidebar-menu sidebar-menu--foot">
+                <li><a href="{{ path('app_home') }}" title="Retour au site"><i data-lucide="house" aria-hidden="true"></i><span class="label">Retour au site</span></a></li>
+                <li><a href="{{ path('app_logout') }}" title="Déconnexion"><i data-lucide="log-out" aria-hidden="true"></i><span class="label">Déconnexion</span></a></li>
             </ul>
-            
-            <ul class="bottom-menu">
-                <li>
-                    <a href="{{ path('app_home') }}">
-                        <i data-lucide="home"></i> <span>Retour au site</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ path('app_logout') }}">
-                        <i data-lucide="log-out"></i> <span>Déconnexion</span>
-                    </a>
-                </li>
-            </ul>
-        </div>
-        
-        <div class="admin-content expanded">
+        </nav>
+
+        <div class="admin-content">
             <header class="admin-header">
-                <button type="button" id="sidebarCollapse" class="btn-icon admin-header__toggle" aria-label="Ouvrir ou fermer le menu">
+                <button type="button" id="sidebarCollapse" class="btn-icon" aria-label="Ouvrir ou fermer le menu">
                     <i data-lucide="panel-left"></i>
                 </button>
-                <span class="separator mx-2 admin-header__sep d-none d-md-inline" aria-hidden="true">|</span>
-                <nav class="admin-header__breadcrumb min-w-0" aria-label="Fil d'Ariane">
-                    <div class="dropdown admin-breadcrumb-dropdown">
-                        <button type="button" class="btn btn-sm btn-light border dropdown-toggle admin-breadcrumb-toggle" id="adminBreadcrumbToggle" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false" aria-haspopup="true" aria-controls="adminBreadcrumbMenu">
-                            <span class="admin-breadcrumb-current text-truncate">Navigation</span>
-                        </button>
-                        <ul class="dropdown-menu dropdown-menu-end admin-breadcrumb-menu py-1 shadow-sm" id="adminBreadcrumbMenu" aria-labelledby="adminBreadcrumbToggle">
-                            <li><a class="dropdown-item" href="{{ path('app_admin_dashboard') }}">Administration</a></li>
-                            {% block breadcrumb %}{% endblock %}
-                        </ul>
-                    </div>
+                <nav class="admin-header__breadcrumb" aria-label="Fil d'Ariane">
+                    <ol class="admin-breadcrumb">{% block breadcrumb %}{% endblock %}</ol>
                 </nav>
-                <div class="user-dropdown admin-header__user">
-                    <span class="me-2 d-none d-sm-inline admin-header__user-name">{{ app.user.firstName }} {{ app.user.lastName }}</span>
-                    <div class="dropdown">
-                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Compte utilisateur">
-                            <i data-lucide="user-circle"></i>
-                        </button>
-                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownMenuButton">
-                            <li><a class="dropdown-item" href="{{ path('app_user_profile') }}">Mon profil</a></li>
-                            <li><a class="dropdown-item" href="{{ path('app_logout') }}">Déconnexion</a></li>
-                        </ul>
-                    </div>
+                <button type="button" class="btn btn-sm btn-outline-secondary find" data-palette-open><span><i data-lucide="search" aria-hidden="true"></i> Chercher</span><kbd>Ctrl K</kbd></button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="themeToggle" aria-label="Mode sombre" title="Mode sombre"><i data-lucide="moon" class="on-light" aria-hidden="true"></i><i data-lucide="sun" class="on-dark" aria-hidden="true"></i></button>
+                <a href="{{ path('app_admin_quote_create_manual') }}" class="btn btn-sm btn-primary" aria-label="Créer un devis"><i data-lucide="plus" aria-hidden="true"></i><span class="create-label">Créer un devis</span></a>
+                <div class="dropdown">
+                    <button class="admin-user dropdown-toggle" type="button" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i data-lucide="circle-user-round" aria-hidden="true"></i> <span class="user-name">{{ app.user.firstName }}</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownMenuButton">
+                        <li><a class="dropdown-item" href="{{ path('app_user_profile') }}"><i data-lucide="user" aria-hidden="true"></i> Mon profil</a></li>
+                        <li><a class="dropdown-item" href="{{ path('app_logout') }}"><i data-lucide="log-out" aria-hidden="true"></i> Déconnexion</a></li>
+                    </ul>
                 </div>
             </header>
-            
+
             <div class="container-fluid">
                 {% for label, messages in app.flashes %}
                     {% set alertClass = label == 'error' ? 'danger' : label %}
                     {% for message in messages %}
                         <div class="alert alert-{{ alertClass }} alert-dismissible fade show" role="alert">
                             {{ message }}
-                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
                         </div>
                     {% endfor %}
                 {% endfor %}
-                
+
                 {% block body %}{% endblock %}
             </div>
         </div>
-        
+
+        <dialog id="palette" aria-label="Recherche">
+            <input type="search" id="paletteInput" placeholder="Écran, client, produit, n° de devis" autocomplete="off">
+            <div id="paletteResults">
+                <a data-search-quotes="{{ path('app_quote_dashboard') }}" href="{{ path('app_quote_dashboard') }}" hidden><i data-lucide="search" aria-hidden="true"></i><em></em></a>
+                {% for section in menu %}
+                    {% for item in section.items %}
+                        <a data-screen href="{{ item.url }}"><i data-lucide="{{ item.icon }}" aria-hidden="true"></i>{{ item.title|default(item.label) }}<span>{{ section.group }}</span></a>
+                    {% endfor %}
+                {% endfor %}
+            </div>
+        </dialog>
+
         <!-- Bootstrap Bundle with Popper -->
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-        
+
         <!-- Admin Scripts -->
-        <script src="{{ asset('js/admin/scripts.min.js') }}"></script>
-        
-        <!-- Initialize Lucide icons -->
-        <script>
-            lucide.createIcons();
-        </script>
-        
+        <script src="{{ asset('js/admin/scripts.min.js') }}?v=20261212c"></script>
+
         {% block javascripts %}{% endblock %}
     </body>
-</html> 
+</html>

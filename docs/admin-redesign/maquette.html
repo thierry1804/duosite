@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette admin Duo Import (données fictives)</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#2b4eff;--blue-soft:#e8ecff;--ink:#1c2740;--muted:#5c6b82;--line:#e1e6f0;
+  --bg:#f7f8fc;--side:#eef1f8;--paper:#fff;
+  --wait:#8a5a00;--wait-bg:#fdf0d2;--run:#2b4eff;--run-bg:#e8ecff;
+  --ok:#1f6b3a;--ok-bg:#e2f2e7;--bad:#a12d1f;--bad-bg:#fbe5e2;
+}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 "Instrument Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+a{color:inherit;text-decoration:none}
+.num{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+aside{background:var(--side);border-right:1px solid var(--line);padding:16px 10px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{font-weight:700;font-size:15px;padding:0 10px 8px}
+.group{font-size:12px;color:var(--muted);margin:18px 10px 4px}
+nav a{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border-radius:6px;font-weight:500}
+nav a:hover{background:#e2e7f4}
+nav a.on{background:var(--blue-soft);color:var(--blue);font-weight:600}
+nav a b{font:500 12px "IBM Plex Mono",monospace;background:var(--paper);border-radius:10px;padding:0 7px}
+header{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 32px;border-bottom:1px solid var(--line)}
+header input{max-width:360px}
+main{padding:28px 32px 56px;max-width:1180px}
+h1{font-size:26px;letter-spacing:-.03em;margin:0;font-weight:600}
+h2{font-size:14px;margin:0 0 12px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:20px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sub{color:var(--muted);font-size:13px}
+.btn{font:600 13px "Instrument Sans",sans-serif;border:1px solid #cfd7e8;background:var(--paper);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--side)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.primary:hover{background:#1d36b8}
+.btn.more{padding:7px 9px}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+input,select,textarea{font:inherit;color:var(--ink);border:1px solid #cfd7e8;border-radius:6px;padding:7px 10px;background:var(--paper);width:100%}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:2px 9px;border-radius:20px;white-space:nowrap}
+.st::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.wait{color:var(--wait);background:var(--wait-bg)}
+.run{color:var(--run);background:var(--run-bg)}
+.ok{color:var(--ok);background:var(--ok-bg)}
+.bad{color:var(--bad);background:var(--bad-bg)}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:16px}
+.box.flush{padding:0;overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;font-weight:500;color:var(--muted);text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#f7f9ff}
+td.act{text-align:right;white-space:nowrap}
+td small{display:block;color:var(--muted)}
+.tabs{display:flex;gap:22px;border-bottom:1px solid var(--line);margin-bottom:14px;overflow-x:auto}
+.tabs button{font:500 14px "Instrument Sans",sans-serif;background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:8px 0;cursor:pointer;white-space:nowrap}
+.tabs button.on{color:var(--ink);border-color:var(--blue);font-weight:600}
+.tabs button span{font:500 12px "IBM Plex Mono",monospace;margin-left:5px}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:-4px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.kpis .box{margin:0}
+.kpis strong{display:block;font:500 28px "IBM Plex Mono",monospace;letter-spacing:-.04em}
+.two{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;align-items:start}
+dl{margin:0;display:grid;gap:10px}
+dt{font-size:12px;color:var(--muted)}
+dd{margin:0}
+.steps{display:flex;list-style:none;padding:0;margin:0 0 20px;overflow-x:auto}
+.steps li{flex:1;min-width:110px;border-top:3px solid var(--line);padding:8px 8px 0 0;color:var(--muted);font-size:13px}
+.steps li.done{border-color:var(--ok);color:var(--ink)}
+.steps li.now{border-color:var(--blue);color:var(--blue);font-weight:600}
+.steps small{display:block;font-weight:400;color:var(--muted)}
+.next{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;background:var(--blue-soft);border-radius:10px;padding:14px 18px;margin-bottom:16px}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.form label{font-size:12px;font-weight:600;color:var(--muted);display:grid;gap:4px}
+.form .full{grid-column:1/-1}
+.bars{display:flex;align-items:flex-end;gap:8px;height:160px}
+.bars div{flex:1;background:var(--blue);border-radius:4px 4px 0 0;min-width:0}
+.axis{display:flex;gap:8px;font-size:11px;color:var(--muted);text-align:center}
+.axis span{flex:1}
+.demo{font-size:12px;color:var(--muted);border:1px dashed #c5cedd;border-radius:6px;padding:4px 8px;white-space:nowrap}
+@media(max-width:900px){
+  .app{grid-template-columns:1fr}
+  aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}
+  nav{display:flex;gap:4px;overflow-x:auto}
+  nav a{gap:8px;white-space:nowrap}
+  .group,.brand{display:none}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .two,.form{grid-template-columns:1fr}
+  header,main{padding-left:16px;padding-right:16px}
+  .demo{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="brand">Duo Import</div>
+  <nav id="nav"></nav>
+</aside>
+<div style="min-width:0">
+  <header>
+    <input type="search" placeholder="Rechercher un devis, une commande, un client" aria-label="Recherche globale">
+    <span class="demo">Maquette · données fictives</span>
+    <span style="font-weight:600;white-space:nowrap">Admin Démo</span>
+  </header>
+  <main id="view"></main>
+</div>
+</div>
+
+<script>
+const MENU = [
+  ['Travail', [['accueil','Aujourd’hui'],['devis','Devis',4],['commandes','Commandes',2],['logistique','Logistique',1],['paiements','Paiements Papi',1]]],
+  ['Catalogue', [['produits','Produits d’import']]],
+  ['Réglages', [['param-devis','Paramètres des devis'],['coordonnees','Coordonnées'],['legal','Pages légales'],['admins','Administrateurs'],['suspects','Comptes suspects'],['trafic','Statistiques trafic']]]
+];
+
+const st = (k, t) => `<span class="st ${k}">${t}</span>`;
+const btn = (t, p, href) => href ? `<a class="btn ${p?'primary':''}" href="${href}">${t}</a>` : `<button class="btn ${p?'primary':''}">${t}</button>`;
+const more = '<button class="btn more" aria-label="Autres actions">⋮</button>';
+const num = (t, href) => href ? `<a class="num" href="${href}">${t}</a>` : `<span class="num">${t}</span>`;
+const who = (n, m) => `${n}<small>${m}</small>`;
+const bar = (title, actions='', sub='') => `<div class="bar"><div><h1>${title}</h1>${sub?`<div class="sub">${sub}</div>`:''}</div><div class="row">${actions}</div></div>`;
+const table = (head, rows) => `<div class="box flush"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td${i===r.length-1&&head[i]===''?' class="act"':''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const tabs = list => `<div class="tabs">${list.map(([t,n],i)=>`<button class="${i?'':'on'}">${t}<span>${n}</span></button>`).join('')}</div>`;
+const filters = ph => `<div class="row" style="margin-bottom:14px"><input type="search" placeholder="${ph}" style="max-width:320px"><select style="width:auto"><option>Toutes les dates</option><option>7 derniers jours</option><option>30 derniers jours</option></select></div>`;
+const pager = t => `<div class="pager"><span class="sub">${t}</span><div class="row">${btn('Précédent')}${btn('Suivant')}</div></div>`;
+const field = (label, value, full, area) => `<label class="${full?'full':''}">${label}${area?`<textarea rows="${area}">${value}</textarea>`:`<input value="${value}">`}</label>`;
+const steps = (list, now) => `<ol class="steps">${list.map(([t,d],i)=>`<li class="${i<now?'done':i===now?'now':''}">${t}<small>${d}</small></li>`).join('')}</ol>`;
+const facts = list => `<dl>${list.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
+
+const VIEWS = {
+accueil: () => bar('Aujourd’hui', btn('Créer un devis',1), '7 éléments à traiter, les plus urgents en premier')
+  + `<div class="kpis">
+      <a class="box" href="#devis"><strong>4</strong>Devis à traiter</a>
+      <a class="box" href="#commandes"><strong>2</strong>Commandes ouvertes</a>
+      <a class="box" href="#logistique"><strong>1</strong>Retard logistique</a>
+      <a class="box" href="#paiements"><strong>1</strong>Paiement à rapprocher</a></div>`
+  + table(['Urgence','Dossier','Client','À faire','Depuis',''], [
+      [st('bad','Retard'), num('LOG-0012','#logistique'), 'Client A', 'Date d’arrivée dépassée', '3 j', btn('Ouvrir',1,'#logistique')],
+      [st('wait','Paiement'), num('#148','#fiche-devis'), 'Client B', 'Confirmer le paiement', '2 j', btn('Confirmer',1,'#fiche-devis')],
+      [st('wait','Paiement'), num('PAPI-7741','#paiements'), 'Inconnu', 'Rattacher à un dossier', '1 j', btn('Rapprocher',0,'#paiements')],
+      [st('ok','Payé'), num('#146','#fiche-devis'), 'Client E', 'Lancer le traitement', '6 h', btn('Traiter',1,'#fiche-devis')],
+      [st('run','Nouveau'), num('#151','#fiche-devis'), 'Client C', '3 produits à chiffrer', '4 h', btn('Traiter',1,'#fiche-devis')],
+      [st('run','Nouveau'), num('#152','#fiche-devis'), 'Client D', '1 produit à chiffrer', '1 h', btn('Traiter',0,'#fiche-devis')],
+      [st('wait','Vérifier'), num('2 comptes','#suspects'), '', 'Comptes suspects', '1 j', btn('Voir',0,'#suspects')]
+    ]),
+
+devis: () => bar('Devis', btn('Créer un devis',1))
+  + tabs([['En attente',4],['En cours',3],['Chez le client',5],['Complétés',42],['Rejetés',6]])
+  + filters('Nom, e-mail, produit, n° de devis')
+  + table(['Devis','Client','Produits','Reçu le','Statut',''], [
+      [num('#152','#fiche-devis'), who('Client D','client-d@exemple.test'), '1', '12/12 · 09:10', st('run','Nouveau'), btn('Traiter',1,'#fiche-devis')+' '+more],
+      [num('#151','#fiche-devis'), who('Client C','client-c@exemple.test'), who('3','1 payant'), '12/12 · 06:02', st('run','Nouveau'), btn('Traiter',1,'#fiche-devis')+' '+more],
+      [num('#148','#fiche-devis'), who('Client B','client-b@exemple.test'), who('4','2 payants'), '10/12 · 14:30', st('wait','Paiement requis'), btn('Confirmer paiement',1,'#fiche-devis')+' '+more],
+      [num('#146','#fiche-devis'), who('Client E','client-e@exemple.test'), '2', '09/12 · 11:45', st('ok','Payé'), btn('Traiter',1,'#fiche-devis')+' '+more]
+    ]) + pager('4 sur 4'),
+
+'fiche-devis': () => `<a class="sub" href="#devis">← Devis</a>`
+  + bar('Devis <span class="num" style="font-size:22px">#148</span> '+st('wait','Paiement requis'), btn('Aperçu PDF')+more, 'Client B · reçu le 10/12/2026')
+  + steps([['Demande','10/12'],['Offre','11/12'],['Paiement','à confirmer'],['Commande',''],['Livraison','']], 2)
+  + `<div class="next"><div><b>Prochaine action : confirmer le paiement</b><div class="sub">Le suivi logistique s’ouvre après confirmation.</div></div>${btn('Confirmer le paiement',1)}</div>
+    <div class="two"><div>
+      <h2>Produits retenus</h2>
+      ${table(['Produit','Qté','Prix unitaire','Total'], [[who('Perceuse sans fil','Lien fournisseur'),'10','120 000 Ar','1 200 000 Ar'],[who('Lampe solaire','Couleur : noir'),'50','18 000 Ar','900 000 Ar']])}
+      <h2>Offres</h2>
+      ${table(['Offre','Envoi','Montant','Statut',''], [['Offre 1','Maritime','2 100 000 Ar',st('ok','Acceptée'),btn('Voir')],['Offre 2','Aérien','2 650 000 Ar',st('bad','Refusée'),btn('Voir')]])}
+      <div class="box"><h2>Historique</h2>${facts([['11/12 · 16:20','Offre 1 acceptée par le client'],['11/12 · 09:00','Offres envoyées'],['10/12 · 14:30','Demande reçue']])}</div>
+    </div><div>
+      <div class="box"><h2>Client</h2>${facts([['Nom','Client B'],['E-mail','client-b@exemple.test'],['Téléphone','000 00 000 00'],['Ancienneté','3e devis']])}</div>
+      <div class="box"><h2>Paiement</h2>${facts([['Montant attendu','2 100 000 Ar'],['Frais de devis','10 000 Ar'],['Moyen','En attente']])}</div>
+    </div></div>`,
+
+commandes: () => bar('Commandes')
+  + tabs([['Ouvertes',2],['Expédiées',4],['Livrées',31],['Annulées',2]])
+  + filters('N° de commande, client, produit')
+  + table(['Commande','Client','Produits','Envoi','Date','Statut',''], [
+      [num('CMD-0093','#fiche-commande'), who('Client F','client-f@exemple.test'), 'Chaise pliante × 20', 'Maritime', '08/12', st('wait','En attente'), btn('Ouvrir',1,'#fiche-commande')],
+      [num('CMD-0091','#fiche-commande'), who('Client A','client-a@exemple.test'), who('Groupe électrogène × 2','+ 1 autre'), 'Aérien', '05/12', st('run','En préparation'), btn('Ouvrir',0,'#fiche-commande')]
+    ]) + pager('2 sur 2'),
+
+'fiche-commande': () => `<a class="sub" href="#commandes">← Commandes</a>`
+  + bar('Commande <span class="num" style="font-size:22px">CMD-0093</span> '+st('wait','En attente'), more, 'Client F · 08/12/2026')
+  + steps([['Commande','08/12'],['Achat fournisseur',''],['Expédition',''],['Douane',''],['Livraison','']], 1)
+  + `<div class="next"><b>Prochaine action : passer la commande fournisseur</b>${btn('Marquer comme commandée',1)}</div>
+    <div class="two"><div>
+      ${table(['Produit','Code','Qté','Total'], [['Chaise pliante',num('P-0042'),'20','700 000 Ar']])}
+      <div class="box"><h2>Dates logistiques</h2><div class="form">${field('Départ prévu','20/12/2026')}${field('Arrivée prévue','15/02/2027')}<div class="full">${btn('Enregistrer')}</div></div></div>
+    </div><div>
+      <div class="box"><h2>Client</h2>${facts([['Nom','Client F'],['E-mail','client-f@exemple.test'],['Envoi','Maritime']])}</div>
+    </div></div>`,
+
+logistique: () => bar('Suivi logistique')
+  + tabs([['En retard',1],['En cours',6],['Terminés',28]])
+  + filters('Dossier ou client')
+  + table(['Dossier','Client','Étape','Arrivée prévue','Alerte',''], [
+      [num('LOG-0012'), 'Client A', 'En mer', '09/12/2026', st('bad','Retard 3 j'), btn('Mettre à jour',1)],
+      [num('LOG-0015'), 'Client G', 'Douane', '18/12/2026', st('ok','Dans les temps'), btn('Ouvrir')],
+      [num('LOG-0016'), 'Client H', 'Achat', '04/02/2027', st('ok','Dans les temps'), btn('Ouvrir')]
+    ]),
+
+paiements: () => bar('Paiements Papi', btn('Importer les paiements manquants'))
+  + tabs([['À rapprocher',1],['Rapprochés',57]])
+  + filters('Référence ou client')
+  + table(['Référence','Payeur','Montant','Date','Statut',''], [
+      [num('PAPI-7741'), 'Inconnu', '10 000 Ar', '11/12 · 18:04', st('wait','À rapprocher'), btn('Rattacher',1)]
+    ]) + pager('1 sur 1'),
+
+produits: () => bar('Produits d’import', btn('Ajouter un produit',1))
+  + filters('Code ou nom')
+  + table(['Code','Produit','Prix','En ligne',''], [
+      [num('P-0041'), 'Lampe solaire', '18 000 Ar', st('ok','Visible'), btn('Modifier')+' '+more],
+      [num('P-0042'), 'Chaise pliante', '35 000 Ar', st('ok','Visible'), btn('Modifier')+' '+more],
+      [num('P-0043'), 'Perceuse sans fil', '120 000 Ar', st('wait','Masqué'), btn('Modifier')+' '+more]
+    ]) + pager('3 sur 3'),
+
+'param-devis': () => bar('Paramètres des devis')
+  + `<div class="box"><div class="form">${field('Articles offerts par compte','2')}${field('Frais par article supplémentaire (Ar)','5 000')}<div class="full">${btn('Enregistrer',1)}</div></div></div>`,
+
+coordonnees: () => bar('Coordonnées')
+  + `<div class="box"><h2>Contact</h2><div class="form">${field('E-mail','contact@exemple.test')}${field('Téléphone','000 00 000 00')}${field('Adresse','Adresse de démonstration',1)}</div></div>
+     <div class="box"><h2>Réseaux sociaux</h2><div class="form">${field('Facebook','https://exemple.test/page')}${field('WhatsApp','000 00 000 00')}</div></div>
+     ${btn('Enregistrer',1)}`,
+
+legal: () => bar('Pages légales')
+  + tabs([['Mentions légales',''],['Confidentialité',''],['Conditions de vente','']])
+  + `<div class="box"><div class="form">${field('Titre','Mentions légales',1)}${field('Contenu','Texte de démonstration.',1,10)}<div class="full row">${btn('Enregistrer',1)}${btn('Voir la page')}</div></div></div>`,
+
+admins: () => bar('Administrateurs', btn('Ajouter un administrateur',1))
+  + table(['Nom','E-mail','Statut',''], [
+      ['Admin Démo','admin@exemple.test',st('ok','Actif'),btn('Modifier')+' '+more],
+      ['Admin Test','test@exemple.test',st('wait','À activer'),btn('Activer')+' '+more]
+    ]),
+
+suspects: () => bar('Comptes suspects')
+  + table(['Compte','Motif','Signalé le',''], [
+      [who('Compte X','x@exemple.test'),'Nombreuses demandes en peu de temps','11/12',btn('Autoriser')+' '+btn('Bloquer')],
+      [who('Compte Y','y@exemple.test'),'Adresse e-mail jetable','11/12',btn('Autoriser')+' '+btn('Bloquer')]
+    ]),
+
+trafic: () => {
+  const d=[[52,'Lu'],[68,'Ma'],[61,'Me'],[80,'Je'],[74,'Ve'],[40,'Sa'],[33,'Di']];
+  return bar('Statistiques trafic','<select><option>7 derniers jours</option><option>30 derniers jours</option></select>')
+  + `<div class="kpis"><div class="box"><strong>1 280</strong>Visites</div><div class="box"><strong>940</strong>Visiteurs</div><div class="box"><strong>31</strong>Demandes de devis</div><div class="box"><strong>3,3 %</strong>Conversion</div></div>
+    <div class="box"><h2>Visites par jour (indice)</h2><div class="bars">${d.map(([v,l])=>`<div style="height:${v}%" title="${l} : ${v}"></div>`).join('')}</div><div class="axis">${d.map(x=>`<span>${x[1]}</span>`).join('')}</div></div>`
+    + table(['Page','Visites'], [['Accueil','520'],['Catalogue','410'],['Demande de devis','180']]);
+}
+};
+
+const PARENT = {'fiche-devis':'devis','fiche-commande':'commandes'};
+function render(){
+  let id = location.hash.slice(1);
+  if(!VIEWS[id]) id = 'accueil';
+  const active = PARENT[id] || id;
+  document.getElementById('nav').innerHTML = MENU.map(([g,items]) =>
+    `<div class="group">${g}</div>` + items.map(([k,t,n]) =>
+      `<a href="#${k}" class="${k===active?'on':''}">${t}${n?`<b>${n}</b>`:''}</a>`).join('')).join('');
+  document.getElementById('view').innerHTML = VIEWS[id]();
+  window.scrollTo(0,0);
+}
+document.addEventListener('click', e => {
+  const tab = e.target.closest('.tabs button');
+  if(tab){ tab.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on', b===tab)); }
+});
+window.addEventListener('hashchange', render);
+render();
+</script>
+</body>
+</html>

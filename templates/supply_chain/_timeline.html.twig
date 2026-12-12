@@ -1,8 +1,8 @@
 {% if supplyChain is defined and supplyChain %}
     <style>
-        .chain { list-style: none; margin: 0; padding: 0; }
-        .chain-step { display: grid; grid-template-columns: 16px 1fr; gap: 0 12px; padding: 0 0 14px; }
-        .chain-mark { width: 10px; height: 10px; margin-top: 5px; border: 1px solid #6b7280; background: transparent; border-radius: 50%; }
+        .chain { display: flex; flex-wrap: wrap; gap: 8px 18px; list-style: none; margin: 0 0 16px; padding: 0; }
+        .chain-step { display: flex; align-items: baseline; gap: 8px; padding: 0; }
+        .chain-mark { width: 8px; height: 8px; flex: none; border: 1px solid #6b7280; background: transparent; border-radius: 50%; }
         .chain-step.is-done .chain-mark { background: #374151; border-color: #374151; }
         .chain-step.is-current .chain-mark { background: #111827; border-color: #111827; }
         .chain-step.is-upcoming .chain-label { color: #6b7280; }

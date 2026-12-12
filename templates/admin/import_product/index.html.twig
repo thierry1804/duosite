@@ -3,22 +3,13 @@
 {% block title %}Produits d'import - Administration{% endblock %}
 
 {% block breadcrumb %}
-    <li><a class="dropdown-item" href="{{ path('app_admin_dashboard') }}">Tableau de bord</a></li>
     <li><span class="dropdown-item disabled" aria-current="page">Produits d'import</span></li>
 {% endblock %}
 
 {% block body %}
-    <h1 class="mb-4">Produits d'import</h1>
-
-    {% for message in app.flashes('success') %}
-        <div class="alert alert-success">{{ message }}</div>
-    {% endfor %}
-    {% for message in app.flashes('error') %}
-        <div class="alert alert-danger">{{ message }}</div>
-    {% endfor %}
-
-    <div class="mb-3">
-        <a href="{{ path('app_admin_import_product_new') }}" class="btn btn-primary">Ajouter un produit</a>
+    <div class="page-toolbar">
+        <h1>Produits d'import</h1>
+        <a href="{{ path('app_admin_import_product_new') }}" class="btn btn-primary"><i data-lucide="plus" aria-hidden="true"></i> Ajouter un produit</a>
     </div>
 
     <div class="admin-card">
@@ -52,7 +43,7 @@
                             <td>{{ product.availableColors|join(', ') }}</td>
                             <td>{{ product.active ? 'Oui' : 'Non' }}</td>
                             <td>
-                                <a href="{{ path('app_admin_import_product_edit', { id: product.id }) }}" class="btn btn-sm btn-outline-primary">Modifier</a>
+                                <a href="{{ path('app_admin_import_product_edit', { id: product.id }) }}" class="btn btn-sm btn-outline-primary"><i data-lucide="pencil" aria-hidden="true"></i> Modifier</a>
                             </td>
                         </tr>
                         {% else %}

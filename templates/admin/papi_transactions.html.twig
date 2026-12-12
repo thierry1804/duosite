@@ -7,12 +7,12 @@
 {% endblock %}
 
 {% block body %}
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
-        <h1 class="mb-0">Transactions Papi</h1>
+    <div class="page-toolbar">
+        <h1>Transactions Papi</h1>
         <form method="post" action="{{ path('app_admin_papi_transactions_test') }}">
             <input type="hidden" name="_token" value="{{ csrf_token('papi_test') }}">
-            <button type="submit" class="btn btn-primary" {% if not checkoutReady %}disabled{% endif %}>
-                Paiement réel · 300 Ar
+            <button type="submit" class="btn btn-outline-secondary" {% if not checkoutReady %}disabled{% endif %}>
+                <i data-lucide="credit-card" aria-hidden="true"></i> Paiement réel, 300 Ar
             </button>
         </form>
     </div>
@@ -47,12 +47,12 @@
     <form method="post" action="{{ path('app_admin_papi_transactions_import') }}" class="d-flex flex-wrap gap-2 mb-3">
         <input type="hidden" name="_token" value="{{ csrf_token('papi_import') }}">
         <input type="text" name="reference" class="form-control w-auto flex-grow-1" placeholder="Réf. marchand copiée depuis Papi" aria-label="Réf. marchand" required>
-        <button type="submit" class="btn btn-outline-primary">Ajouter un paiement manquant</button>
+        <button type="submit" class="btn btn-primary"><i data-lucide="plus" aria-hidden="true"></i> Ajouter un paiement manquant</button>
     </form>
 
     <div class="admin-card">
         <div class="admin-card-header">
-            <h5 class="mb-0">Paiements reçus</h5>
+            <h5 class="mb-0"><i data-lucide="wallet" aria-hidden="true"></i> Paiements reçus</h5>
         </div>
         <div class="admin-card-body">
             {% if rows is empty %}

@@ -7,22 +7,28 @@
 {% endblock %}
 
 {% block body %}
-    <h1 class="mb-4">Pages légales</h1>
-
-    <ul class="nav nav-tabs mb-3" role="tablist">
-        <li class="nav-item" role="presentation">
-            <a class="nav-link {{ tab == 'cgv' ? 'active' : '' }}"
-               href="{{ path('app_admin_legal_pages', {tab: 'cgv'}) }}">
-                CGV
-            </a>
-        </li>
-        <li class="nav-item" role="presentation">
-            <a class="nav-link {{ tab == 'privacy' ? 'active' : '' }}"
-               href="{{ path('app_admin_legal_pages', {tab: 'privacy'}) }}">
-                Politique de confidentialité
-            </a>
-        </li>
-    </ul>
+    {{ form_start(form, {'attr': {'class': 'js-legal-form'}}) }}
+    <div class="page-toolbar">
+        <h1>Pages légales</h1>
+        <ul class="nav nav-tabs m-0 me-auto" role="tablist">
+            <li class="nav-item" role="presentation">
+                <a class="nav-link {{ tab == 'cgv' ? 'active' : '' }}"
+                   href="{{ path('app_admin_legal_pages', {tab: 'cgv'}) }}">
+                    <i data-lucide="scroll-text" aria-hidden="true"></i> CGV
+                </a>
+            </li>
+            <li class="nav-item" role="presentation">
+                <a class="nav-link {{ tab == 'privacy' ? 'active' : '' }}"
+                   href="{{ path('app_admin_legal_pages', {tab: 'privacy'}) }}">
+                    <i data-lucide="shield" aria-hidden="true"></i> Politique de confidentialité
+                </a>
+            </li>
+        </ul>
+        <button type="submit" class="btn btn-primary">
+            <i data-lucide="save" aria-hidden="true"></i>
+            {{ tab == 'privacy' ? 'Enregistrer la politique' : 'Enregistrer les CGV' }}
+        </button>
+    </div>
 
     <div class="admin-card">
         <div class="admin-card-header">
@@ -32,7 +38,6 @@
             <p class="text-muted small mb-3">
                 Dernière mise à jour : {{ page.updatedAt|date('d/m/Y H:i') }}
             </p>
-            {{ form_start(form, {'attr': {'class': 'js-legal-form'}}) }}
                 <div class="mb-3">
                     {{ form_label(form.title) }}
                     {{ form_widget(form.title) }}
@@ -42,11 +47,6 @@
                     {{ form_label(form.content) }}
                     {{ form_widget(form.content) }}
                     {{ form_errors(form.content) }}
-                </div>
-                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
-                    <button type="submit" class="btn btn-primary">
-                        {{ tab == 'privacy' ? 'Enregistrer la politique' : 'Enregistrer les CGV' }}
-                    </button>
                 </div>
             {{ form_end(form) }}
         </div>

@@ -3,8 +3,7 @@
 {% block title %}Modifier {{ product.code }} - Administration{% endblock %}
 
 {% block breadcrumb %}
-    <li><a class="dropdown-item" href="{{ path('app_admin_dashboard') }}">Tableau de bord</a></li>
-    <li><a class="dropdown-item" href="{{ path('app_admin_import_products') }}">Produits d'import</a></li>
+    <li><a class="dropdown-item" href="{{ path('app_admin_import_products') }}"><i data-lucide="package" aria-hidden="true"></i> Produits d'import</a></li>
     <li><span class="dropdown-item disabled" aria-current="page">Modifier {{ product.code }}</span></li>
 {% endblock %}
 
@@ -28,8 +27,8 @@
             {% endif %}
             {{ form_row(form.photoFile, {'attr': {'class': 'form-control'}, 'label': 'Nouvelle photo (laisser vide pour conserver)'}) }}
             {{ form_row(form.active) }}
-            <button type="submit" class="btn btn-primary">Enregistrer</button>
-            <a href="{{ path('app_admin_import_products') }}" class="btn btn-outline-secondary">Annuler</a>
+            <button type="submit" class="btn btn-primary"><i data-lucide="save" aria-hidden="true"></i> Enregistrer</button>
+            <a href="{{ path('app_admin_import_products') }}" class="btn btn-outline-secondary"><i data-lucide="x" aria-hidden="true"></i> Annuler</a>
             {{ form_end(form) }}
         </div>
     </div>

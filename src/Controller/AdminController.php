@@ -2,8 +2,8 @@
 
 namespace App\Controller;
 
+use App\Dossier\DossierBoard;
 use App\Entity\QuoteSettings;
-use App\Entity\Quote;
 use App\Entity\User;
 use App\Form\QuoteSettingsType;
 use App\Repository\QuoteSettingsRepository;
@@ -11,6 +11,7 @@ use App\Repository\UserRepository;
 use App\Repository\QuoteRepository;
 use App\Service\UserIdentityTracker;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -21,60 +22,28 @@ class AdminController extends AbstractController
 {
     #[Route('/dashboard', name: 'app_admin_dashboard')]
     public function dashboard(
-        EntityManagerInterface $entityManager,
-        UserRepository $userRepository,
+        DossierBoard $board,
         QuoteRepository $quoteRepository,
+        CacheItemPoolInterface $cache,
+        UserRepository $userRepository,
         UserIdentityTracker $identityTracker
     ): Response {
         $this->denyAccessUnlessGranted('ROLE_ADMIN');
-        
-        // Récupération des statistiques (4 requêtes légères)
-        $pendingQuotesCount = $quoteRepository->count(['status' => 'pending']);
-        $completedQuotesCount = $quoteRepository->countCompleted();
-        $totalUsersCount = $userRepository->count([]);
-        $importOrdersCount = (int) $entityManager->createQuery(
-            'SELECT COUNT(o.id) FROM App\Entity\ImportOrder o WHERE o.status IN (:statuses)'
-        )
-            ->setParameter('statuses', ['registered', 'paid'])
-            ->getSingleScalarResult();
-        
-        // Devis récents avec user pré-chargé (1 requête, pas de N+1)
-        $recentQuotes = $quoteRepository->findRecentWithoutOfferSentWithUser(5);
-        
-        // Utilisateurs suspects : 1 requête users + 1 requête tous les devis des users (au lieu de N)
-        $users = $userRepository->findAll();
-        $userIds = array_map(fn (User $u) => $u->getId(), $users);
-        $allQuotesForUsers = $quoteRepository->findQuotesByUserIds($userIds);
-        $quotesByUserId = [];
-        foreach ($allQuotesForUsers as $quote) {
-            $uid = $quote->getUser()?->getId();
-            if ($uid !== null) {
-                $quotesByUserId[$uid][] = $quote;
-            }
+
+        $cacheItem = $cache->getItem('admin.suspicious_users_count');
+        if (!$cacheItem->isHit()) {
+            $cacheItem->set(count($this->findSuspiciousUsers($userRepository, $quoteRepository, $identityTracker)));
+            $cacheItem->expiresAfter(600);
+            $cache->save($cacheItem);
         }
-        $suspiciousUsers = [];
-        foreach ($users as $user) {
-            $fraudCheck = $identityTracker->detectPotentialFraudWithQuotes($user, $quotesByUserId[$user->getId()] ?? []);
-            if ($fraudCheck['suspiciousActivity']) {
-                $suspiciousUsers[] = [
-                    'user' => $user,
-                    'fraudDetails' => $fraudCheck
-                ];
-            }
-        }
-        $suspiciousUsersCount = count($suspiciousUsers);
-        
+
         return $this->render('admin/dashboard.html.twig', [
-            'pendingQuotesCount' => $pendingQuotesCount,
-            'completedQuotesCount' => $completedQuotesCount,
-            'totalUsersCount' => $totalUsersCount,
-            'importOrdersCount' => $importOrdersCount,
-            'suspiciousUsersCount' => $suspiciousUsersCount,
-            'recentQuotes' => $recentQuotes,
-            'suspiciousUsers' => array_slice($suspiciousUsers, 0, 3) // Limiter à 3 pour l'affichage
+            'dossiers' => $board->openRows(),
+            'unmatchedPayments' => $board->unmatchedPayments(),
+            'suspiciousUsersCount' => (int) $cacheItem->get(),
         ]);
     }
-    
+
     #[Route('/quote-settings', name: 'app_admin_quote_settings')]
     public function quoteSettings(
         Request $request, 
@@ -105,33 +74,51 @@ class AdminController extends AbstractController
     public function suspiciousUsers(
         UserRepository $userRepository,
         QuoteRepository $quoteRepository,
-        UserIdentityTracker $identityTracker
+        UserIdentityTracker $identityTracker,
+        CacheItemPoolInterface $cache
     ): Response {
         $this->denyAccessUnlessGranted('ROLE_ADMIN');
-        
+
+        $suspiciousUsers = $this->findSuspiciousUsers($userRepository, $quoteRepository, $identityTracker);
+        $cacheItem = $cache->getItem('admin.suspicious_users_count');
+        $cacheItem->set(count($suspiciousUsers));
+        $cacheItem->expiresAfter(600);
+        $cache->save($cacheItem);
+
+        return $this->render('admin/suspicious_users.html.twig', [
+            'suspiciousUsers' => $suspiciousUsers
+        ]);
+    }
+
+    /**
+     * @return list<array{user: User, fraudDetails: array<string, mixed>}>
+     */
+    private function findSuspiciousUsers(
+        UserRepository $userRepository,
+        QuoteRepository $quoteRepository,
+        UserIdentityTracker $identityTracker
+    ): array {
         $users = $userRepository->findAll();
         $userIds = array_map(fn (User $u) => $u->getId(), $users);
-        $allQuotesForUsers = $quoteRepository->findQuotesByUserIds($userIds);
         $quotesByUserId = [];
-        foreach ($allQuotesForUsers as $quote) {
+        foreach ($quoteRepository->findQuotesByUserIds($userIds) as $quote) {
             $uid = $quote->getUser()?->getId();
             if ($uid !== null) {
                 $quotesByUserId[$uid][] = $quote;
             }
         }
+
         $suspiciousUsers = [];
         foreach ($users as $user) {
             $fraudCheck = $identityTracker->detectPotentialFraudWithQuotes($user, $quotesByUserId[$user->getId()] ?? []);
             if ($fraudCheck['suspiciousActivity']) {
                 $suspiciousUsers[] = [
                     'user' => $user,
-                    'fraudDetails' => $fraudCheck
+                    'fraudDetails' => $fraudCheck,
                 ];
             }
         }
-        
-        return $this->render('admin/suspicious_users.html.twig', [
-            'suspiciousUsers' => $suspiciousUsers
-        ]);
+
+        return $suspiciousUsers;
     }
-} 
+}

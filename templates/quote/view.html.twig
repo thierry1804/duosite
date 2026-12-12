@@ -4,8 +4,8 @@
 
 {% block breadcrumb %}
     {% if app.request.get('_route') starts with 'app_admin' or is_granted('ROLE_ADMIN') %}
-        <li><a class="dropdown-item" href="{{ path('app_quote_dashboard') }}">Gestion des devis</a></li>
-        <li><span class="dropdown-item disabled" aria-current="page">Détails du devis #{{ quote ? quote.id : 'N/A' }}</span></li>
+        <li><a class="dropdown-item" href="{{ path('app_quote_dashboard') }}"><i data-lucide="file-text" aria-hidden="true"></i> Devis</a></li>
+        <li><span class="dropdown-item disabled" aria-current="page">Devis #{{ quote ? quote.id : 'N/A' }}</span></li>
     {% endif %}
 {% endblock %}
 
@@ -17,119 +17,94 @@
         </div>
     {% else %}
         {% if app.request.get('_route') starts with 'app_admin' or is_granted('ROLE_ADMIN') %}
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h1>Détails du devis #{{ quote.id }}</h1>
-                <div class="btn-group">
-                    <!-- Actions contextuelles selon le statut -->
-                    {% if quote.status == 'pending' %}
-                        {% if quote.isPaymentRequired and not quote.isPaid %}
-                            <a href="{{ path('app_quote_mark_as_paid', {'id': quote.id}) }}" class="btn btn-success">
-                                <i data-lucide="credit-card" class="me-2"></i> Confirmer paiement
-                            </a>
-                            <button type="button" class="btn btn-info" disabled data-bs-toggle="tooltip" title="Le paiement est requis pour traiter ce devis">
-                                <i data-lucide="play" class="me-2"></i> Traiter
-                            </button>
-                        {% else %}
-                            <a href="{{ path('app_quote_process', {'id': quote.id}) }}" class="btn btn-info">
-                                <i data-lucide="play" class="me-2"></i> Traiter
-                            </a>
-                        {% endif %}
-                    {% elseif quote.status == 'in_progress' %}
-                        <a href="{{ path('app_quote_offer_create', {'id': quote.id}) }}" class="btn btn-primary">
-                            <i data-lucide="file-plus" class="me-2"></i> Créer une offre
-                        </a>
-                    {% elseif quote.status == 'accepted' %}
-                        <form method="post" action="{{ path('app_quote_convert', {'id': quote.id}) }}" class="d-inline">
-                            <button type="submit" class="btn btn-success" onclick="return confirm('Convertir ce devis en commande ?')">
-                                <i data-lucide="shopping-cart" class="me-2"></i> Convertir en commande
-                            </button>
+            <div class="page-toolbar">
+                <div class="page-toolbar__lead">
+                    <a href="{{ path('app_quote_dashboard') }}" class="btn btn-outline-secondary page-toolbar__back" aria-label="Retour aux devis">
+                        <i data-lucide="arrow-left" width="18" height="18"></i>
+                    </a>
+                    <h1>Devis <span class="num">#{{ quote.id }}</span></h1>
+                    {% import 'admin/_route.html.twig' as r %}
+                    {{ r.state(quote_route(quote)) }}
+                </div>
+                <div class="page-toolbar__actions">
+                    {% if canReopenForOffer|default(false) %}
+                        <form method="post" action="{{ path('app_quote_reopen_for_offer', {'id': quote.id}) }}" class="m-0">
+                            <input type="hidden" name="_token" value="{{ csrf_token('reopen_for_offer' ~ quote.id) }}">
+                            <button type="submit" class="btn btn-primary" onclick="return confirm('Remettre ce devis en cours pour créer l\'offre PDF manquante ?');"><i data-lucide="file-plus" aria-hidden="true"></i> Créer l'offre</button>
                         </form>
-                    {% elseif quote.status in ['converted', 'shipped'] %}
-                        <a href="#chaine-logistique" class="btn btn-primary">
-                            <i data-lucide="route" class="me-2"></i> Suivi logistique
-                        </a>
+                    {% elseif quote.status == 'pending' and quote.isPaymentRequired and not quote.isPaid %}
+                        <a href="{{ path('app_quote_mark_as_paid', {'id': quote.id}) }}" class="btn btn-primary"><i data-lucide="wallet" aria-hidden="true"></i> Confirmer le paiement</a>
+                        <button type="button" class="btn btn-outline-secondary" disabled title="Le paiement est requis pour traiter ce devis"><i data-lucide="play" aria-hidden="true"></i> Traiter</button>
+                    {% elseif quote.status == 'pending' %}
+                        <a href="{{ path('app_quote_process', {'id': quote.id}) }}" class="btn btn-primary"><i data-lucide="play" aria-hidden="true"></i> Traiter</a>
+                    {% elseif quote.status == 'in_progress' %}
+                        <a href="{{ path('app_quote_offer_create', {'id': quote.id}) }}" class="btn btn-primary"><i data-lucide="file-plus" aria-hidden="true"></i> Créer une offre</a>
+                    {% elseif quote.status == 'accepted' %}
+                        <form method="post" action="{{ path('app_quote_convert', {'id': quote.id}) }}" class="m-0">
+                            <button type="submit" class="btn btn-primary" onclick="return confirm('Convertir ce devis en commande ?')"><i data-lucide="shopping-cart" aria-hidden="true"></i> Convertir en commande</button>
+                        </form>
                     {% endif %}
 
-                    {% if canReopenForOffer|default(false) %}
-                        <form method="post" action="{{ path('app_quote_reopen_for_offer', {'id': quote.id}) }}" class="d-inline">
-                            <input type="hidden" name="_token" value="{{ csrf_token('reopen_for_offer' ~ quote.id) }}">
-                            <button type="submit" class="btn btn-primary" onclick="return confirm('Remettre ce devis en cours pour créer l\'offre PDF manquante ?');">
-                                <i data-lucide="file-plus" class="me-2"></i> Remettre en cours et créer l'offre
-                            </button>
-                        </form>
-                    {% endif %}
-                    
-                    <!-- Bouton de changement de statut général -->
-                    <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#statusModal">
-                        <i data-lucide="edit" class="me-2"></i> Changer le statut
-                    </button>
-                    
-                    <!-- Actions de rejet/annulation -->
-                    {% if quote.status not in ['rejected', 'canceled', 'delivered'] %}
-                        <a href="{{ path('app_quote_status', {'id': quote.id, 'status': 'rejected'}) }}" class="btn btn-danger" onclick="return confirm('Êtes-vous sûr de vouloir rejeter ce devis ?');">
-                            <i data-lucide="x" class="me-2"></i> Rejeter
-                        </a>
-                    {% endif %}
-                    
-                    <!-- Liens utiles -->
-                    {% if quote.trackingToken %}
-                        <a href="{{ path('app_tracking_show', {'token': quote.trackingToken}) }}" class="btn btn-info" target="_blank">
-                            <i data-lucide="external-link" class="me-2"></i> Voir le suivi public
-                        </a>
-                    {% endif %}
-                    <a href="{{ path('app_quote_dashboard') }}" class="btn btn-secondary">
-                        <i data-lucide="arrow-left" class="me-2"></i> Retour
-                    </a>
+                    <div class="dropdown">
+                        <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"><i data-lucide="ellipsis" aria-hidden="true"></i> Autres actions</button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            {% if canReopenForOffer|default(false) %}
+                                {% if quote.status == 'pending' and quote.isPaymentRequired and not quote.isPaid %}
+                                    <li><a class="dropdown-item" href="{{ path('app_quote_mark_as_paid', {'id': quote.id}) }}"><i data-lucide="wallet" aria-hidden="true"></i> Confirmer le paiement</a></li>
+                                {% elseif quote.status == 'pending' %}
+                                    <li><a class="dropdown-item" href="{{ path('app_quote_process', {'id': quote.id}) }}"><i data-lucide="play" aria-hidden="true"></i> Traiter</a></li>
+                                {% elseif quote.status == 'in_progress' %}
+                                    <li><a class="dropdown-item" href="{{ path('app_quote_offer_create', {'id': quote.id}) }}"><i data-lucide="file-plus" aria-hidden="true"></i> Créer une offre</a></li>
+                                {% elseif quote.status == 'accepted' %}
+                                    <li>
+                                        <form method="post" action="{{ path('app_quote_convert', {'id': quote.id}) }}">
+                                            <button type="submit" class="dropdown-item" onclick="return confirm('Convertir ce devis en commande ?')"><i data-lucide="shopping-cart" aria-hidden="true"></i> Convertir en commande</button>
+                                        </form>
+                                    </li>
+                                {% elseif quote.status in ['converted', 'shipped'] %}
+                                    <li><a class="dropdown-item" href="#chaine-logistique"><i data-lucide="route" aria-hidden="true"></i> Suivi logistique</a></li>
+                                {% endif %}
+                            {% endif %}
+                            <li><button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#statusModal"><i data-lucide="repeat" aria-hidden="true"></i> Changer le statut</button></li>
+                            {% if quote.status not in ['rejected', 'canceled', 'delivered'] %}
+                                <li><a class="dropdown-item" href="{{ path('app_quote_status', {'id': quote.id, 'status': 'rejected'}) }}" onclick="return confirm('Rejeter ce devis ?');"><i data-lucide="x" aria-hidden="true"></i> Rejeter</a></li>
+                            {% endif %}
+                            {% if quote.trackingToken %}
+                                <li><a class="dropdown-item" href="{{ path('app_tracking_show', {'token': quote.trackingToken}) }}" target="_blank"><i data-lucide="external-link" aria-hidden="true"></i> Voir le suivi public</a></li>
+                            {% endif %}
+                        </ul>
+                    </div>
                 </div>
             </div>
             
             {% if canReopenForOffer|default(false) %}
-                <div class="alert alert-warning d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2 mb-4">
-                    <div>
-                        <strong>Offre PDF manquante</strong>
-                        <div class="small mb-0">Ce devis est marqué comme traité mais aucune offre PDF n’a été générée.</div>
-                    </div>
-                    <form method="post" action="{{ path('app_quote_reopen_for_offer', {'id': quote.id}) }}" class="m-0">
-                        <input type="hidden" name="_token" value="{{ csrf_token('reopen_for_offer' ~ quote.id) }}">
-                        <button type="submit" class="btn btn-sm btn-dark text-nowrap" onclick="return confirm('Remettre ce devis en cours pour créer l\'offre PDF manquante ?');">
-                            <i data-lucide="file-plus" class="me-1" style="width:14px;height:14px;"></i>
-                            Créer l'offre
-                        </button>
-                    </form>
+                <div class="alert alert-warning mb-4">
+                    <strong>Offre PDF manquante.</strong>
+                    Ce devis est marqué comme traité, sans offre PDF.
                 </div>
             {% endif %}
+
+            {% import 'admin/_route.html.twig' as r %}
+            {% set route = quote_route(quote) %}
+            <div class="fiche">
+            <div class="fiche__main">
+
+            {% set clientName = quote.user ? quote.user.firstName ~ ' ' ~ quote.user.lastName : quote.fullName %}
+            {% set clientEmail = quote.user ? quote.user.email : quote.email %}
+            {% set clientPhone = quote.user ? quote.user.phone : quote.phone %}
+            <p class="dossier">
+                <span class="num">{{ quote.quoteNumber }}</span>
+                <span>{{ clientName }}</span>
+                {% if clientEmail %}<a href="mailto:{{ clientEmail }}">{{ clientEmail }}</a>{% endif %}
+                {% if clientPhone %}<a href="tel:{{ clientPhone }}">{{ clientPhone }}</a>{% endif %}
+                <span>{{ quote.createdAt|date('d/m/Y') }}</span>
+            </p>
 
             {% include 'supply_chain/_admin.html.twig' %}
 
             <div class="row">
                 <div class="col-md-8">
                     <div class="admin-card mb-4">
-                        <div class="admin-card-header d-flex justify-content-between align-items-center">
-                            <h5 class="mb-0">Informations du devis</h5>
-                            <div class="d-flex gap-2 align-items-center">
-                                {% if quote.isPaymentRequired %}
-                                    {% if quote.isPaid %}
-                                        <span class="badge bg-success">Payé</span>
-                                    {% else %}
-                                        <span class="badge bg-danger">Paiement requis</span>
-                                    {% endif %}
-                                {% endif %}
-                                
-                                {% if quote.status == 'pending' %}
-                                    <span class="badge bg-warning text-dark">En attente</span>
-                                {% elseif quote.status == 'in_progress' %}
-                                    <span class="badge bg-info">En cours</span>
-                                {% elseif quote.status == 'completed' %}
-                                    <span class="badge bg-success">Complété</span>
-                                {% elseif quote.status == 'waiting_customer' %}
-                                    <span class="badge bg-warning text-dark">En attente du client</span>
-                                {% elseif quote.status == 'accepted' %}
-                                    <span class="badge bg-success">Accepté</span>
-                                {% elseif quote.status == 'rejected' %}
-                                    <span class="badge bg-danger">Rejeté</span>
-                                {% endif %}
-                            </div>
-                        </div>
                         <div class="admin-card-body">
                             {% set acceptedOffer = null %}
                             {% for offer in offers %}
@@ -139,50 +114,7 @@
                             {% endfor %}
                             {% set retainedCount = acceptedOffer ? acceptedOffer.productProposals|length : quote.items|length %}
                             {% set keptItemIds = [] %}
-                            <div class="d-flex justify-content-between align-items-center mb-4">
-                                <div class="d-flex align-items-center">
-                                    <div class="me-4">
-                                        <i class="fas fa-calendar-alt fa-2x text-primary me-2"></i>
-                                        <span>{{ quote.createdAt|date('d/m/Y H:i') }}</span>
-                                    </div>
-                                    <div class="me-4">
-                                        <i class="fas fa-hashtag fa-2x text-secondary me-2"></i>
-                                        <span>{{ quote.quoteNumber }}</span>
-                                    </div>
-                                    <div>
-                                        <i class="fas fa-box fa-2x text-info me-2"></i>
-                                        <span>{{ retainedCount }} produit{{ retainedCount > 1 ? 's' : '' }}{% if acceptedOffer %} retenu{{ retainedCount > 1 ? 's' : '' }}{% endif %}</span>
-                                    </div>
-                                </div>
-                            </div>
-                            
-                            {% if quote.trackingToken %}
-                            <div class="row mb-3">
-                                <div class="col-md-6">
-                                    <div class="d-flex align-items-center">
-                                        <i class="fas fa-key fa-2x text-warning me-2"></i>
-                                        <div>
-                                            <small class="text-muted d-block">Token de suivi</small>
-                                            <code class="text-dark">{{ quote.trackingToken }}</code>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="d-flex align-items-center">
-                                        <i class="fas fa-link fa-2x text-primary me-2"></i>
-                                        <div>
-                                            <small class="text-muted d-block">Lien de suivi public</small>
-                                            <a href="{{ path('app_tracking_show', {'token': quote.trackingToken}) }}" target="_blank" class="text-primary">
-                                                Voir le suivi public
-                                                <i class="fas fa-external-link-alt ms-1"></i>
-                                            </a>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            {% endif %}
-                            
-                            <h6 class="mb-3">{{ acceptedOffer ? 'Produits retenus par le client' : 'Produits demandés' }}</h6>
+                            <h6 class="mb-3"><i data-lucide="package" aria-hidden="true"></i> {{ acceptedOffer ? 'Produits retenus par le client' : 'Produits demandés' }}</h6>
                             <div class="table-responsive">
                                 <table class="table table-hover">
                                     <thead>
@@ -230,8 +162,8 @@
                                                         {% set description = item.description %}
                                                         {% if description|length > 100 %}
                                                             <div class="description-preview d-flex align-items-center gap-2">
-                                                                <span class="description-short">{{ description|slice(0, 100)|nl2br|autolink|raw }}... <a href="#" class="text-primary description-expand-btn fw-medium">voir plus</a></span>
-                                                                <span class="description-full d-none">{{ description|nl2br|autolink|raw }} <a href="#" class="text-primary description-expand-btn fw-medium">voir moins</a></span>
+                                                                <span class="description-short">{{ description|slice(0, 100)|nl2br|autolink|raw }}... <a href="#" class="text-primary description-expand-btn fw-medium"><i data-lucide="chevron-down" aria-hidden="true"></i> voir plus</a></span>
+                                                                <span class="description-full d-none">{{ description|nl2br|autolink|raw }} <a href="#" class="text-primary description-expand-btn fw-medium"><i data-lucide="chevron-up" aria-hidden="true"></i> voir moins</a></span>
                                                             </div>
                                                         {% else %}
                                                             {{ description|nl2br|autolink|raw }}
@@ -281,7 +213,7 @@
                                                                         <img src="{{ asset('uploads/quote_photos/' ~ item.photoFilename) }}" alt="Image du produit" class="img-fluid">
                                                                     </div>
                                                                     <div class="modal-footer">
-                                                                        <a href="{{ asset('uploads/quote_photos/' ~ item.photoFilename) }}" class="btn btn-primary" target="_blank">Voir en taille réelle</a>
+                                                                        <a href="{{ asset('uploads/quote_photos/' ~ item.photoFilename) }}" class="btn btn-primary" target="_blank"><i data-lucide="maximize-2" aria-hidden="true"></i> Voir en taille réelle</a>
                                                                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
                                                                     </div>
                                                                 </div>
@@ -296,8 +228,8 @@
                                                     {% if description|length > 100 %}
                                                         <div class="position-relative">
                                                             <div class="description-preview d-flex align-items-center gap-2">
-                                                                <span class="description-short">{{ description|slice(0, 100)|nl2br|autolink|raw }}... <a href="#" class="text-primary description-expand-btn fw-medium">voir plus</a></span>
-                                                                <span class="description-full d-none">{{ description|nl2br|autolink|raw }} <a href="#" class="text-primary description-expand-btn fw-medium">voir moins</a></span>
+                                                                <span class="description-short">{{ description|slice(0, 100)|nl2br|autolink|raw }}... <a href="#" class="text-primary description-expand-btn fw-medium"><i data-lucide="chevron-down" aria-hidden="true"></i> voir plus</a></span>
+                                                                <span class="description-full d-none">{{ description|nl2br|autolink|raw }} <a href="#" class="text-primary description-expand-btn fw-medium"><i data-lucide="chevron-up" aria-hidden="true"></i> voir moins</a></span>
                                                             </div>
                                                         </div>
                                                     {% else %}
@@ -337,18 +269,18 @@
                             {% endif %}
                             
                             {% if quote.additionalInfo %}
-                                <h6 class="mt-4 mb-3">Informations complémentaires</h6>
+                                <h6 class="mt-4 mb-3"><i data-lucide="info" aria-hidden="true"></i> Informations complémentaires</h6>
                                 <div class="alert alert-info">
                                     {{ quote.additionalInfo|nl2br }}
                                 </div>
                             {% endif %}
 
                             {% if quote.services|length > 0 %}
-                                <h6 class="mt-4 mb-3">Services souhaités</h6>
+                                <h6 class="mt-4 mb-3"><i data-lucide="briefcase" aria-hidden="true"></i> Services souhaités</h6>
                                 <div class="mb-4">
                                     <div class="d-flex flex-wrap gap-2">
                                         {% for service in quote.services %}
-                                            <span class="badge bg-light text-dark p-2 d-flex align-items-center">
+                                            <span class="choice">
                                                 <i data-lucide="check-circle" class="icon-sm text-success me-1"></i>
                                                 {{ service }}
                                             </span>
@@ -358,11 +290,11 @@
                             {% endif %}
 
                             {% if quote.shippingMethod|length > 0 %}
-                                <h6 class="mt-4 mb-3">Choix d'envoi</h6>
+                                <h6 class="mt-4 mb-3"><i data-lucide="ship" aria-hidden="true"></i> Choix d'envoi</h6>
                                 <div class="mb-4">
                                     <div class="d-flex flex-wrap gap-2">
                                         {% for method in quote.shippingMethod %}
-                                            <span class="badge bg-light text-dark p-2 d-flex align-items-center">
+                                            <span class="choice">
                                                 {% if method == 'maritime' %}
                                                     <i data-lucide="ship" class="icon-sm text-primary me-1"></i>
                                                     Envoi maritime (délai estimé: 50-70 jours)
@@ -388,51 +320,44 @@
                 <div class="col-md-4">
                     <div class="admin-card mb-4">
                         <div class="admin-card-header">
-                            <h5 class="mb-0">Informations client</h5>
+                            <h5 class="mb-0"><i data-lucide="user" aria-hidden="true"></i> Informations client</h5>
                         </div>
                         <div class="admin-card-body">
                             {% if quote.user %}
-                                <div class="d-flex align-items-center mb-3">
-                                    <div class="flex-shrink-0">
-                                        <i data-lucide="user" class="icon-lg text-primary"></i>
+                                <dl class="facts">
+                                    <div>
+                                        <dt>Nom</dt>
+                                        <dd>{{ quote.user.firstName }} {{ quote.user.lastName }}</dd>
                                     </div>
-                                    <div class="flex-grow-1 ms-3">
-                                        <h6 class="mb-0">{{ quote.user.firstName }} {{ quote.user.lastName }}</h6>
-                                        <p class="text-muted mb-0">Compte créé le {{ quote.user.createdAt|date('d/m/Y') }}</p>
+                                    <div>
+                                        <dt>Email</dt>
+                                        <dd><a href="mailto:{{ quote.user.email }}">{{ quote.user.email }}</a></dd>
                                     </div>
-                                </div>
-                                <hr>
-                                <div class="d-flex align-items-center justify-content-between">
-                                    <div class="d-flex align-items-center">
-                                        <a href="mailto:{{ quote.user.email }}" class="btn btn-sm btn-light me-2" data-bs-toggle="tooltip" title="Email: {{ quote.user.email }}">
-                                            <i data-lucide="mail" class="icon-sm"></i>
-                                        </a>
-                                        <a href="tel:{{ quote.user.phone }}" class="btn btn-sm btn-light me-2" data-bs-toggle="tooltip" title="Téléphone: {{ quote.user.phone }}">
-                                            <i data-lucide="phone" class="icon-sm"></i>
-                                        </a>
-                                        <span class="btn btn-sm btn-light" data-bs-toggle="tooltip" title="Dernière connexion: {% if quote.user.lastLoginAt %}{{ quote.user.lastLoginAt|date('d/m/Y H:i') }}{% else %}Jamais connecté{% endif %}">
-                                            <i data-lucide="clock" class="icon-sm"></i>
-                                        </span>
+                                    <div>
+                                        <dt>Téléphone</dt>
+                                        <dd><a href="tel:{{ quote.user.phone }}">{{ quote.user.phone }}</a></dd>
                                     </div>
-                                    <a href="{{ path('app_user_profile') }}" class="btn btn-sm btn-outline-primary">
-                                        <i data-lucide="external-link" class="icon-sm me-1"></i> Profil
-                                    </a>
-                                </div>
+                                    <div>
+                                        <dt>Compte</dt>
+                                        <dd>Créé le {{ quote.user.createdAt|date('d/m/Y') }}</dd>
+                                    </div>
+                                </dl>
                             {% else %}
-                                <div class="alert alert-warning mb-3">
-                                    <i data-lucide="alert-triangle" class="icon-sm me-2"></i> Utilisateur non enregistré
-                                </div>
-                                <div class="d-flex align-items-center justify-content-between mb-2">
-                                    <h6 class="mb-0">{{ quote.fullName }}</h6>
-                                </div>
-                                <div class="d-flex align-items-center">
-                                    <a href="mailto:{{ quote.email }}" class="btn btn-sm btn-light me-2" data-bs-toggle="tooltip" title="Email: {{ quote.email }}">
-                                        <i data-lucide="mail" class="icon-sm"></i>
-                                    </a>
-                                    <a href="tel:{{ quote.phone }}" class="btn btn-sm btn-light" data-bs-toggle="tooltip" title="Téléphone: {{ quote.phone }}">
-                                        <i data-lucide="phone" class="icon-sm"></i>
-                                    </a>
-                                </div>
+                                <p class="aside">Pas de compte.</p>
+                                <dl class="facts">
+                                    <div>
+                                        <dt>Nom</dt>
+                                        <dd>{{ quote.fullName }}</dd>
+                                    </div>
+                                    <div>
+                                        <dt>Email</dt>
+                                        <dd><a href="mailto:{{ quote.email }}">{{ quote.email }}</a></dd>
+                                    </div>
+                                    <div>
+                                        <dt>Téléphone</dt>
+                                        <dd><a href="tel:{{ quote.phone }}">{{ quote.phone }}</a></dd>
+                                    </div>
+                                </dl>
                             {% endif %}
                         </div>
                     </div>
@@ -440,31 +365,23 @@
                     {% if quote.isPaymentRequired or is_granted('ROLE_ADMIN') %}
                     <div class="admin-card mb-4">
                         <div class="admin-card-header">
-                            <h5 class="mb-0">Informations de paiement</h5>
+                            <h5 class="mb-0"><i data-lucide="wallet" aria-hidden="true"></i> Informations de paiement</h5>
                         </div>
                         <div class="admin-card-body">
                             {% set feeDetails = feeDetails is defined ? feeDetails : {} %}
                             <div class="mb-3">
                                 <p class="mb-2">
-                                    <strong>Statut:</strong> 
                                     {% if quote.isPaymentRequired %}
                                         {% if quote.isPaid %}
-                                            <span class="badge bg-success">Payé</span>
+                                            Payé
                                         {% else %}
-                                            <span class="badge bg-danger">Paiement requis</span>
+                                            <span class="hint hint--due">Paiement requis</span>
                                         {% endif %}
                                     {% else %}
-                                        <span class="badge bg-secondary">Non requis</span>
+                                        <span class="hint">Paiement non requis</span>
                                     {% endif %}
                                 </p>
-                                
-                                <div class="alert alert-info mb-3">
-                                    <i data-lucide="info" class="icon-sm me-2"></i>
-                                    Les 2 premiers articles d'un compte sont gratuits, toutes demandes confondues.
-                                    {% if feeDetails.priorItemCount|default(0) > 0 %}
-                                        {{ feeDetails.priorItemCount }} article{{ feeDetails.priorItemCount > 1 ? 's' : '' }} déjà demandé{{ feeDetails.priorItemCount > 1 ? 's' : '' }} avant ce devis.
-                                    {% endif %}
-                                </div>
+                                <p class="aside">Les 2 premiers articles d'un compte sont gratuits, toutes demandes confondues.{% if feeDetails.priorItemCount|default(0) > 0 %} {{ feeDetails.priorItemCount }} déjà demandé{{ feeDetails.priorItemCount > 1 ? 's' : '' }} avant ce devis.{% endif %}</p>
                                 
                                 <div class="d-flex justify-content-between border-bottom py-2">
                                     <span>Nombre total de produits:</span>
@@ -505,19 +422,8 @@
                                         </strong>
                                     </div>
 
-                                    {% if quote.isPaymentRequired and not quote.isPaid %}
-                                        <div class="mt-3">
-                                            <a href="{{ path('app_quote_mark_as_paid', {'id': quote.id}) }}" class="btn btn-success btn-sm">
-                                                <i data-lucide="credit-card" class="me-2"></i> Confirmer paiement
-                                            </a>
-                                        </div>
-                                    {% endif %}
-                                    
                                     {% if not quote.isPaid and quote.isPaymentRequired %}
-                                        <div class="alert alert-warning mt-3 mb-0">
-                                            <i data-lucide="alert-triangle" class="icon-sm me-2"></i>
-                                            Le paiement doit être confirmé avant de traiter ce devis.
-                                        </div>
+                                        <p class="aside">À confirmer avant de traiter le devis.</p>
                                     {% endif %}
                                 {% endif %}
                             </div>
@@ -593,7 +499,7 @@
             {% if quote.status == 'in_progress' and (app.request.get('_route') starts with 'app_admin' or is_granted('ROLE_ADMIN')) %}
             <div class="admin-card mb-4">
                 <div class="admin-card-header d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0">Offres</h5>
+                    <h5 class="mb-0"><i data-lucide="tags" aria-hidden="true"></i> Offres</h5>
                     <a href="{{ path('app_quote_offer_create', {'id': quote.id}) }}" class="btn btn-success rounded-circle p-0" style="width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;">
                         <i data-lucide="plus" style="width: 16px; height: 16px;"></i>
                     </a>
@@ -671,6 +577,12 @@
                 </div>
             </div>
             {% endif %}
+            </div>
+            <aside class="fiche__route">
+                <h2>Route</h2>
+                {{ r.path(route) }}
+            </aside>
+            </div>
         {% else %}
         <div class="container my-5">
             <div class="row">
