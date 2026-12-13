@@ -266,6 +266,9 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
 
+        clone.querySelectorAll('.invalid-feedback').forEach(function(el) { el.remove(); });
+        clone.querySelectorAll('.is-invalid').forEach(function(el) { el.classList.remove('is-invalid'); });
+
         const photoPreview = clone.querySelector('.product-photo-preview');
         if (photoPreview) {
             photoPreview.src = '#';
