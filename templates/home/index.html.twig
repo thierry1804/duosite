@@ -94,6 +94,24 @@
     <div class="tm-people" role="tablist" aria-label="Personnes"><button type="button" role="tab" id="tmt0" class="k1" data-kind="part" aria-controls="tm0" aria-selected="true"><i>NH</i><span><b>Nantenaina H.</b><small>Première commande</small></span></button><button type="button" role="tab" id="tmt1" class="k2" data-kind="pro" aria-controls="tm1" aria-selected="false"><i>LS</i><span><b>Lova's Style</b><small>Mode</small></span></button><button type="button" role="tab" id="tmt2" class="k3" data-kind="part" aria-controls="tm2" aria-selected="false"><i>J</i><span><b>Josoa</b><small>Électronique</small></span></button><button type="button" role="tab" id="tmt3" class="k4" data-kind="pro" aria-controls="tm3" aria-selected="false"><i>SI</i><span><b>Sarobidy Import</b><small>Sacs et accessoires</small></span></button><button type="button" role="tab" id="tmt4" class="k5" data-kind="part" aria-controls="tm4" aria-selected="false"><i>FA</i><span><b>Fetra A.</b><small>Mariage</small></span></button><button type="button" role="tab" id="tmt5" class="k1" data-kind="pro" aria-controls="tm5" aria-selected="false"><i>M</i><span><b>Malala</b><small>Première revente</small></span></button><button type="button" role="tab" id="tmt6" class="k2" data-kind="part" aria-controls="tm6" aria-selected="false"><i>M</i><span><b>Mirado & Co</b><small>Articles ménagers</small></span></button><button type="button" role="tab" id="tmt7" class="k3" data-kind="pro" aria-controls="tm7" aria-selected="false"><i>MR</i><span><b>Miora R.</b><small>Mode féminine</small></span></button><button type="button" role="tab" id="tmt8" class="k4" data-kind="part" aria-controls="tm8" aria-selected="false"><i>ER</i><span><b>Eliane R.</b><small>Décoration et cadeaux</small></span></button><button type="button" role="tab" id="tmt9" class="k5" data-kind="pro" aria-controls="tm9" aria-selected="false"><i>TR</i><span><b>Tina R.</b><small>Petit budget</small></span></button><button type="button" role="tab" id="tmt10" class="k1" data-kind="part" aria-controls="tm10" aria-selected="false"><i>AM</i><span><b>Ando M.</b><small>Décoration</small></span></button></div>
   </div>
 </div></section>
+
+{% if facebook_posts %}
+<section class="sec sunk"><div class="w">
+  <div class="eyeline"><h2>Actualités</h2><p>Nos dernières publications sur Facebook.</p></div>
+  <ul class="news">
+    {% for post in facebook_posts %}
+    <li><a href="{{ post.permalink }}" target="_blank" rel="noopener">
+      {% if post.imagePath %}<img src="{{ asset(post.imagePath) }}" alt="" loading="lazy">{% endif %}
+      <span class="news-b">
+        <time datetime="{{ post.publishedAt|date('Y-m-d') }}">{{ post.publishedAt|date('d/m/Y') }}</time>
+        {% if post.message %}<span class="news-t">{{ post.message|slice(0, 400) }}</span>{% endif %}
+        <span class="link">Voir sur Facebook <i data-lucide="arrow-up-right"></i></span>
+      </span>
+    </a></li>
+    {% endfor %}
+  </ul>
+</div></section>
+{% endif %}
 {% endblock %}
 
 {% block javascripts %}

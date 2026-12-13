@@ -1,0 +1,80 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Publications Facebook - Administration{% endblock %}
+
+{% block breadcrumb %}
+    <li><span class="dropdown-item disabled" aria-current="page">Publications Facebook</span></li>
+{% endblock %}
+
+{% block stylesheets %}
+<style>
+    .fb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+    .admin-content .fb-card { display: flex; flex-direction: column; margin: 0; overflow: hidden; scroll-margin-top: 80px; }
+    .fb-card img, .fb-card .fb-noimg { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--bs-tertiary-bg); }
+    .fb-card .fb-noimg { display: grid; place-items: center; color: var(--bs-secondary-color); }
+    .fb-card .fb-body { display: flex; flex-direction: column; gap: 8px; flex: 1; padding: 10px 12px 12px; }
+    .fb-card p { margin: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+    .fb-card .fb-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; }
+</style>
+{% endblock %}
+
+{% block body %}
+    <div class="page-toolbar">
+        <h1>Publications Facebook</h1>
+        <form method="post" action="{{ path('app_admin_facebook_sync') }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('facebook_sync') }}">
+            <button type="submit" class="btn btn-primary" {{ configured ? '' : 'disabled' }}>
+                <i data-lucide="refresh-cw" aria-hidden="true"></i> Synchroniser
+            </button>
+        </form>
+    </div>
+
+    {% if not configured %}
+        <div class="alert alert-warning" role="alert">
+            La connexion à Facebook n’est pas configurée. Renseignez <code>FACEBOOK_PAGE_ID</code> et
+            <code>FACEBOOK_PAGE_TOKEN</code> sur le serveur (voir <code>docs/facebook-publications.md</code>).
+        </div>
+    {% elseif status and status.error %}
+        <div class="alert alert-danger" role="alert">
+            Dernière synchronisation en échec le {{ status.at|date('d/m/Y H:i') }}. {{ status.error }}
+        </div>
+    {% endif %}
+
+    <p class="text-muted small">
+        {{ visibleCount }} publication(s) affichée(s). L’accueil montre les {{ homeLimit }} plus récentes.
+        {% if status and not status.error %}Dernière synchronisation le {{ status.at|date('d/m/Y H:i') }}.{% endif %}
+    </p>
+
+    {% if posts %}
+        <div class="fb-grid">
+            {% for post in posts %}
+                <article class="admin-card fb-card" id="post-{{ post.id }}">
+                    {% if post.imagePath %}
+                        <img src="{{ asset(post.imagePath) }}" alt="" loading="lazy">
+                    {% else %}
+                        <div class="fb-noimg"><i data-lucide="image-off" aria-hidden="true"></i></div>
+                    {% endif %}
+                    <div class="fb-body">
+                        <div class="small text-muted">
+                            {{ post.publishedAt|date('d/m/Y H:i') }} ·
+                            <a href="{{ post.permalink }}" target="_blank" rel="noopener">Voir sur Facebook</a>
+                        </div>
+                        <p>{{ post.message ?: 'Publication sans texte' }}</p>
+                        <div class="fb-foot">
+                            <span class="badge {{ post.visible ? 'bg-success' : 'bg-secondary' }}">{{ post.visible ? 'Affichée' : 'Masquée' }}</span>
+                            <form method="post" action="{{ path('app_admin_facebook_visibility', {id: post.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('facebook_visibility' ~ post.id) }}">
+                                <input type="hidden" name="visible" value="{{ post.visible ? 0 : 1 }}">
+                                <button type="submit" class="btn btn-sm {{ post.visible ? 'btn-outline-secondary' : 'btn-outline-primary' }}">
+                                    {{ post.visible ? 'Masquer' : 'Afficher' }}
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="admin-card"><div class="admin-card-body text-muted">Aucune publication importée pour le moment.</div></div>
+    {% endif %}
+{% endblock %}

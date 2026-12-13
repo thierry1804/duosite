@@ -47,5 +47,6 @@ Thumbs.db
 /public/uploads/quote_photos/.*
 /public/uploads/import_products/*
 /public/uploads/import_products/.*
+/public/uploads/facebook/
 
 /config/google/*

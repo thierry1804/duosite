@@ -1337,3 +1337,13 @@ body{overflow-x:visible!important;margin:0}
 /* L'habillage des anciennes pages force la couleur des titres : la rétablir dans le bandeau */
 main:not(.v3) .v3 .head h1{color:#fff}
 
+
+/* Actualités Facebook (accueil) */
+.v3 .news{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.v3 .news a{display:flex;flex-direction:column;height:100%;overflow:hidden;border:1px solid var(--line-2);border-radius:10px;background:#fff}
+.v3 .news a:hover{border-color:var(--muted)}
+.v3 .news img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.v3 .news-b{display:flex;flex-direction:column;gap:8px;flex:1;padding:14px 16px}
+.v3 .news time{font-size:12.5px;color:var(--muted)}
+.v3 .news-t{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;white-space:pre-line;font-size:14px;color:var(--ink-2)}
+.v3 .news .link{margin-top:auto}

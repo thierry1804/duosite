@@ -42,7 +42,8 @@
                 {label: 'Paiements Papi', icon: 'credit-card', url: path('app_admin_papi_transactions'), count: counts.payments, on: route starts with 'app_admin_papi_'}
             ]},
             {group: 'Catalogue', items: [
-                {label: 'Produits d’import', icon: 'package', url: path('app_admin_import_products'), on: route starts with 'app_admin_import_product'}
+                {label: 'Produits d’import', icon: 'package', url: path('app_admin_import_products'), on: route starts with 'app_admin_import_product'},
+                {label: 'Facebook', icon: 'newspaper', title: 'Publications Facebook', url: path('app_admin_facebook_posts'), on: route starts with 'app_admin_facebook_'}
             ]},
             {group: 'Réglages', items: [
                 {label: 'Devis', icon: 'sliders-horizontal', title: 'Paramètres des devis', url: path('app_admin_quote_settings'), on: route == 'app_admin_quote_settings'},
