@@ -215,6 +215,6 @@
                 }
             });
         </script>
-        {{ render(controller('web_profiler.controller.profiler::toolbarAction')) }}
+        {% if app.environment == 'dev' %}{{ render(controller('web_profiler.controller.profiler::toolbarAction')) }}{% endif %}
     </body>
 </html>
