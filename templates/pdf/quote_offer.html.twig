@@ -23,7 +23,8 @@
             padding-bottom: 20px;
         }
         .logo {
-            max-width: 150px;
+            max-width: 220px;
+            max-height: 64px;
             margin-bottom: 10px;
         }
         h1 {
@@ -144,7 +145,7 @@
             <table style="width: 100%; border: none;">
                 <tr>
                     <td style="border: none;">
-                        <img src="{{ pdf_logo ?? absolute_url(asset('images/logo.webp')) }}" alt="Logo" class="logo">
+                        <img src="{{ pdf_logo ?? absolute_url(asset('images/logo-full.png')) }}" alt="Duo Import MDG" class="logo">
                     </td>
                     <td style="border: none;">
                         <h1>Offre de devis #{{ offer.quote.quoteNumber ~ '-' ~ offer.id }}</h1>

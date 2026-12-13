@@ -8,7 +8,7 @@
 function preloadCriticalImages() {
     const criticalImages = [
         '/public/images/hero-image-300.webp',
-        '/public/images/logo.webp'
+        '/images/logo.webp?v=di'
     ];
     
     criticalImages.forEach(src => {

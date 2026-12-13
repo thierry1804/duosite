@@ -11,7 +11,9 @@
         <meta name="keywords" content="{% block meta_keywords %}importation, Chine, Madagascar, sourcing, logistique, fournisseurs, contrôle qualité{% endblock %}">
         <meta name="author" content="Duo Import MDG">
         <title>{% block title %}Duo Import MDG{% endblock %}</title>
-        <link rel="icon" href="{{ asset('favicon.ico') }}">
+        <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+        <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32x32.png') }}">
+        <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
 
         <link rel="preconnect" href="https://api.fontshare.com">
         <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700&display=swap">
@@ -26,7 +28,7 @@
 
         {% block stylesheets %}{% endblock %}
 
-        <link rel="stylesheet" href="{{ asset('css/site.css') }}?v=20261213p">
+        <link rel="stylesheet" href="{{ asset('css/site.css') }}?v=20261213logo">
         {% if not is_v3 %}
             <link rel="stylesheet" href="{{ asset('css/site-legacy.css') }}?v=20261213p">
         {% endif %}
@@ -46,7 +48,7 @@
         <div class="v3 v3c">
             <header class="top"><div class="w">
                 <a class="brand" href="{{ path('app_home') }}">
-                    <img src="{{ asset('images/logo.webp') }}" alt="" width="32" height="32">
+                    <img src="{{ asset('images/logo.webp') }}?v=di" alt="" width="38" height="38">
                     <span>Duo <b>Import</b> MDG</span>
                 </a>
                 <nav class="nav" id="siteNav" aria-label="Principale">
@@ -124,7 +126,9 @@
 
             <footer class="foot"><div class="w">
                 <div>
-                    <h3>Duo Import MDG</h3>
+                    <a class="foot-brand" href="{{ path('app_home') }}">
+                        <img src="{{ asset('images/logo-full-dark.webp') }}?v=di" alt="Duo Import MDG" width="220" height="50">
+                    </a>
                     <p>Importation depuis la Chine pour les particuliers, revendeurs et entreprises à Madagascar. Depuis 2018.</p>
                     {% if site_contact.socialLinks|length %}
                         <div class="social">

@@ -1,0 +1,17 @@
+DUO IMPORT MDG — PACK LOGOS
+
+Contenu :
+- Planche d'identité complète
+- Logo horizontal complet
+- Symbole DI
+- Aperçus favicon et app icon
+- Logo sur fond sombre
+- Logo raccourci
+- Versions monochrome et inversée
+- Aperçu des icônes réseaux sociaux
+
+IMPORTANT :
+Ces fichiers sont des extractions PNG de la planche de présentation fournie.
+Ils ne constituent pas des fichiers vectoriels SVG natifs ni des favicons optimisés
+aux dimensions finales. Pour une mise en production, le symbole et la typographie
+doivent être redessinés en vectoriel, puis exportés aux tailles exactes.

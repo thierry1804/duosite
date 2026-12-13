@@ -349,7 +349,7 @@ html{scroll-behavior:smooth;scroll-padding-top:128px}
 .v3 .top.scrolled{background:rgba(16,27,36,.9);backdrop-filter:saturate(1.4) blur(14px);border-color:rgba(255,255,255,.08);box-shadow:0 14px 30px -18px rgba(0,0,0,.6)}
 .v3 .top .w{height:76px}
 .v3 .brand{font-size:17px;font-weight:500;letter-spacing:-.01em}
-.v3 .brand img{width:38px;height:38px;border-radius:10px;box-shadow:0 0 0 1px rgba(255,255,255,.14)}
+.v3 .brand img{width:38px;height:38px;border-radius:9px}
 .v3 .brand b{color:var(--teal);font-weight:600}
 .v3 .nav{margin-left:28px;gap:4px}
 .v3 .nav a{color:#c3d0d7;border-radius:999px;padding:8px 14px;font-size:14.5px;transition:color .2s,background-color .2s}
@@ -496,6 +496,8 @@ html{scroll-padding-top:140px}
 .v3 .foot{background:var(--night)}
 .v3 .foot .w{padding-top:80px;gap:48px}
 .v3 .foot h3{font-size:14px;margin-bottom:16px}
+.v3 .foot-brand{display:inline-block;margin:0 0 14px}
+.v3 .foot-brand img{width:220px;height:auto;max-width:100%;border-radius:8px}
 .v3 .foot li{padding:5px 0}
 .v3 .foot a{transition:color .2s}
 .v3 .foot .legal{padding-top:28px;margin-top:16px;border-color:rgba(255,255,255,.08)}

@@ -5,7 +5,9 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <meta name="robots" content="noindex, nofollow">
         <title>{% block title %}Administration - Duo Import MDG{% endblock %}</title>
-        <link rel="icon" href="{{ asset('favicon.ico') }}">
+        <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+        <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32x32.png') }}">
+        <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
         <script>
             (function () {
                 try {
@@ -26,7 +28,7 @@
         <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
 
         <!-- Admin CSS -->
-        <link rel="stylesheet" href="{{ asset('css/admin/style.min.css') }}?v=20261212i">
+        <link rel="stylesheet" href="{{ asset('css/admin/style.min.css') }}?v=20261213logo">
 
         {% block stylesheets %}{% endblock %}
     </head>
@@ -59,7 +61,7 @@
         {# Fond assombri mobile : clic pour fermer le menu latéral #}
         <div id="adminSidebarBackdrop" class="admin-sidebar-backdrop" aria-hidden="true"></div>
         <nav id="admin-sidebar" class="admin-sidebar" aria-label="Menu">
-            <a href="{{ path('app_admin_dashboard') }}" class="sidebar-brand"><i data-lucide="ship" aria-hidden="true"></i><span>Duo <b>Import</b> MDG</span></a>
+            <a href="{{ path('app_admin_dashboard') }}" class="sidebar-brand"><img src="{{ asset('images/logo.webp') }}?v=di" alt="" width="28" height="28"><span>Duo <b>Import</b> MDG</span></a>
             {% for section in menu %}
                 <p class="sidebar-group">{{ section.group }}</p>
                 <ul class="sidebar-menu">

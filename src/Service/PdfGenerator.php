@@ -75,7 +75,7 @@ class PdfGenerator
 
         $html = $this->twig->render('pdf/quote_offer.html.twig', [
             'offer' => $offer,
-            'pdf_logo' => $this->resolvePublicRelativePath('images/logo.webp'),
+            'pdf_logo' => $this->resolvePublicRelativePath('images/logo-full.png', 'images/logo.webp'),
             'catalog_images' => $this->buildCatalogImages($offer),
             'cgv_html' => $cgvPage?->getContent() ?? '',
             'cgv_title' => $cgvPage?->getTitle() ?? 'CONDITIONS GÉNÉRALES DE VENTE',
