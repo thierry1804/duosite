@@ -1,0 +1,40 @@
+{# Cartes d'expédition ; attend `shipments` (issus de SupplyChain::present). #}
+{% for shipment in shipments %}
+    {# Dates au format jj/mm/aaaa : remises en ordre pour le calcul de la progression #}
+    {% set progress = null %}
+    {% if shipment.arrivedAt %}
+        {% set progress = 100 %}
+    {% elseif shipment.departedAt and shipment.eta %}
+        {% set from = date(shipment.departedAt|split('/')|reverse|join('-'))|date('U') %}
+        {% set to = date(shipment.eta|split('/')|reverse|join('-'))|date('U') %}
+        {% if to > from %}{% set progress = min(95, max(5, ((date()|date('U') - from) / (to - from) * 100)|round)) %}{% endif %}
+    {% endif %}
+    <section class="voyage">
+        <div class="ends">
+            <span><b>Chine</b><small>{{ shipment.departedAt }}</small></span>
+            <span><b>Madagascar</b><small>{{ shipment.arrivedAt ? shipment.arrivedAt : (shipment.eta ? 'vers le ' ~ shipment.eta) }}</small></span>
+        </div>
+        {% if progress is not null %}
+            <div class="sea" role="img" aria-label="Trajet effectué à environ {{ progress }} pour cent"><i style="--p:{{ progress }}%"></i><span style="--p:{{ progress }}%"><i data-lucide="ship"></i></span></div>
+        {% endif %}
+        <dl class="specs">
+            {% for label, value in {
+                'Mode': shipment.mode,
+                'Volume': shipment.volume,
+                'Poids': shipment.weight,
+                'Fret estimé': shipment.quotedFreight and shipment.quotedFreight != shipment.freight ? shipment.quotedFreight : null,
+                'Fret': shipment.freight,
+                'Valeur': shipment.goodsValue,
+                'Référence': shipment.reference,
+                'Lieu d\'arrivée': shipment.arrivalPlace,
+                'Disponible le': shipment.availableAt,
+                'Remise': shipment.handoverMode,
+                'Lieu de remise': shipment.handoverPlace,
+                'Remis le': shipment.handedOverAt,
+                'Reçu par': shipment.receivedBy
+            } %}
+                {% if value %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endif %}
+            {% endfor %}
+        </dl>
+    </section>
+{% endfor %}

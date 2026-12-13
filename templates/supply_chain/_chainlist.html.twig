@@ -1,0 +1,10 @@
+{# Étapes de la chaîne logistique ; attend `chain`. #}
+<ol class="chainlist" aria-label="Suivi de la commande">
+    {% for item in chain.steps %}
+        <li class="is-{{ item.state }}">
+            <span class="dot" aria-hidden="true"><i data-lucide="{{ item.state == 'upcoming' ? 'circle' : 'check' }}"></i></span>
+            <span><b>{{ item.label }}</b>{% if item.detail %}<small>{{ item.detail }}</small>{% endif %}</span>
+            <small>{{ item.date }}</small>
+        </li>
+    {% endfor %}
+</ol>

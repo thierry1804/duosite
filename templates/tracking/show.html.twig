@@ -2,791 +2,306 @@
 
 {% block title %}Suivi de votre devis - {{ quote.quoteNumber }} - Duo Import MDG{% endblock %}
 
-{% block stylesheets %}
-    {{ parent() }}
-    <style>
-        .tracking-header {
-            background: linear-gradient(135deg, #0d6efd 0%, #6610f2 100%);
-            color: white;
-            padding: 3rem 0;
-            margin-bottom: 2rem;
-        }
-        
-        .tracking-card {
-            background: white;
-            border-radius: 15px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-            overflow: hidden;
-            margin-bottom: 2rem;
-        }
-        
-        .tracking-card-header {
-            background: #f8f9fa;
-            padding: 1.5rem;
-            border-bottom: 1px solid #dee2e6;
-        }
-        
-        .tracking-card-body {
-            padding: 2rem;
-        }
-        
-        .status-badge {
-            display: inline-block;
-            padding: 0.5rem 1rem;
-            border-radius: 25px;
-            font-weight: 600;
-            font-size: 0.9rem;
-        }
-        
-        .status-pending { background-color: #ffc107; color: #000; }
-        .status-in_progress { background-color: #17a2b8; color: white; }
-        .status-completed { background-color: #28a745; color: white; }
-        .status-rejected { background-color: #dc3545; color: white; }
-        .status-accepted { background-color: #28a745; color: white; }
-        .status-declined { background-color: #ffc107; color: #000; }
-        .status-shipped { background-color: #6f42c1; color: white; }
-        .status-delivered { background-color: #20c997; color: white; }
-        .status-canceled { background-color: #6c757d; color: white; }
-        
-        .route {
-            --node: 44px;
-        }
+{% block main_class %}v3{% endblock %}
 
-        .route-track {
-            position: relative;
-        }
-
-        .route-line {
-            position: absolute;
-            z-index: 0;
-            left: calc(100% / var(--stops) / 2);
-            right: calc(100% / var(--stops) / 2);
-            top: calc(1.15rem + 0.45rem + (var(--node) - 8px) / 2);
-            height: 8px;
-            background: #e9ecef;
-            border-radius: 4px;
-        }
-
-        .route-line span {
-            display: block;
-            height: 100%;
-            background: #198754;
-            border-radius: 4px;
-        }
-
-        .route.is-stop .route-line span {
-            background: #dc3545;
-        }
-
-        .route.is-single .route-line {
-            display: none;
-        }
-
-        .route-stops {
-            position: relative;
-            z-index: 1;
-            display: grid;
-            grid-template-columns: repeat(var(--stops), minmax(0, 1fr));
-            list-style: none;
-            margin: 0;
-            padding: 0;
-        }
-
-        .route-stop {
-            display: grid;
-            grid-template-rows: 1.15rem var(--node) 2.5em auto;
-            justify-items: center;
-            align-items: center;
-            row-gap: 0.45rem;
-            min-width: 0;
-        }
-
-        .route-day,
-        .route-stop time {
-            font-size: 0.75rem;
-            color: #495057;
-            font-variant-numeric: tabular-nums;
-        }
-
-        .route-day {
-            font-weight: 600;
-        }
-
-        .route-node {
-            width: var(--node);
-            height: var(--node);
-            display: grid;
-            place-items: center;
-            border-radius: 50%;
-            background: #198754;
-            color: #fff;
-            font-size: 0.95rem;
-            box-shadow: 0 0 0 4px #fff;
-        }
-
-        .route-stop.is-current .route-node {
-            box-shadow: 0 0 0 4px #fff, 0 0 0 6px #198754;
-        }
-
-        .route-stop.is-stop .route-node,
-        .route.is-stop .route-stop.is-current .route-node {
-            background: #dc3545;
-            box-shadow: 0 0 0 4px #fff, 0 0 0 6px #dc3545;
-        }
-
-        .route-name {
-            font-size: 0.8125rem;
-            font-weight: 600;
-            line-height: 1.25;
-            text-align: center;
-        }
-
-        .route-board {
-            position: relative;
-            margin-top: 1.35rem;
-        }
-
-        .route-board::before {
-            content: "";
-            position: absolute;
-            top: -8px;
-            left: calc(100% - (100% / var(--stops) / 2));
-            transform: translateX(-50%);
-            border-left: 8px solid transparent;
-            border-right: 8px solid transparent;
-            border-bottom: 8px solid #dee2e6;
-        }
-
-        .route.is-single .route-board::before {
-            left: 50%;
-        }
-
-        .route-pay {
-            display: flex;
-            align-items: center;
-            gap: 0.6rem;
-            margin-bottom: 0.75rem;
-            padding: 0.45rem 0.7rem;
-            border: 1px solid #dee2e6;
-            border-radius: 8px;
-            background: #f8f9fa;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-            font-size: 0.8125rem;
-        }
-
-        .route-pay i {
-            color: #198754;
-        }
-
-        .history-detail {
-            margin: 0.75rem 0 0;
-            color: #495057;
-        }
-
-        .history-order {
-            margin-top: 0.55rem;
-            border: 1px solid #dee2e6;
-            border-radius: 8px;
-            overflow: hidden;
-        }
-
-        .history-lines,
-        .history-dropped {
-            list-style: none;
-            margin: 0;
-            padding: 0;
-        }
-
-        .history-lines li,
-        .history-dropped li {
-            display: grid;
-            grid-template-columns: 1.4rem minmax(0, 1fr) auto auto;
-            column-gap: 0.7rem;
-            align-items: center;
-            padding: 0.55rem 0.75rem;
-        }
-
-        .history-lines li + li {
-            border-top: 1px solid #eef0f2;
-        }
-
-        .history-dropped li {
-            grid-template-columns: 1.4rem minmax(0, 1fr);
-        }
-
-        .history-tick,
-        .history-x {
-            width: 1.4rem;
-            height: 1.4rem;
-            display: grid;
-            place-items: center;
-            border-radius: 4px;
-            font-size: 0.7rem;
-        }
-
-        .history-tick {
-            background: #e8f5e9;
-            color: #198754;
-        }
-
-        .history-x {
-            background: #f1f3f5;
-            color: #6c757d;
-        }
-
-        .history-dropped li span:last-child {
-            color: #6c757d;
-            text-decoration: line-through;
-        }
-
-        .history-qty {
-            min-width: 1.7rem;
-            height: 1.7rem;
-            display: grid;
-            place-items: center;
-            padding: 0 0.35rem;
-            border: 1px solid #ced4da;
-            border-radius: 4px;
-            font-weight: 600;
-            font-variant-numeric: tabular-nums;
-        }
-
-        .history-price,
-        .history-sum strong {
-            font-variant-numeric: tabular-nums;
-            text-align: right;
-            white-space: nowrap;
-        }
-
-        .history-sum {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 1rem;
-            padding: 0.6rem 0.75rem;
-            background: #f8f9fa;
-            border-top: 1px solid #dee2e6;
-        }
-
-        .history-sum span {
-            font-weight: 600;
-        }
-
-        .history-dropped {
-            border-top: 1px solid #dee2e6;
-        }
-
-        .history-dropped li:last-child {
-            border-bottom: 0;
-        }
-        
-        .quote-info {
-            background: #f8f9fa;
-            border-radius: 10px;
-            padding: 1.5rem;
-            margin-bottom: 2rem;
-        }
-        
-        .info-row {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 0.5rem;
-            padding: 0.5rem 0;
-            border-bottom: 1px solid #e9ecef;
-        }
-        
-        .info-row:last-child {
-            border-bottom: none;
-            margin-bottom: 0;
-        }
-        
-        .info-label {
-            font-weight: 600;
-            color: #495057;
-        }
-        
-        .info-value {
-            color: #6c757d;
-        }
-        
-        .share-section {
-            background: #e3f2fd;
-            border-radius: 10px;
-            padding: 1.5rem;
-            margin-top: 2rem;
-        }
-        
-        .share-link {
-            background: white;
-            border: 1px solid #0d6efd;
-            border-radius: 5px;
-            padding: 0.75rem;
-            font-family: monospace;
-            font-size: 0.9rem;
-            word-break: break-all;
-        }
-        
-        .btn-copy {
-            background: #0d6efd;
-            color: white;
-            border: none;
-            padding: 0.5rem 1rem;
-            border-radius: 5px;
-            cursor: pointer;
-            margin-left: 0.5rem;
-        }
-        
-        .btn-copy:hover {
-            background: #0b5ed7;
-        }
-        
-        .offers-section {
-            margin-top: 2rem;
-        }
-        
-        .offer-card {
-            background: white;
-            border: 1px solid #dee2e6;
-            border-radius: 10px;
-            padding: 1.5rem;
-            margin-bottom: 1rem;
-        }
-        
-        .offer-status {
-            float: right;
-        }
-        
-        @media (max-width: 768px) {
-            .tracking-header {
-                padding: 2rem 0;
-            }
-            
-            .tracking-card-body {
-                padding: 1rem;
-            }
-
-            .route {
-                --node: 36px;
-            }
-
-            .route-line {
-                left: calc((var(--node) - 8px) / 2);
-                right: auto;
-                top: calc(1.15rem + 0.35rem + 4px);
-                bottom: 1.5rem;
-                width: 8px;
-                height: auto;
-            }
-
-            .route-line span {
-                width: 100%;
-                height: 100%;
-            }
-
-            .route-stops {
-                display: flex;
-                flex-direction: column;
-            }
-
-            .route-stop {
-                grid-template-columns: var(--node) minmax(0, 1fr) auto;
-                grid-template-rows: auto auto;
-                justify-items: start;
-                align-items: center;
-                column-gap: 0.85rem;
-                row-gap: 0.15rem;
-                padding: 0.85rem 0;
-            }
-
-            .route-node {
-                grid-column: 1;
-                grid-row: 1 / span 2;
-                font-size: 0.85rem;
-            }
-
-            .route-name {
-                grid-column: 2 / -1;
-                grid-row: 1;
-                text-align: left;
-            }
-
-            .route-day {
-                grid-column: 2;
-                grid-row: 2;
-            }
-
-            .route-day:empty {
-                display: none;
-            }
-
-            .route-stop time {
-                grid-column: 2;
-                grid-row: 2;
-            }
-
-            .route-day:not(:empty) ~ time {
-                grid-column: 3;
-            }
-
-            .route-board::before {
-                display: none;
-            }
-
-            .history-lines li {
-                grid-template-columns: 1.4rem minmax(0, 1fr) auto;
-                row-gap: 0.2rem;
-            }
-
-            .history-lines .history-name {
-                grid-column: 2 / -1;
-            }
-
-            .history-qty {
-                grid-column: 2;
-                justify-self: start;
-            }
-
-            .history-price {
-                grid-column: 3;
-            }
-        }
-    </style>
-{% endblock %}
+{% block end_cta %}{% endblock %}
 
 {% block body %}
-<div class="tracking-header">
-    <div class="container">
-        <div class="row align-items-center">
-            <div class="col-md-8">
-                <h1 class="mb-2">
-                    <i class="fas fa-shipping-fast me-3"></i>
-                    Suivi de votre devis
-                </h1>
-                <p class="mb-0 fs-5">Numéro de devis : <strong>{{ quote.quoteNumber }}</strong></p>
-            </div>
-            <div class="col-md-4 text-md-end">
-                <span class="status-badge status-{{ quote.status }}">
-                    {{ quoteTrackerService.getStatusLabels()[quote.status] ?? quote.status }}
-                </span>
-            </div>
-        </div>
-    </div>
-</div>
+{% set chain = supplyChain|default(null) %}
+{% set track = historyTrack|default({ stops: [], order: null, payment: null, note: null }) %}
+{% set statusLabel = quoteTrackerService.getStatusLabels()[quote.status] ?? quote.status %}
+{% set feeDue = quote.paymentStatus == 'pending' %}
+{% set shipments = (chain ? chain.shipments : [])|filter(s => s.mode or s.weight or s.volume or s.freight or s.reference or s.eta or s.arrivedAt or s.receivedBy) %}
+{% set step = chain and quote.status in ['accepted', 'converted', 'shipped', 'delivered'] ? chain.current : null %}
 
-<div class="container">
-    <!-- Informations du devis -->
-    <div class="tracking-card">
-        <div class="tracking-card-header">
-            <h3 class="mb-0">
-                <i class="fas fa-info-circle me-2"></i>
-                Informations du devis
-            </h3>
+{# Étape du parcours en cinq temps : 0 demande, 1 offre, 2 achat, 3 transport, 4 remise, 5 terminé #}
+{% set position = { in_progress: 1, waiting_customer: 1, completed: 1, declined: 1, accepted: 2, converted: 2, shipped: 3, delivered: 5 }[quote.status]|default(0) %}
+{% if step %}
+    {% set position = { confirmed: 2, purchased: 2, received_supplier: 2, in_warehouse_cn: 2, departed: 3, arrived_mg: 3, available: 4, handed_over: 5 }[step] %}
+{% endif %}
+
+{# Texte du bandeau #}
+{% if quote.status in ['canceled', 'rejected', 'declined'] %}
+    {% set hero = { tone: '', icon: 'circle-x', art: 'quote', kicker: statusLabel, title: quote.status == 'declined' ? 'Vous avez refusé cette offre' : (quote.status == 'canceled' ? 'Cette demande est annulée' : 'Cette demande n\'a pas pu aboutir'), lead: 'Une question ? Écrivez-nous en indiquant le numéro de devis.' } %}
+{% elseif position == 5 %}
+    {% set hero = { tone: 'is-dispo', icon: 'package-check', art: 'home', kicker: 'Terminé', title: 'Votre colis vous a été remis', lead: 'Merci pour votre confiance.' } %}
+{% elseif position == 4 %}
+    {% set hero = { tone: 'is-dispo', icon: 'package-check', art: 'home', kicker: 'Disponible', title: 'Votre colis vous attend', lead: 'Arrivé à Madagascar. Prenez rendez-vous pour le récupérer ou vous faire livrer.' } %}
+{% elseif position == 3 and step == 'arrived_mg' %}
+    {% set hero = { tone: 'is-mer', icon: 'anchor', art: 'sail', kicker: 'Arrivé', title: 'Votre colis est à Madagascar', lead: 'Nous vous prévenons dès qu\'il est disponible.' } %}
+{% elseif position == 3 %}
+    {% set hero = { tone: 'is-mer', icon: 'ship', art: 'sail', kicker: 'En route', title: 'Votre colis fait route vers Madagascar', lead: 'Les dates et les références du transport sont ci-dessous.' } %}
+{% elseif position == 2 %}
+    {% set hero = { tone: '', icon: 'shopping-bag', art: 'buy', kicker: statusLabel, title: 'Votre commande est en préparation en Chine', lead: 'Achat, réception et contrôle avant expédition.' } %}
+{% elseif feeDue %}
+    {% set hero = { tone: '', icon: 'wallet', art: 'ask', kicker: 'Paiement attendu', title: 'Il reste les frais de demande à régler', lead: 'La recherche démarre dès que le paiement est confirmé.' } %}
+{% elseif quote.status == 'waiting_customer' %}
+    {% set hero = { tone: '', icon: 'bell-ring', art: 'quote', kicker: 'Votre réponse est attendue', title: 'Votre offre est prête', lead: 'Le prix n\'est garanti qu\'au paiement : les tarifs en Chine évoluent.' } %}
+{% elseif quote.status == 'completed' %}
+    {% set hero = { tone: '', icon: 'file-check-2', art: 'quote', kicker: statusLabel, title: 'Votre offre est disponible', lead: 'Téléchargez-la et contactez-nous pour la suite.' } %}
+{% elseif position == 1 %}
+    {% set hero = { tone: '', icon: 'search', art: 'inspect', kicker: statusLabel, title: 'Nous préparons votre offre', lead: 'Réponse sous 24 à 72 h selon la recherche et le nombre d\'articles.' } %}
+{% else %}
+    {% set hero = { tone: '', icon: 'inbox', art: 'ask', kicker: statusLabel, title: 'Votre demande est enregistrée', lead: 'Elle sera bientôt prise en charge.' } %}
+{% endif %}
+
+{# Dates affichées sous les étapes #}
+{% set offerDay = null %}
+{% for entry in statusHistory %}
+    {% if entry.newStatus in ['waiting_customer', 'completed'] and entry.oldStatus != entry.newStatus %}{% set offerDay = entry.createdAt|date('d/m') %}{% endif %}
+{% endfor %}
+{% set chainDates = {} %}
+{% if chain %}
+    {% for item in chain.steps %}
+        {% if item.date %}{% set chainDates = chainDates|merge({ (item.code): item.date|slice(0, 5) }) %}{% endif %}
+    {% endfor %}
+{% endif %}
+{% set road = [
+    { label: 'Demande', icon: 'inbox', date: quote.createdAt|date('d/m') },
+    { label: 'Offre', icon: 'file-check-2', date: offerDay },
+    { label: 'Achat', icon: 'shopping-bag', date: chainDates.purchased|default(null) },
+    { label: 'Transport', icon: 'ship', date: chainDates.departed|default(null) },
+    { label: 'Remise', icon: 'package-check', date: chainDates.handed_over|default(chainDates.available|default(null)) }
+] %}
+
+<div class="head split trk-head"><div class="w">
+    <div class="trk-top">
+        <div class="crumb"><a href="{{ path('app_tracking_search') }}">Suivi</a><span>/</span><span>{{ quote.quoteNumber }}</span></div>
+        <button type="button" class="btn sm" data-copy="{{ quote.quoteNumber }}"><i data-lucide="copy"></i><span>Copier le numéro</span></button>
+    </div>
+    <div class="trk-hero {{ hero.tone }}">
+        <div>
+            <p class="trk-kicker"><i data-lucide="{{ hero.icon }}"></i>{{ hero.kicker }}</p>
+            <h1>{{ hero.title }}</h1>
+            <p class="lead">{{ hero.lead }}</p>
         </div>
-        <div class="tracking-card-body">
-            {% if quote.paymentStatus == 'pending' %}
-                <div class="alert alert-warning">
-                    <p class="mb-2"><strong>Des frais de {{ feeDetails.totalFee|number_format(0, ',', ' ') }} Ar sont dus pour ce devis</strong> (articles au-delà des 2 gratuits du compte).</p>
-                    <p class="mb-0">
-                        Si vous n'avez pas encore payé ou si le paiement a échoué,
-                        <a href="{{ path('app_tracking_pay', { token: trackingToken }) }}" class="btn btn-sm btn-primary">Payer maintenant</a>
-                    </p>
+        <div class="trk-art" data-art="{{ hero.art }}"></div>
+    </div>
+</div></div>
+
+<div class="w"><div class="journey">
+    <ol class="road">
+        {% for item in road %}
+            {% set done = loop.index0 < position %}
+            {% set now = loop.index0 == position and quote.status not in ['canceled', 'rejected', 'declined'] %}
+            <li class="{{ done ? 'done' : (now ? 'now') }}"{% if now %} aria-current="step"{% endif %}>
+                <span><i data-lucide="{{ done ? 'check' : item.icon }}"></i></span>
+                <b>{{ item.label }}</b>
+                <small>{{ done or now ? item.date }}</small>
+            </li>
+        {% endfor %}
+    </ol>
+    <dl class="facts">
+        <div><dt>Statut actuel</dt><dd>{{ step ? chain.currentLabel : statusLabel }}</dd></div>
+        <div><dt>Demande du</dt><dd>{{ quote.createdAt|date('d/m/Y') }}</dd></div>
+        <div><dt>Dernière mise à jour</dt><dd>{{ (quote.updatedAt ?: quote.createdAt)|date('d/m/Y à H:i') }}</dd></div>
+    </dl>
+</div></div>
+
+<div class="w work">
+    <div class="stack">
+        {% for type, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="note{{ type == 'success' ? ' flash ok' : (type in ['error', 'danger'] ? ' flash ko' : ' wait') }}" role="status"><i data-lucide="{{ type == 'success' ? 'check' : 'triangle-alert' }}"></i><p>{{ message }}</p></div>
+            {% endfor %}
+        {% endfor %}
+
+        {% if feeDue %}
+            <section class="act c-amber">
+                <span class="act-ico"><i data-lucide="smartphone"></i></span>
+                <div>
+                    <h2>Payer {{ feeDetails.totalFee|number_format(0, ',', ' ') }} Ar</h2>
+                    <p>Frais de demande pour les articles au-delà des 2 gratuits du compte. Si le paiement a échoué, relancez-le ici.</p>
+                    <div class="acts"><a class="btn primary lg" href="{{ path('app_tracking_pay', { token: trackingToken }) }}">Payer maintenant <i data-lucide="arrow-right"></i></a></div>
                 </div>
-            {% elseif quote.paymentStatus == 'completed' %}
-                <div class="alert alert-success mb-3">
-                    <i class="fas fa-check-circle me-2"></i>Paiement des frais confirmé.
-                </div>
-            {% endif %}
-            <div class="quote-info">
-                <div class="info-row">
-                    <span class="info-label">Numéro de devis :</span>
-                    <span class="info-value">{{ quote.quoteNumber }}</span>
-                </div>
-                <div class="info-row">
-                    <span class="info-label">Client :</span>
-                    <span class="info-value">{{ quote.fullName }}</span>
-                </div>
-                <div class="info-row">
-                    <span class="info-label">Date de création :</span>
-                    <span class="info-value">{{ quote.createdAt|date('d/m/Y à H:i') }}</span>
-                </div>
-                <div class="info-row">
-                    <span class="info-label">Dernière mise à jour :</span>
-                    <span class="info-value">
-                        {% if quote.updatedAt %}
-                            {{ quote.updatedAt|date('d/m/Y à H:i') }}
-                        {% else %}
-                            {{ quote.createdAt|date('d/m/Y à H:i') }}
+            </section>
+        {% endif %}
+
+        {% if quote.status == 'waiting_customer' %}
+            <section class="act c-amber">
+                <span class="act-ico"><i data-lucide="file-check-2"></i></span>
+                <div>
+                    <h2>Acceptez ou refusez l'offre</h2>
+                    <p>Une offre vous a été envoyée. Rien n'est acheté sans votre accord.</p>
+                    <div class="acts">
+                        <a class="btn primary lg" href="{{ path('app_tracking_respond', { token: trackingToken }) }}">Voir l'offre et répondre <i data-lucide="arrow-right"></i></a>
+                        {% if downloadableOffer %}
+                            <a class="btn lg" href="{{ path('app_tracking_offer_pdf', { token: trackingToken, offerId: downloadableOffer.id }) }}"><i data-lucide="download"></i>PDF</a>
                         {% endif %}
-                    </span>
-                </div>
-                <div class="info-row">
-                    <span class="info-label">Statut actuel :</span>
-                    <span class="info-value">
-                        <span class="status-badge status-{{ quote.status }}">
-                            {{ quoteTrackerService.getStatusLabels()[quote.status] ?? quote.status }}
-                        </span>
-                    </span>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    {% if supplyChain is defined and supplyChain %}
-        <div class="tracking-card">
-            <div class="tracking-card-header">
-                <h3 class="mb-0">Suivi de la commande</h3>
-            </div>
-            <div class="tracking-card-body">
-                {% include 'supply_chain/_timeline.html.twig' %}
-            </div>
-        </div>
-    {% endif %}
-
-    <!-- Timeline des statuts -->
-    <div class="tracking-card">
-        <div class="tracking-card-header">
-            <h3 class="mb-0">
-                <i class="fas fa-history me-2"></i>
-                Historique des statuts
-            </h3>
-        </div>
-        <div class="tracking-card-body">
-            {% set track = historyTrack|default({stops: [], order: null, payment: null, note: null}) %}
-            {% set stops = track.stops %}
-            {% set icons = {
-                check: 'fa-check',
-                receipt: 'fa-receipt',
-                file: 'fa-file-lines',
-                clipboard: 'fa-clipboard-list',
-                inbox: 'fa-inbox',
-                ship: 'fa-ship',
-                stop: 'fa-xmark',
-                pen: 'fa-pen'
-            } %}
-            {% if stops is empty %}
-                <p class="mb-0">Aucun historique pour le moment.</p>
-            {% else %}
-                {% set order = track.order %}
-                {% set payment = track.payment %}
-                {% set note = track.note %}
-                {% set last = stops|last %}
-                <div class="route{% if stops|length < 2 %} is-single{% endif %}{% if last.tone == 'stop' %} is-stop{% endif %}" style="--stops: {{ stops|length }}">
-                    <div class="route-track">
-                        <div class="route-line" aria-hidden="true"><span></span></div>
-                        <ol class="route-stops">
-                            {% set seen = '' %}
-                            {% for stop in stops %}
-                                <li class="route-stop{% if loop.last %} is-current{% endif %}{% if stop.tone == 'stop' %} is-stop{% endif %}" aria-label="{{ stop.title }}, {{ stop.day }}, {{ stop.time }}">
-                                    <span class="route-day">{% if stop.day != seen %}{{ stop.day }}{% endif %}</span>
-                                    <span class="route-node" aria-hidden="true"><i class="fas {{ icons[stop.mark]|default('fa-pen') }}"></i></span>
-                                    <span class="route-name">{{ stop.caption }}</span>
-                                    <time datetime="{{ stop.time }}">{{ stop.time }}</time>
-                                </li>
-                                {% set seen = stop.day %}
-                            {% endfor %}
-                        </ol>
                     </div>
-                    {% if order or payment or note %}
-                        <div class="route-board">
-                            {% if payment %}
-                                <p class="route-pay"><i class="fas fa-receipt" aria-hidden="true"></i><span>{{ payment }}</span></p>
+                </div>
+            </section>
+        {% elseif downloadableOffer %}
+            <section class="act c-green">
+                <span class="act-ico"><i data-lucide="file-down"></i></span>
+                <div>
+                    <h2>Votre offre en PDF</h2>
+                    <p>{{ downloadableOffer.title }}</p>
+                    <div class="acts"><a class="btn primary lg" href="{{ path('app_tracking_offer_pdf', { token: trackingToken, offerId: downloadableOffer.id }) }}"><i data-lucide="download"></i>Télécharger l'offre</a></div>
+                </div>
+            </section>
+        {% endif %}
+
+        {% if position == 4 %}
+            <section class="act c-green">
+                <span class="act-ico"><i data-lucide="map-pin"></i></span>
+                <div>
+                    <h2>Comment récupérer votre colis ?</h2>
+                    <p>Retrait à notre local sur rendez-vous, ou livraison chez vous avec frais de déplacement. Le transport se règle avant la remise.</p>
+                    <div class="acts"><a class="btn primary lg" href="{{ path('app_contact') }}">Prendre rendez-vous <i data-lucide="arrow-right"></i></a></div>
+                </div>
+            </section>
+        {% endif %}
+
+        {% if chain %}
+            {% if chain.alerts.supplier_delay %}<div class="note wait"><i data-lucide="triangle-alert"></i><p>Le fournisseur a du retard.</p></div>{% endif %}
+            {% if chain.alerts.non_conform %}<div class="note wait"><i data-lucide="triangle-alert"></i><p>Un écart a été signalé sur la marchandise.</p></div>{% endif %}
+        {% endif %}
+
+        {{ include('supply_chain/_voyages.html.twig') }}
+
+        {% if track.order %}
+            <section class="panel">
+                <div class="ph"><h2>Articles retenus</h2></div>
+                <div class="pb">
+                    <ul class="items">
+                        {% for line in track.order.kept %}
+                            <li><span class="tick"><i data-lucide="check"></i></span><span><b>{{ line.name }}</b>{% if line.qty %}<small>Quantité : {{ line.qty }}</small>{% endif %}</span><em>{{ line.price }}</em></li>
+                        {% endfor %}
+                        {% for name in track.order.removed %}
+                            <li class="off"><span class="tick"><i data-lucide="x"></i></span><span><b>{{ name }}</b></span><em></em></li>
+                        {% endfor %}
+                    </ul>
+                    {% if track.order.total %}<p class="items-total"><span>Total</span><strong>{{ track.order.total }}</strong></p>{% endif %}
+                </div>
+            </section>
+        {% elseif quote.items|length %}
+            <section class="panel">
+                <div class="ph"><h2>Articles demandés</h2></div>
+                <div class="pb">
+                    <ul class="items">
+                        {% for item in quote.items %}
+                            {% set name = item.description|default('')|split('http')|first|trim %}
+                            {% if not name %}{% set name = item.otherProductType ?: (item.productType ?: 'Article') %}{% endif %}
+                            <li>
+                                <span class="tick"><i data-lucide="check"></i></span>
+                                <span><b>{{ name|length > 90 ? name|slice(0, 87) ~ '…' : name }}</b>{% if item.quantity %}<small>Quantité : {{ item.quantity }}</small>{% endif %}</span>
+                                <em>{{ item.photoFilename ? 'photo jointe' }}</em>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </section>
+        {% endif %}
+
+        {% if chain %}
+            <section class="panel">
+                <div class="ph"><h2>Suivi de la commande</h2></div>
+                <div class="pb">
+                    {{ include('supply_chain/_chainlist.html.twig') }}
+                </div>
+            </section>
+        {% endif %}
+
+        <section class="panel">
+            <div class="ph"><h2>Historique</h2><span class="muted small">Actualisé toutes les 5 min</span></div>
+            <div class="pb">
+                {% if track.stops is empty %}
+                    <p class="muted">Aucun historique pour le moment.</p>
+                {% else %}
+                    {% set icons = { check: 'check', receipt: 'receipt', file: 'file-text', clipboard: 'clipboard-list', inbox: 'inbox', ship: 'ship', stop: 'x', pen: 'pen' } %}
+                    <ol class="log">
+                        {% set seen = null %}
+                        {% for stop in track.stops|reverse %}
+                            {% if stop.day != seen %}
+                                {% if not loop.first %}</ul></li>{% endif %}
+                                <li><time>{{ stop.day }}</time><ul>
+                                {% set seen = stop.day %}
                             {% endif %}
-                            {% if order %}
-                                <div class="history-order">
-                                    {% if order.kept %}
-                                        <ul class="history-lines">
-                                            {% for line in order.kept %}
-                                                <li>
-                                                    <span class="history-tick" aria-hidden="true"><i class="fas fa-check"></i></span>
-                                                    <span class="history-name">{{ line.name }}</span>
-                                                    {% if line.qty %}<span class="history-qty">{{ line.qty }}</span>{% endif %}
-                                                    {% if line.price %}<span class="history-price">{{ line.price }}</span>{% endif %}
-                                                </li>
-                                            {% endfor %}
-                                        </ul>
-                                    {% endif %}
-                                    {% if order.total %}
-                                        <p class="history-sum"><span>Total</span><strong>{{ order.total }}</strong></p>
-                                    {% endif %}
-                                    {% if order.removed %}
-                                        <ul class="history-dropped">
-                                            {% for name in order.removed %}
-                                                <li>
-                                                    <span class="history-x" aria-hidden="true"><i class="fas fa-xmark"></i></span>
-                                                    <span>{{ name }}</span>
-                                                </li>
-                                            {% endfor %}
-                                        </ul>
+                            <li><i data-lucide="{{ icons[stop.mark]|default('pen') }}"></i><span><b>{{ stop.title }}</b></span><small class="h">{{ stop.time }}</small></li>
+                            {% if loop.last %}</ul></li>{% endif %}
+                        {% endfor %}
+                    </ol>
+                    {% if track.payment %}<p class="small muted logmore">Référence de paiement : {{ track.payment }}</p>{% endif %}
+                    {% if track.note %}<p class="small muted logmore">{{ track.note }}</p>{% endif %}
+                {% endif %}
+            </div>
+        </section>
+
+        {% if offers is not empty %}
+            {% set offerStates = { draft: ['wait', 'Brouillon'], sent: ['go', 'Envoyée'], accepted: ['ok', 'Acceptée'], declined: ['bad', 'Refusée'] } %}
+            <section class="panel">
+                <div class="ph"><h2>Offres associées</h2></div>
+                <div class="pb">
+                    <ul class="offers">
+                        {% for offer in offers %}
+                            {% set offerState = offerStates[offer.status]|default(['go', offer.status|title]) %}
+                            <li>
+                                <div>
+                                    <b>{{ offer.title }}</b>
+                                    {% if offer.description %}<p>{{ offer.description|slice(0, 100) }}{% if offer.description|length > 100 %}…{% endif %}</p>{% endif %}
+                                    <small>Créée le {{ offer.createdAt|date('d/m/Y à H:i') }}</small>
+                                    {% if offerIdsWithPdf[offer.id]|default(false) %}
+                                        <a class="link small" href="{{ path('app_tracking_offer_pdf', { token: trackingToken, offerId: offer.id }) }}"><i data-lucide="download"></i>Télécharger le PDF</a>
                                     {% endif %}
                                 </div>
-                            {% endif %}
-                            {% if note %}
-                                <p class="history-detail">{{ note }}</p>
-                            {% endif %}
-                        </div>
-                    {% endif %}
+                                <span class="state {{ offerState[0] }}">{{ offerState[1] }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
                 </div>
+            </section>
+        {% endif %}
+    </div>
+
+    <aside class="stack">
+        <section class="panel">
+            <div class="ph"><h2>Montants</h2></div>
+            <div class="pb">
+                <ul class="sum">
+                    <li><span>Frais de demande</span><span>{{ feeDue ? feeDetails.totalFee|number_format(0, ',', ' ') ~ ' Ar' : (quote.paymentStatus == 'completed' ? 'Payés' : 'Gratuit') }}</span></li>
+                    {% if track.order and track.order.total %}<li><span>Articles</span><span>{{ track.order.total }}</span></li>{% endif %}
+                    {% for shipment in shipments %}
+                        {% if shipment.freight %}<li><span>Transport{% if shipments|length > 1 %} {{ loop.index }}{% endif %}</span><span>{{ shipment.freight }}</span></li>{% endif %}
+                    {% endfor %}
+                    {% if feeDue %}<li class="total"><span>À payer</span><span>{{ feeDetails.totalFee|number_format(0, ',', ' ') }} Ar</span></li>{% endif %}
+                </ul>
+            </div>
+        </section>
+
+        <section class="panel help"><div class="pb">
+            <h3>Une question sur ce devis ?</h3>
+            <p class="small muted">Écrivez-nous en indiquant {{ quote.quoteNumber }}.</p>
+            {% if site_contact.whatsappUrl %}
+                <a class="btn block" href="{{ site_contact.whatsappUrl }}" target="_blank" rel="noopener noreferrer"><i data-lucide="message-circle"></i>WhatsApp</a>
             {% endif %}
-        </div>
-    </div>
+            <a class="btn block" href="{{ path('app_contact') }}"><i data-lucide="mail"></i>Nous écrire</a>
+        </div></section>
 
-    <!-- Section de réponse à l'offre -->
-    {% if quote.status == 'waiting_customer' %}
-        <div class="tracking-card">
-            <div class="tracking-card-header bg-warning text-dark">
-                <h3 class="mb-0">
-                    <i class="fas fa-handshake me-2"></i>
-                    Action requise - Réponse à l'offre
-                </h3>
-            </div>
-            <div class="tracking-card-body">
-                <div class="alert alert-warning">
-                    <h5 class="alert-heading">
-                        <i class="fas fa-exclamation-triangle me-2"></i>
-                        Votre réponse est attendue
-                    </h5>
-                    <p class="mb-3">Une offre vous a été envoyée et attend votre réponse. Veuillez examiner l'offre et indiquer si vous l'acceptez ou la refusez.</p>
-                    <div class="d-flex gap-3 justify-content-center">
-                        <a href="{{ path('app_tracking_respond', {'token': trackingToken}) }}" class="btn btn-primary btn-lg">
-                            <i class="fas fa-eye me-2"></i>
-                            Voir l'offre et répondre
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    {% endif %}
+        <section class="panel"><div class="pb">
+            <h3>Partager le suivi</h3>
+            <p class="small muted">Lien consultable sans compte.</p>
+            {% set shareUrl = url('app_tracking_show', { token: trackingToken }) %}
+            <label class="f"><input readonly value="{{ shareUrl }}" aria-label="Lien de suivi"></label>
+            <button type="button" class="btn sm" data-copy="{{ shareUrl }}"><i data-lucide="copy"></i><span>Copier le lien</span></button>
+        </div></section>
 
-    <!-- Téléchargement PDF -->
-    {% if downloadableOffer %}
-        <div class="tracking-card">
-            <div class="tracking-card-header">
-                <h3 class="mb-0">
-                    <i class="fas fa-file-pdf me-2"></i>
-                    Votre offre PDF
-                </h3>
-            </div>
-            <div class="tracking-card-body">
-                <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
-                    <div>
-                        <p class="mb-1 fw-semibold">{{ downloadableOffer.title }}</p>
-                        <p class="text-muted mb-0">
-                            {% if quote.status == 'waiting_customer' %}
-                                Votre offre est disponible. Vous pouvez la télécharger au format PDF.
-                            {% else %}
-                                Votre devis a été traité. Vous pouvez télécharger l'offre au format PDF.
-                            {% endif %}
-                        </p>
-                    </div>
-                    <a href="{{ path('app_tracking_offer_pdf', {'token': trackingToken, 'offerId': downloadableOffer.id}) }}" class="btn btn-success btn-lg text-nowrap">
-                        <i class="fas fa-download me-2"></i>
-                        Télécharger l'offre PDF
-                    </a>
-                </div>
-            </div>
-        </div>
-    {% endif %}
-
-    <!-- Offres associées -->
-    {% if offers is not empty %}
-        <div class="tracking-card offers-section">
-            <div class="tracking-card-header">
-                <h3 class="mb-0">
-                    <i class="fas fa-file-invoice me-2"></i>
-                    Offres associées
-                </h3>
-            </div>
-            <div class="tracking-card-body">
-                {% for offer in offers %}
-                    <div class="offer-card">
-                        <div class="d-flex justify-content-between align-items-start gap-3">
-                            <div>
-                                <h5 class="mb-1">{{ offer.title }}</h5>
-                                {% if offer.description %}
-                                    <p class="text-muted mb-2">{{ offer.description|slice(0, 100) }}{% if offer.description|length > 100 %}...{% endif %}</p>
-                                {% endif %}
-                                <small class="text-muted">
-                                    Créée le {{ offer.createdAt|date('d/m/Y à H:i') }}
-                                </small>
-                                {% if offerIdsWithPdf[offer.id]|default(false) %}
-                                    <div class="mt-2">
-                                        <a href="{{ path('app_tracking_offer_pdf', {'token': trackingToken, 'offerId': offer.id}) }}" class="btn btn-sm btn-success">
-                                            <i class="fas fa-download me-1"></i>
-                                            Télécharger l'offre PDF
-                                        </a>
-                                    </div>
-                                {% endif %}
-                            </div>
-                            <div class="offer-status">
-                                <span class="status-badge status-{{ offer.status }}">
-                                    {% if offer.status == 'draft' %}Brouillon
-                                    {% elseif offer.status == 'sent' %}Envoyée
-                                    {% elseif offer.status == 'accepted' %}Acceptée
-                                    {% elseif offer.status == 'declined' %}Refusée
-                                    {% else %}{{ offer.status|title }}
-                                    {% endif %}
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-                {% endfor %}
-            </div>
-        </div>
-    {% endif %}
-
-    <!-- Partage du lien de suivi -->
-    <div class="share-section">
-        <h4 class="mb-3">
-            <i class="fas fa-share-alt me-2"></i>
-            Partager le suivi
-        </h4>
-        <p class="mb-3">Vous pouvez partager ce lien avec d'autres personnes pour qu'elles puissent suivre l'évolution de votre devis :</p>
-        <div class="d-flex align-items-center">
-            <div class="share-link flex-grow-1">
-                {{ url('app_tracking_show', {'token': trackingToken}) }}
-            </div>
-            <button class="btn-copy" onclick="copyToClipboard()">
-                <i class="fas fa-copy"></i> Copier
-            </button>
-        </div>
-    </div>
-
-    <!-- Actions -->
-    <div class="text-center mt-4 mb-5">
-        <a href="{{ path('app_tracking_search') }}" class="btn btn-outline-primary me-3">
-            <i class="fas fa-search me-2"></i>
-            Rechercher un autre devis
-        </a>
-        <a href="{{ path('app_quote') }}" class="btn btn-primary">
-            <i class="fas fa-plus me-2"></i>
-            Nouvelle demande de devis
-        </a>
-    </div>
+        <a class="link" href="{{ path('app_tracking_search') }}"><i data-lucide="search"></i>Rechercher un autre devis</a>
+        <a class="link" href="{{ path('app_quote') }}"><i data-lucide="file-plus-2"></i>Nouvelle demande de devis</a>
+    </aside>
 </div>
+{% endblock %}
 
+{% block javascripts %}
 <script>
-function copyToClipboard() {
-    const shareLink = document.querySelector('.share-link');
-    const text = shareLink.textContent;
-    
-    navigator.clipboard.writeText(text).then(function() {
-        const button = document.querySelector('.btn-copy');
-        const originalText = button.innerHTML;
-        button.innerHTML = '<i class="fas fa-check"></i> Copié !';
-        button.style.background = '#28a745';
-        
-        setTimeout(function() {
-            button.innerHTML = originalText;
-            button.style.background = '#0d6efd';
-        }, 2000);
-    }).catch(function(err) {
-        console.error('Erreur lors de la copie: ', err);
-    });
-}
-
-// Auto-refresh de la page toutes les 5 minutes
-setTimeout(function() {
-    location.reload();
-}, 300000); // 5 minutes
+(() => {
+  document.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
+    const t = b.querySelector('span'), old = t.textContent;
+    try { await navigator.clipboard.writeText(b.dataset.copy); t.textContent = 'Copié'; } catch { t.textContent = 'Copie impossible'; }
+    setTimeout(() => t.textContent = old, 1800);
+  });
+  // Actualisation automatique toutes les 5 minutes
+  setTimeout(() => location.reload(), 300000);
+})();
 </script>
 {% endblock %}
