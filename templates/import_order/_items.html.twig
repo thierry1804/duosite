@@ -1,0 +1,21 @@
+{# Articles d'une commande ; attend `order`. Les anciennes commandes n'ont qu'un produit porté par la commande. #}
+<ul class="ordlines">
+    {% for item in order.items %}
+        {% set photo = item.productPhotoFilename %}
+        <li>
+            {% if photo %}
+                <img src="{{ photo starts with 'http' ? photo : asset('uploads/import_products/' ~ photo) }}" alt="">
+            {% else %}
+                <span class="nopic"><i data-lucide="image" aria-hidden="true"></i></span>
+            {% endif %}
+            <span><b>{{ item.productName }}</b><small>{{ item.color }} · {{ item.quantity }} × {{ item.productPrice|number_format(0, ',', ' ') }} MGA</small></span>
+            <em>{{ (item.productPrice * item.quantity)|number_format(0, ',', ' ') }} MGA</em>
+        </li>
+    {% else %}
+        <li>
+            <span class="nopic"><i data-lucide="image" aria-hidden="true"></i></span>
+            <span><b>{{ order.productName }}</b><small>{{ order.color }}</small></span>
+            <em>{{ order.productPrice ? order.productPrice|number_format(0, ',', ' ') ~ ' MGA' }}</em>
+        </li>
+    {% endfor %}
+</ul>

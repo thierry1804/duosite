@@ -2,35 +2,88 @@
 
 {% block title %}Commande enregistrée - Duo Import MDG{% endblock %}
 
+{% block main_class %}v3{% endblock %}
+
+{% block end_cta %}{% endblock %}
+
 {% block body %}
-<section class="py-5">
-    <div class="container">
-        {% for message in app.flashes('warning') %}
-            <div class="alert alert-warning">{{ message }}</div>
-        {% endfor %}
-        {% if order.status == 'paid' %}
-            <div class="alert alert-success">
-                <p class="mb-2"><strong>Votre commande a été enregistrée et votre paiement confirmé.</strong></p>
-                <p class="mb-0">Nous vous informerons dès que votre marchandise quittera la Chine. Vous pourrez suivre l'évolution de votre commande directement sur notre site web.</p>
-            </div>
-        {% elseif isMobileMoneyPending %}
-            <div class="alert alert-warning">
-                <p class="mb-2"><strong>Votre commande a été enregistrée, mais le paiement n'est pas encore confirmé.</strong></p>
-                <p class="mb-0">Si vous n'avez pas terminé le paiement ou s'il a échoué, vous pouvez réessayer ci-dessous.</p>
-            </div>
-            <p>
-                <a href="{{ path('app_import_order_pay', { token: order.trackingToken }) }}" class="btn btn-primary">Payer maintenant</a>
-            </p>
-        {% else %}
-            <div class="alert alert-success">
-                <p class="mb-2"><strong>Votre commande a été enregistrée avec succès.</strong></p>
-                <p class="mb-0">Nous vous informerons dès que votre marchandise quittera la Chine. Vous pourrez suivre l'évolution de votre commande directement sur notre site web.</p>
-            </div>
-        {% endif %}
-        <p class="mb-2">Numéro de commande : <strong>{{ order.orderNumber }}</strong></p>
-        <p>
-            <a href="{{ path('app_import_order_tracking_show', { token: order.trackingToken }) }}" class="btn btn-primary">Suivre ma commande</a>
-        </p>
+{% if order.status == 'paid' %}
+    {% set hero = { tone: 'is-dispo', icon: 'circle-check', art: 'buy', title: 'Commande enregistrée et paiement confirmé', lead: 'Nous vous informerons dès que votre marchandise quittera la Chine.' } %}
+{% elseif isMobileMoneyPending %}
+    {% set hero = { tone: '', icon: 'wallet', art: 'ask', title: 'Commande enregistrée, paiement à confirmer', lead: 'Si vous n\'avez pas terminé le paiement ou s\'il a échoué, vous pouvez réessayer ci-dessous.' } %}
+{% else %}
+    {% set hero = { tone: 'is-dispo', icon: 'circle-check', art: 'buy', title: 'Votre commande est enregistrée', lead: 'Nous vous informerons dès que votre marchandise quittera la Chine.' } %}
+{% endif %}
+
+<div class="head split trk-head"><div class="w">
+    <div class="trk-top">
+        <div class="crumb"><a href="{{ path('app_import_order_new') }}">Commande</a><span>/</span><span>{{ order.orderNumber }}</span></div>
+        <button type="button" class="btn sm" data-copy="{{ order.orderNumber }}"><i data-lucide="copy"></i><span>Copier le numéro</span></button>
     </div>
-</section>
+    <div class="trk-hero {{ hero.tone }}">
+        <div>
+            <p class="trk-kicker"><i data-lucide="{{ hero.icon }}"></i>Commande {{ order.orderNumber }}</p>
+            <h1>{{ hero.title }}</h1>
+            <p class="lead">{{ hero.lead }}</p>
+        </div>
+        <div class="trk-art" data-art="{{ hero.art }}"></div>
+    </div>
+</div></div>
+
+<div class="w work">
+    <div class="stack">
+        {% for message in app.flashes('warning') %}
+            <div class="note wait" role="status"><i data-lucide="triangle-alert"></i><p>{{ message }}</p></div>
+        {% endfor %}
+
+        {% if isMobileMoneyPending %}
+            <section class="act c-amber">
+                <span class="act-ico"><i data-lucide="smartphone"></i></span>
+                <div>
+                    <h2>Payer {{ order.totalAmount|number_format(0, ',', ' ') }} MGA</h2>
+                    <p>Paiement par {{ order.paymentMethodLabel }} sur une page sécurisée.</p>
+                    <div class="acts"><a class="btn primary lg" href="{{ path('app_import_order_pay', { token: order.trackingToken }) }}">Payer maintenant <i data-lucide="arrow-right"></i></a></div>
+                </div>
+            </section>
+        {% endif %}
+
+        <section class="act c-green">
+            <span class="act-ico"><i data-lucide="map-pin"></i></span>
+            <div>
+                <h2>Suivez votre commande</h2>
+                <p>Son avancement est à jour sur le site, de l'achat à la remise.</p>
+                <div class="acts"><a class="btn {{ isMobileMoneyPending ? '' : 'primary ' }}lg" href="{{ path('app_import_order_tracking_show', { token: order.trackingToken }) }}">Suivre ma commande <i data-lucide="arrow-right"></i></a></div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="ph"><h2>Articles commandés</h2></div>
+            <div class="pb">{{ include('import_order/_items.html.twig') }}</div>
+        </section>
+    </div>
+
+    <aside class="stack">
+        <section class="panel">
+            <div class="ph"><h2>Récapitulatif</h2></div>
+            <div class="pb">
+                <ul class="sum">
+                    <li><span>Paiement</span><span>{{ order.paymentMethod == 'cash' ? 'En espèces, au local' : order.paymentMethodLabel }}</span></li>
+                    <li><span>Envoi</span><span>{{ order.shippingTypeLabel }}</span></li>
+                    <li class="total"><span>Total articles</span><span>{{ (order.items|length ? order.totalAmount : order.productPrice|default(0))|number_format(0, ',', ' ') }} MGA</span></li>
+                </ul>
+            </div>
+        </section>
+        <a class="link" href="{{ path('app_import_order_new') }}"><i data-lucide="shopping-bag"></i>Passer une autre commande</a>
+    </aside>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+document.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
+    const t = b.querySelector('span'), old = t.textContent;
+    try { await navigator.clipboard.writeText(b.dataset.copy); t.textContent = 'Copié'; } catch { t.textContent = 'Copie impossible'; }
+    setTimeout(() => t.textContent = old, 1800);
+});
+</script>
 {% endblock %}

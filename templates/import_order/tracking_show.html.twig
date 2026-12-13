@@ -2,151 +2,201 @@
 
 {% block title %}Suivi de votre commande {{ order.orderNumber }} - Duo Import MDG{% endblock %}
 
-{% block stylesheets %}
-    {{ parent() }}
-    <style>
-        .tracking-timeline {
-            display: flex;
-            align-items: flex-start;
-            gap: 0.75rem;
-            overflow-x: auto;
-            padding: 0.25rem 0 0.5rem;
-            margin-bottom: 1.5rem;
-        }
-        .tracking-step {
-            min-width: 170px;
-            flex: 0 0 auto;
-            display: flex;
-            align-items: flex-start;
-            gap: 0.6rem;
-        }
-        .tracking-step-dot {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            background: #212529;
-            margin-top: 0.25rem;
-            flex-shrink: 0;
-        }
-        .tracking-step.is-current .tracking-step-dot {
-            background: #198754;
-        }
-        .tracking-step-content {
-            display: flex;
-            flex-direction: column;
-            gap: 0.15rem;
-        }
-        .tracking-step-label {
-            font-size: 0.92rem;
-            font-weight: 600;
-            color: #1f2937;
-            line-height: 1.2;
-        }
-        .tracking-step-date {
-            font-size: 0.78rem;
-            color: #6b7280;
-            line-height: 1.2;
-        }
-        .tracking-step-line {
-            height: 1px;
-            width: 46px;
-            background: #d1d5db;
-            margin-top: 0.55rem;
-            flex-shrink: 0;
-        }
-        @media (max-width: 768px) {
-            .tracking-timeline {
-                display: block;
-                overflow: visible;
-                padding: 0;
-            }
-            .tracking-step {
-                min-width: 0;
-                width: 100%;
-                gap: 0.55rem;
-                margin-bottom: 0.65rem;
-            }
-            .tracking-step-line {
-                width: 1px;
-                height: 20px;
-                margin-top: 0.1rem;
-                margin-left: 5px;
-                margin-right: 0.1rem;
-            }
-        }
-    </style>
-{% endblock %}
+{% block main_class %}v3{% endblock %}
+
+{% block end_cta %}{% endblock %}
 
 {% block body %}
-<section class="py-5">
-    <div class="container">
-        <h1 class="mb-4">Suivi de votre commande</h1>
+{% set chain = supplyChain|default(null) %}
+{% set shipments = (chain ? chain.shipments : [])|filter(s => s.mode or s.weight or s.volume or s.freight or s.reference or s.eta or s.arrivedAt or s.receivedBy) %}
+{% set step = chain and order.status != 'canceled' ? chain.current : null %}
 
-        {% if supplyChain is defined and supplyChain %}
-            {% include 'supply_chain/_timeline.html.twig' %}
-        {% else %}
-        {% set timelineEntries = statusHistory|reverse %}
-        <div class="tracking-timeline" aria-label="Historique de statut">
-            <div class="tracking-step {{ timelineEntries|length == 0 ? 'is-current' : '' }}">
-                <span class="tracking-step-dot" aria-hidden="true"></span>
-                <div class="tracking-step-content">
-                    <span class="tracking-step-label">Enregistrée</span>
-                    <span class="tracking-step-date">{{ order.createdAt|date('d/m/Y H:i') }}</span>
-                </div>
-                {% if timelineEntries|length > 0 %}
-                    <span class="tracking-step-line" aria-hidden="true"></span>
-                {% endif %}
-            </div>
-            {% for entry in timelineEntries %}
-                <div class="tracking-step {{ loop.last ? 'is-current' : '' }}">
-                    <span class="tracking-step-dot" aria-hidden="true"></span>
-                    <div class="tracking-step-content">
-                        <span class="tracking-step-label">{{ entry.newStatusLabel }}</span>
-                        <span class="tracking-step-date">{{ entry.createdAt|date('d/m/Y H:i') }}</span>
-                    </div>
-                    {% if not loop.last %}
-                        <span class="tracking-step-line" aria-hidden="true"></span>
-                    {% endif %}
-                </div>
-            {% endfor %}
-        </div>
-        {% endif %}
+{# Étape du parcours : 0 commande, 1 achat, 2 transport, 3 arrivée, 4 remise, 5 terminé #}
+{% set position = { registered: 1, paid: 1, shipped_from_china: 2, in_transit: 2, delivered: 5 }[order.status]|default(0) %}
+{% if step and order.status != 'delivered' %}
+    {% set position = { confirmed: 1, purchased: 1, received_supplier: 1, in_warehouse_cn: 1, departed: 2, arrived_mg: 3, available: 4, handed_over: 5 }[step] %}
+{% endif %}
 
-        <div class="card border-0 shadow-sm mb-4">
-            <div class="card-body p-4">
-                <p class="mb-2">Numéro : <strong>{{ order.orderNumber }}</strong></p>
-                <p class="mb-2">Type d'envoi : {{ order.shippingTypeLabel }}</p>
-                <p class="mb-2">Statut : <span class="badge bg-secondary">{{ order.statusLabel }}</span></p>
-                {% if order.items|length > 0 %}
-                    <p class="mb-1">Produits :</p>
-                    <ul class="mb-0 list-unstyled">
-                        {% for item in order.items %}
-                            <li class="d-flex align-items-center gap-2 mb-2">
-                                {% if item.productPhotoFilename %}
-                                    {% set photoSrc = item.productPhotoFilename starts with 'http' ? item.productPhotoFilename : asset('uploads/import_products/' ~ item.productPhotoFilename) %}
-                                    <img src="{{ photoSrc }}" alt="" class="rounded" style="width: 40px; height: 40px; object-fit: cover;">
-                                {% endif %}
-                                <span>{{ item.productName }} — {{ item.productPrice }} MGA × {{ item.quantity }} — {{ item.color }}</span>
-                            </li>
-                        {% endfor %}
-                    </ul>
-                {% else %}
-                    <p class="mb-0">Produit : {{ order.productName }} — {{ order.productPrice }} MGA — Couleur : {{ order.color }}</p>
-                {% endif %}
-            </div>
-        </div>
+{% if order.status == 'canceled' %}
+    {% set hero = { tone: '', icon: 'circle-x', art: 'quote', title: 'Cette commande est annulée', lead: 'Une question ? Écrivez-nous en indiquant le numéro de commande.' } %}
+{% elseif position == 5 %}
+    {% set hero = { tone: 'is-dispo', icon: 'package-check', art: 'home', title: 'Votre commande vous a été remise', lead: 'Merci pour votre confiance.' } %}
+{% elseif position == 4 %}
+    {% set hero = { tone: 'is-dispo', icon: 'package-check', art: 'home', title: 'Votre colis vous attend', lead: 'Arrivé à Madagascar. Prenez rendez-vous pour le récupérer ou vous faire livrer.' } %}
+{% elseif position == 3 %}
+    {% set hero = { tone: 'is-mer', icon: 'anchor', art: 'sail', title: 'Votre colis est à Madagascar', lead: 'Nous vous prévenons dès qu\'il est disponible.' } %}
+{% elseif position == 2 %}
+    {% set hero = { tone: 'is-mer', icon: 'ship', art: 'sail', title: 'Votre colis fait route vers Madagascar', lead: 'Nous vous prévenons à son arrivée.' } %}
+{% elseif order.status == 'registered' and order.paymentMethod != 'cash' %}
+    {% set hero = { tone: '', icon: 'wallet', art: 'ask', title: 'Votre commande attend son paiement', lead: 'Elle avance dès que le paiement est confirmé.' } %}
+{% else %}
+    {% set hero = { tone: '', icon: 'shopping-bag', art: 'buy', title: 'Votre commande est en préparation', lead: 'Achat, réception et contrôle en Chine avant expédition.' } %}
+{% endif %}
 
-        {% if order.weight or order.dimensions or order.shippingInfo %}
-        <div class="card border-0 shadow-sm mb-4">
-            <div class="card-header bg-light">Informations complémentaires</div>
-            <div class="card-body p-4">
-                {% if order.weight %}<p class="mb-1">Poids : {{ order.weight }}</p>{% endif %}
-                {% if order.dimensions %}<p class="mb-1">Dimensions : {{ order.dimensions }}</p>{% endif %}
-                {% if order.shippingEstimate %}<p class="mb-1">Estimation : {{ order.shippingEstimate }}</p>{% endif %}
-                {% if order.shippingInfo %}<p class="mb-0">{{ order.shippingInfo|nl2br }}</p>{% endif %}
-            </div>
-        </div>
-        {% endif %}
+{% set chainDates = {} %}
+{% if chain %}
+    {% for item in chain.steps %}
+        {% if item.date %}{% set chainDates = chainDates|merge({ (item.code): item.date|slice(0, 5) }) %}{% endif %}
+    {% endfor %}
+{% endif %}
+{% set road = [
+    { label: 'Commande', icon: 'inbox', date: order.createdAt|date('d/m') },
+    { label: 'Achat', icon: 'shopping-bag', date: chainDates.purchased|default(null) },
+    { label: 'Transport', icon: 'ship', date: chainDates.departed|default(null) },
+    { label: 'Arrivée', icon: 'anchor', date: chainDates.arrived_mg|default(null) },
+    { label: 'Remise', icon: 'package-check', date: chainDates.handed_over|default(chainDates.available|default(null)) }
+] %}
+
+<div class="head split trk-head"><div class="w">
+    <div class="trk-top">
+        <div class="crumb"><span>Suivi de commande</span><span>/</span><span>{{ order.orderNumber }}</span></div>
+        <button type="button" class="btn sm" data-copy="{{ order.orderNumber }}"><i data-lucide="copy"></i><span>Copier le numéro</span></button>
     </div>
-</section>
+    <div class="trk-hero {{ hero.tone }}">
+        <div>
+            <p class="trk-kicker"><i data-lucide="{{ hero.icon }}"></i>{{ step ? chain.currentLabel : order.statusLabel }}</p>
+            <h1>{{ hero.title }}</h1>
+            <p class="lead">{{ hero.lead }}</p>
+        </div>
+        <div class="trk-art" data-art="{{ hero.art }}"></div>
+    </div>
+</div></div>
+
+<div class="w"><div class="journey">
+    <ol class="road">
+        {% for item in road %}
+            {% set done = loop.index0 < position %}
+            {% set now = loop.index0 == position and order.status != 'canceled' %}
+            <li class="{{ done ? 'done' : (now ? 'now') }}"{% if now %} aria-current="step"{% endif %}>
+                <span><i data-lucide="{{ done ? 'check' : item.icon }}"></i></span>
+                <b>{{ item.label }}</b>
+                <small>{{ done or now ? item.date }}</small>
+            </li>
+        {% endfor %}
+    </ol>
+    <dl class="facts">
+        <div><dt>Statut actuel</dt><dd>{{ step ? chain.currentLabel : order.statusLabel }}</dd></div>
+        <div><dt>Commande du</dt><dd>{{ order.createdAt|date('d/m/Y') }}</dd></div>
+        <div><dt>Type d'envoi</dt><dd>{{ order.shippingTypeLabel }}</dd></div>
+    </dl>
+</div></div>
+
+<div class="w work">
+    <div class="stack">
+        {% if position == 4 %}
+            <section class="act c-green">
+                <span class="act-ico"><i data-lucide="map-pin"></i></span>
+                <div>
+                    <h2>Comment récupérer votre colis ?</h2>
+                    <p>Retrait à notre local sur rendez-vous, ou livraison chez vous avec frais de déplacement. Le transport se règle avant la remise.</p>
+                    <div class="acts"><a class="btn primary lg" href="{{ path('app_contact') }}">Prendre rendez-vous <i data-lucide="arrow-right"></i></a></div>
+                </div>
+            </section>
+        {% endif %}
+
+        {% if chain %}
+            {% if chain.alerts.supplier_delay %}<div class="note wait"><i data-lucide="triangle-alert"></i><p>Le fournisseur a du retard.</p></div>{% endif %}
+            {% if chain.alerts.non_conform %}<div class="note wait"><i data-lucide="triangle-alert"></i><p>Un écart a été signalé sur la marchandise.</p></div>{% endif %}
+        {% endif %}
+
+        {{ include('supply_chain/_voyages.html.twig') }}
+
+        <section class="panel">
+            <div class="ph"><h2>Articles commandés</h2></div>
+            <div class="pb">{{ include('import_order/_items.html.twig') }}</div>
+        </section>
+
+        {% if order.weight or order.dimensions or order.shippingEstimate or order.shippingInfo %}
+            <section class="panel">
+                <div class="ph"><h2>Informations complémentaires</h2></div>
+                <div class="pb">
+                    {% if order.weight or order.dimensions or order.shippingEstimate %}
+                        <dl class="ordspecs">
+                            {% if order.weight %}<div><dt>Poids</dt><dd>{{ order.weight }}</dd></div>{% endif %}
+                            {% if order.dimensions %}<div><dt>Dimensions</dt><dd>{{ order.dimensions }}</dd></div>{% endif %}
+                            {% if order.shippingEstimate %}<div><dt>Estimation</dt><dd>{{ order.shippingEstimate }}</dd></div>{% endif %}
+                        </dl>
+                    {% endif %}
+                    {% if order.shippingInfo %}<p>{{ order.shippingInfo|nl2br }}</p>{% endif %}
+                </div>
+            </section>
+        {% endif %}
+
+        {% if chain %}
+            <section class="panel">
+                <div class="ph"><h2>Étapes</h2></div>
+                <div class="pb">{{ include('supply_chain/_chainlist.html.twig') }}</div>
+            </section>
+        {% endif %}
+
+        <section class="panel">
+            <div class="ph"><h2>Historique</h2></div>
+            <div class="pb">
+                <ol class="log">
+                    {% set seen = null %}
+                    {% for entry in statusHistory %}
+                        {% set day = entry.createdAt|date('d/m/Y') %}
+                        {% if day != seen %}
+                            {% if seen %}</ul></li>{% endif %}
+                            <li><time>{{ day }}</time><ul>
+                            {% set seen = day %}
+                        {% endif %}
+                        <li><i data-lucide="check"></i><span><b>{{ entry.newStatusLabel }}</b></span><small class="h">{{ entry.createdAt|date('H:i') }}</small></li>
+                    {% endfor %}
+                    {% set created = order.createdAt|date('d/m/Y') %}
+                    {% if created != seen %}
+                        {% if seen %}</ul></li>{% endif %}
+                        <li><time>{{ created }}</time><ul>
+                    {% endif %}
+                    <li><i data-lucide="inbox"></i><span><b>Commande enregistrée</b></span><small class="h">{{ order.createdAt|date('H:i') }}</small></li>
+                    </ul></li>
+                </ol>
+            </div>
+        </section>
+    </div>
+
+    <aside class="stack">
+        <section class="panel">
+            <div class="ph"><h2>Montants</h2></div>
+            <div class="pb">
+                <ul class="sum">
+                    <li><span>Paiement</span><span>{{ order.paymentMethod == 'cash' ? 'En espèces, au local' : order.paymentMethodLabel }}</span></li>
+                    {% for shipment in shipments %}
+                        {% if shipment.freight %}<li><span>Transport{% if shipments|length > 1 %} {{ loop.index }}{% endif %}</span><span>{{ shipment.freight }}</span></li>{% endif %}
+                    {% endfor %}
+                    <li class="total"><span>Total articles</span><span>{{ (order.items|length ? order.totalAmount : order.productPrice|default(0))|number_format(0, ',', ' ') }} MGA</span></li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="panel help"><div class="pb">
+            <h3>Une question sur cette commande ?</h3>
+            <p class="small muted">Écrivez-nous en indiquant {{ order.orderNumber }}.</p>
+            {% if site_contact.whatsappUrl %}
+                <a class="btn block" href="{{ site_contact.whatsappUrl }}" target="_blank" rel="noopener noreferrer"><i data-lucide="message-circle"></i>WhatsApp</a>
+            {% endif %}
+            <a class="btn block" href="{{ path('app_contact') }}"><i data-lucide="mail"></i>Nous écrire</a>
+        </div></section>
+
+        <section class="panel"><div class="pb">
+            <h3>Partager le suivi</h3>
+            <p class="small muted">Lien consultable sans compte.</p>
+            {% set shareUrl = url('app_import_order_tracking_show', { token: order.trackingToken }) %}
+            <label class="f"><input readonly value="{{ shareUrl }}" aria-label="Lien de suivi"></label>
+            <button type="button" class="btn sm" data-copy="{{ shareUrl }}"><i data-lucide="copy"></i><span>Copier le lien</span></button>
+        </div></section>
+
+        <a class="link" href="{{ path('app_import_order_new') }}"><i data-lucide="shopping-bag"></i>Nouvelle commande</a>
+    </aside>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+document.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
+    const t = b.querySelector('span'), old = t.textContent;
+    try { await navigator.clipboard.writeText(b.dataset.copy); t.textContent = 'Copié'; } catch { t.textContent = 'Copie impossible'; }
+    setTimeout(() => t.textContent = old, 1800);
+});
+</script>
 {% endblock %}
