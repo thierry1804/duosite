@@ -348,7 +348,7 @@ class TrackingController extends AbstractController
     /**
      * Page de recherche de devis par numéro (pour les clients qui ont perdu leur token)
      */
-    #[Route('/tracking/search', name: 'app_tracking_search', methods: ['GET', 'POST'])]
+    #[Route('/tracking/search', name: 'app_tracking_search', methods: ['GET', 'POST'], priority: 1)]
     public function search(Request $request): Response
     {
         $quote = null;
