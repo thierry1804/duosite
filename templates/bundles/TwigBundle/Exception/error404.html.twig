@@ -1,0 +1,41 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Page introuvable - Duo Import MDG{% endblock %}
+
+{% block main_class %}v3{% endblock %}
+
+{% block body %}
+<style>
+    .nf-404 { display: flex; justify-content: center; padding: 64px 20px 48px; }
+    .nf-404-inner { width: 100%; max-width: 560px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+    .nf-404-art { width: min(100%, 340px); height: auto; margin-bottom: 8px; }
+    .nf-404-code { font-size: clamp(64px, 12vw, 96px); font-weight: 700; line-height: 1; margin: 0 0 8px; color: #384b5c; }
+    .nf-404-title { font-size: clamp(24px, 4vw, 32px); font-weight: 600; margin: 0 0 12px; }
+    .nf-404-text { color: #5b6b78; margin: 0 0 28px; }
+    .nf-404-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
+</style>
+<section class="nf-404">
+    <div class="nf-404-inner">
+        <svg class="nf-404-art" viewBox="0 0 340 220" role="img" aria-label="Colis égaré sur un itinéraire interrompu">
+            <ellipse cx="170" cy="190" rx="130" ry="18" fill="#dfe8ea"/>
+            <path d="M30 170 C 80 120, 110 160, 150 130" fill="none" stroke="#17656c" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round"/>
+            <circle cx="30" cy="170" r="8" fill="#384b5c"/><circle cx="30" cy="170" r="3" fill="#fff"/>
+            <path d="M190 118 C 230 100, 250 150, 300 150" fill="none" stroke="#17656c" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round" opacity=".35"/>
+            <path d="M300 150 c0-14 -12-24 -12-34 a12 12 0 0 1 24 0 c0 10 -12 20 -12 34z" fill="#e8654a" opacity=".45"/>
+            <g transform="translate(170 108)">
+                <path d="M-44 -22 L0 -44 L44 -22 L44 24 L0 46 L-44 24 Z" fill="#eef3f4" stroke="#384b5c" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M-44 -22 L0 0 L44 -22 M0 0 L0 46" fill="none" stroke="#384b5c" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M-14 -38 L30 -16 L30 -4 L-14 -26 Z" fill="#f2b441"/>
+                <text x="0" y="30" text-anchor="middle" font-size="26" font-weight="700" fill="#17656c" font-family="Switzer, system-ui, sans-serif">?</text>
+            </g>
+        </svg>
+        <p class="nf-404-code">404</p>
+        <h1 class="nf-404-title">Page introuvable</h1>
+        <p class="nf-404-text">La page que vous cherchez n'existe pas ou a été déplacée.</p>
+        <div class="nf-404-actions">
+            <a class="btn primary lg" href="{{ path('app_home') }}">Retour à l'accueil</a>
+            <a class="btn lg" href="{{ path('app_quote') }}">Demander un devis</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

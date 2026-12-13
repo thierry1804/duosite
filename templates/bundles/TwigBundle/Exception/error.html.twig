@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Une erreur est survenue - Duo Import MDG{% endblock %}
+
+{% block main_class %}v3{% endblock %}
+
+{% block body %}
+<div class="container py-5 text-center" style="min-height: 50vh;">
+    <p class="display-1 fw-bold mb-2">{{ status_code }}</p>
+    <h1 class="h3 mb-3">Une erreur est survenue</h1>
+    <p class="text-muted mb-4">Veuillez réessayer dans quelques instants.</p>
+    <a class="btn primary lg" href="{{ path('app_home') }}">Retour à l'accueil</a>
+</div>
+{% endblock %}
