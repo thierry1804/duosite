@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Votre offre : Duo Import MDG (maquette)</title>
+<link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="premium.css">
+<script src="https://unpkg.com/lucide@0.468.0"></script>
+</head>
+<body data-page="suivi" data-end="no">
+<main>
+<div class="head split"><div class="w">
+  <div><div class="crumb"><a href="devis-suivi.html">DUO-20261201-7F3A</a><span>/</span>Offre</div><h1>Sacs à main, 30 pièces</h1>
+  <p class="lead">Deux propositions. Choisissez-en une, puis le mode d'envoi.</p></div>
+  <a class="btn" href="#"><i data-lucide="download"></i>Télécharger en PDF</a>
+</div></div>
+
+<form class="w work" onsubmit="return false">
+  <div class="stack">
+    <section class="panel">
+      <div class="ph"><h2>Propositions</h2></div>
+      <div class="pb choice" style="grid-template-columns:1fr">
+        <label><input type="radio" name="p" checked><span style="flex:1"><b>Standard : simili cuir, doublure tissu</b><small>30 pièces · livré à notre entrepôt en Chine</small></span><b>690 000 MGA</b></label>
+        <label><input type="radio" name="p"><span style="flex:1"><b>Premium : cuir PU épais, métal inox</b><small>30 pièces · livré à notre entrepôt en Chine</small></span><b>990 000 MGA</b></label>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="ph"><h2>Envoi</h2><span class="muted small">Payé à la réception</span></div>
+      <div class="pb choice">
+        <label><input type="radio" name="e" checked><span><b>Aérien normal</b><small>10 à 20 j · environ 960 000 MGA</small></span></label>
+        <label><input type="radio" name="e"><span><b>Aérien express</b><small>3 à 5 j · environ 1 140 000 MGA</small></span></label>
+        <label><input type="radio" name="e"><span><b>Maritime</b><small>50 à 70 j · environ 100 $</small></span></label>
+      </div>
+    </section>
+  </div>
+  <aside class="panel">
+    <div class="ph"><h3>À payer maintenant</h3></div>
+    <div class="pb">
+      <ul class="sum"><li><span>Articles</span><span>690 000 MGA</span></li><li><span>Commission 20 %</span><span>138 000 MGA</span></li><li class="total"><span>Total</span><span>828 000 MGA</span></li></ul>
+      <div class="acts" style="margin-top:14px;flex-direction:column"><button class="btn primary lg block">Accepter l'offre</button><button class="btn block" type="button">Refuser</button></div>
+    </div>
+    <div class="pf small">Montants d'exemple. Aucun retour après réception à Madagascar (<a class="link" href="cgv.html">CGV</a>).</div>
+  </aside>
+</form>
+</main>
+
+<script src="ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suivre un devis : Duo Import MDG (maquette)</title>
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ui.css">
+<script src="https://unpkg.com/lucide@0.468.0"></script>
+</head>
+<body data-page="suivi" data-end="no">
+<main>
+<div class="head"><div class="w">
+  <div class="crumb"><a href="index.html">Accueil</a><span>/</span>Suivi</div>
+  <h1>Où est mon devis ?</h1>
+  <p class="lead">Votre numéro et votre e-mail suffisent, sans mot de passe.</p>
+</div></div>
+
+<div class="w work">
+  <form class="panel" action="devis-suivi.html">
+    <div class="pb fields">
+      <label class="f"><span>Numéro de devis</span><input placeholder="DUO-20250101-A1B2"></label>
+      <label class="f"><span>E-mail</span><input type="email" placeholder="votre@email.com"></label>
+    </div>
+    <div class="pf"><button class="btn primary"><i data-lucide="search"></i>Rechercher mon devis</button></div>
+  </form>
+  <aside class="stack"><div data-art="sail"></div><div class="note"><i data-lucide="mail-search"></i><p><b>Où trouver le numéro ?</b><br>Dans l'e-mail de confirmation envoyé après votre demande. Utilisez la même adresse e-mail.</p></div></aside>
+</div>
+</main>
+
+<script src="ui.js"></script>
+</body>
+</html>

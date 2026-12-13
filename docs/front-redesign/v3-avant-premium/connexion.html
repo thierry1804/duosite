@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon compte : Duo Import MDG (maquette)</title>
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ui.css">
+<script src="https://unpkg.com/lucide@0.468.0"></script>
+</head>
+<body data-page="connexion" data-end="no">
+<style>
+.auth{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:72px;padding-top:64px;padding-bottom:80px;align-items:start}
+.auth .panel .pb{padding:24px}
+[data-v]{display:none}[data-v].on{display:block}
+@media(max-width:940px){.auth{grid-template-columns:1fr;gap:32px;padding-top:28px}.auth>div:first-child{order:2}}
+</style>
+<main>
+<div class="w auth">
+  <div class="stack">
+    <div data-art="account" style="max-width:220px"></div>
+    <h1>Un compte pour retrouver vos devis</h1>
+    <p class="lead">Il n'est pas obligatoire pour demander un devis.</p>
+    <ul class="rows">
+      <li style="grid-template-columns:24px 1fr"><i data-lucide="files"></i><p>Tous vos devis et offres au même endroit.</p></li>
+      <li style="grid-template-columns:24px 1fr"><i data-lucide="route"></i><p>Suivi sans ressaisir le numéro.</p></li>
+      <li style="grid-template-columns:24px 1fr"><i data-lucide="gift"></i><p>2 articles de devis gratuits par compte.</p></li>
+    </ul>
+  </div>
+  <div class="panel">
+    <div class="pb">
+      <div class="seg" id="tabs" style="margin-bottom:20px"><button type="button" data-t="in" aria-pressed="true">Connexion</button><button type="button" data-t="up" aria-pressed="false">Inscription</button></div>
+      <form data-v="in" class="on stack" action="mes-devis.html">
+        <label class="f"><span>E-mail</span><input type="email" autocomplete="email"></label>
+        <label class="f"><span>Mot de passe</span><input type="password" autocomplete="current-password"></label>
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><label class="check"><input type="checkbox">Se souvenir de moi</label><button type="button" class="link small" data-t="pw" style="border:0;background:none;cursor:pointer">Mot de passe oublié ?</button></div>
+        <button class="btn primary lg block">Se connecter</button>
+      </form>
+      <form data-v="up" class="stack" onsubmit="return false">
+        <div class="fields">
+          <label class="f"><span>Prénom</span><input></label><label class="f"><span>Nom</span><input></label>
+          <label class="f all"><span>E-mail</span><input type="email"></label>
+          <label class="f"><span>Téléphone</span><input type="tel"></label><label class="f"><span>Entreprise <em>facultatif</em></span><input></label>
+          <label class="f"><span>Mot de passe</span><input type="password" autocomplete="new-password"></label><label class="f"><span>Confirmation</span><input type="password" autocomplete="new-password"></label>
+        </div>
+        <label class="check"><input type="checkbox"><span>J'accepte les <a class="link" href="cgv.html">CGV</a></span></label>
+        <button class="btn primary lg block">S'inscrire</button>
+      </form>
+      <form data-v="pw" class="stack" onsubmit="return false">
+        <p class="muted">Nous envoyons un code à votre adresse. Vous choisissez ensuite un nouveau mot de passe.</p>
+        <label class="f"><span>E-mail</span><input type="email"></label>
+        <button class="btn primary lg block">Recevoir le code</button>
+        <button type="button" class="btn block" data-t="in">Retour à la connexion</button>
+      </form>
+    </div>
+  </div>
+</div>
+</main>
+<script>
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-t]'); if (!b) return;
+  document.querySelectorAll('[data-v]').forEach(v => v.classList.toggle('on', v.dataset.v === b.dataset.t));
+  document.querySelectorAll('#tabs button').forEach(t => t.setAttribute('aria-pressed', t.dataset.t === b.dataset.t));
+});
+</script>
+
+<script src="ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demande de devis : Duo Import MDG (maquette)</title>
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ui.css">
+<script src="https://unpkg.com/lucide@0.468.0"></script>
+</head>
+<body data-page="devis" data-end="no">
+<style>
+.art{display:grid;grid-template-columns:132px minmax(0,1fr);gap:16px}
+.art+.art{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+.art .drop{height:100%}
+.art .top3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin-bottom:10px}
+@media(max-width:620px){.art{grid-template-columns:1fr}.art .top3{grid-template-columns:1fr 1fr}.art .top3 .f:first-child{grid-column:1/-1}}
+</style>
+<main>
+<div class="head split"><div class="w">
+  <div><div class="crumb"><a href="index.html">Accueil</a><span>/</span>Devis</div><h1>Qu'est-ce qu'on vous importe ?</h1>
+  <p class="lead">Repérez vos produits sur 1688, Taobao ou Pinduoduo si vous voulez, et collez le lien dans la description.</p></div>
+  <button class="btn sm" type="button"><i data-lucide="circle-help"></i>Guide du formulaire</button>
+</div></div>
+
+<form class="w work" onsubmit="return false">
+  <div class="stack">
+    <section class="panel">
+      <div class="ph"><h2>Vos articles</h2><span class="muted small">Photo, type, quantité et description obligatoires</span></div>
+      <div class="pb">
+        <div class="art">
+          <label class="drop"><i data-lucide="camera"></i>Ajouter une photo<input type="file" hidden></label>
+          <div>
+            <div class="top3">
+              <label class="f"><span>Type de produit</span><select><option>Modes et accessoires</option><option>Électroménager</option><option>Décoration</option></select></label>
+              <label class="f"><span>Quantité</span><input type="number" value="30" min="1"></label>
+              <label class="f"><span>Budget <em>facultatif</em></span><input placeholder="MGA"></label>
+            </div>
+            <label class="f"><span>Description et lien</span><textarea rows="2">Sacs à main en simili cuir, 3 couleurs, avec bandoulière</textarea></label>
+          </div>
+        </div>
+      </div>
+      <div class="pf"><button type="button" class="btn sm"><i data-lucide="plus"></i>Ajouter un article</button></div>
+    </section>
+
+    <section class="panel">
+      <div class="ph"><h2>Mode d'envoi</h2><span class="muted small">Un ou plusieurs</span></div>
+      <div class="pb choice">
+        <label><input type="checkbox" checked><span><b>Aérien normal</b><small>10 à 20 jours</small></span></label>
+        <label><input type="checkbox"><span><b>Aérien express</b><small>3 à 5 jours</small></span></label>
+        <label><input type="checkbox"><span><b>Maritime</b><small>55 à 70 jours</small></span></label>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="ph"><h2>Vos coordonnées</h2><a class="link small" href="connexion.html">Déjà un compte ?</a></div>
+      <div class="pb fields">
+        <label class="f"><span>Prénom</span><input autocomplete="given-name"></label>
+        <label class="f"><span>Nom</span><input autocomplete="family-name"></label>
+        <label class="f"><span>E-mail</span><input type="email" autocomplete="email"></label>
+        <label class="f"><span>Téléphone</span><input type="tel" autocomplete="tel" placeholder="034 00 000 00"></label>
+        <label class="f"><span>Entreprise <em>facultatif</em></span><input></label>
+        <label class="f"><span>Comment nous avez-vous connus ? <em>facultatif</em></span><select><option>Sélectionnez</option><option>Recherche Google</option><option>Réseaux sociaux</option><option>Recommandation</option><option>Autre</option></select></label>
+        <label class="f all"><span>Informations complémentaires <em>facultatif</em></span><textarea rows="2"></textarea></label>
+      </div>
+    </section>
+  </div>
+
+  <aside class="panel">
+    <div class="ph"><h3>Récapitulatif</h3></div>
+    <div class="pb">
+      <ul class="sum">
+        <li><span>1. Modes et accessoires</span><span>× 30</span></li>
+        <li><span>Envoi</span><span>Aérien normal</span></li>
+        <li><span>Articles gratuits restants</span><span>1 sur 2</span></li>
+        <li class="total"><span>Frais de demande</span><span>Gratuit</span></li>
+      </ul>
+      <label class="check" style="margin:14px 0"><input type="checkbox"><span>J'accepte la <a class="link" href="cgv.html#confidentialite">politique de confidentialité</a></span></label>
+      <button class="btn primary lg block">Envoyer ma demande</button>
+      <p class="muted small" style="margin-top:10px;text-align:center">Réponse sous 24 à 72 h</p>
+    </div>
+    <div class="pf small">Sourcing, négociation, transport, dédouanement et livraison inclus. Au-delà des articles gratuits : 2 500 Ar par article, par Mobile Money.</div>
+  </aside>
+</form>
+</main>
+
+<script src="ui.js"></script>
+</body>
+</html>

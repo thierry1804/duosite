@@ -1,0 +1,42 @@
+<!--Suivre un devis|data-page="suivi" data-end="no"-->
+<main>
+<div class="head split trk-head trk-search"><div class="w">
+  <div class="trk-hero">
+    <div><div class="crumb"><a href="index.html">Accueil</a><span>/</span>Suivi</div><h1>Où est mon colis ?</h1>
+    <p class="lead">Votre numéro de devis et votre e-mail suffisent, sans mot de passe.</p></div>
+    <div class="trk-art" data-art="pinroute"></div>
+  </div>
+</div></div>
+
+<div class="w"><form class="find" action="devis-suivi.html" novalidate>
+  <label class="f"><span>Numéro de devis</span><span class="in"><i data-lucide="hash"></i><input id="num" placeholder="DUO-20250101-A1B2" autocomplete="off" spellcheck="false" aria-describedby="err"></span></label>
+  <label class="f"><span>E-mail de la demande</span><span class="in"><i data-lucide="mail"></i><input id="mail" type="email" placeholder="votre@email.com" autocomplete="email" aria-describedby="err"></span></label>
+  <button class="btn primary lg"><i data-lucide="search"></i>Voir où il en est</button>
+  <p class="err" id="err" role="alert"></p>
+</form></div>
+
+<div class="w find-more">
+  <section>
+    <h2>Ce que vous verrez</h2>
+    <ol class="road plain"><li><span><i data-lucide="inbox"></i></span><b>Demande</b><small>Reçue et prise en charge</small></li><li><span><i data-lucide="file-check-2"></i></span><b>Offre</b><small>Prix et options sous 24 à 72 h</small></li><li><span><i data-lucide="shopping-bag"></i></span><b>Achat</b><small>Après votre accord</small></li><li><span><i data-lucide="ship"></i></span><b>Transport</b><small>Avion ou bateau</small></li><li><span><i data-lucide="package-check"></i></span><b>Remise</b><small>Retrait ou livraison</small></li></ol>
+  </section>
+  <section class="where">
+    <h2>Où trouver le numéro ?</h2>
+    <p class="muted">Dans l'e-mail de confirmation reçu après votre demande. Utilisez la même adresse.</p>
+    <div class="mailx" aria-hidden="true"><small>Duo Import MDG</small><b>Votre demande de devis est bien reçue</b><span>Numéro de devis <mark>DUO-20261201-7F3A</mark></span></div>
+    <p class="small">Introuvable ? <a class="link" href="contact.html">Contactez-nous</a> ou <a class="link" href="connexion.html">connectez-vous</a>.</p>
+  </section>
+</div>
+</main>
+<script>
+(() => {
+  const f = document.querySelector('.find'), n = document.getElementById('num'), m = document.getElementById('mail'), e = document.getElementById('err');
+  n.oninput = () => { n.value = n.value.toUpperCase(); e.textContent = ''; n.removeAttribute('aria-invalid'); };
+  m.oninput = () => { e.textContent = ''; m.removeAttribute('aria-invalid'); };
+  f.onsubmit = ev => {
+    const bad = !/^DUO-\d{8}-[A-Z0-9]{4}$/.test(n.value.trim()) ? [n, 'Le numéro ressemble à DUO-20250101-A1B2.'] : !/^\S+@\S+\.\S+$/.test(m.value.trim()) ? [m, 'Indiquez l\'e-mail utilisé pour la demande.'] : null;
+    if (!bad) return;
+    ev.preventDefault(); e.textContent = bad[1]; bad[0].setAttribute('aria-invalid', 'true'); bad[0].focus();
+  };
+})();
+</script>

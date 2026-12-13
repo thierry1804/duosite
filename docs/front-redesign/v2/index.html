@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accueil : Duo Import MDG (maquette)</title>
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ui.css">
+<script src="https://unpkg.com/lucide@0.468.0"></script>
+</head>
+<body data-page="index">
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:56px;align-items:center;padding-top:56px;padding-bottom:56px}
+.hero .lead{margin:14px 0 24px}
+.hero .checks{display:flex;gap:4px 22px;flex-wrap:wrap;margin-top:22px;font-size:14px}
+.shot{width:100%;height:240px;object-fit:cover;object-position:center 60%}
+.out strong{display:block;font-size:30px;letter-spacing:-.02em;line-height:1.15}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.cats img{aspect-ratio:4/3;width:100%;object-fit:cover;border-radius:var(--r);margin-bottom:10px}
+.cats p{font-size:13px;color:var(--muted)}
+@media(max-width:940px){.hero{grid-template-columns:1fr;gap:32px;padding-top:32px}.cats{grid-template-columns:1fr 1fr}}
+</style>
+
+<main>
+<div style="border-bottom:1px solid var(--line)"><div class="w hero">
+  <div>
+    <h1>Vos achats en Chine, livrés à Madagascar</h1>
+    <p class="lead">Nous cherchons vos produits, les vérifions, les achetons et les expédions. Sans minimum de quantité ni de budget.</p>
+    <div class="acts"><a class="btn primary lg" href="devis.html">Demander un devis <i data-lucide="arrow-right"></i></a><a class="btn lg" href="commande.html">Passer commande</a></div>
+    <ul class="checks"><li><i data-lucide="check"></i>Contrôle avant expédition</li><li><i data-lucide="check"></i>Paiement Mobile Money</li><li><i data-lucide="check"></i>Retrait ou livraison</li></ul>
+  </div>
+  <div class="panel">
+    <div class="ph"><h3>Estimer le transport</h3><a class="link small" href="tarifs.html">Tous les tarifs</a></div>
+    <div class="pb">
+      <div class="seg" id="seg"><button type="button" data-m="x" aria-pressed="false"><i data-lucide="zap"></i>Express</button><button type="button" data-m="a" aria-pressed="true"><i data-lucide="plane"></i>Aérien</button><button type="button" data-m="s" aria-pressed="false"><i data-lucide="ship"></i>Maritime</button></div>
+      <label class="f" style="margin-top:14px"><span id="ql">Poids du colis (kg)</span><input id="q" type="number" min="0" step="0.1" value="2"></label>
+    </div>
+    <div class="pf out" aria-live="polite"><strong id="r"></strong><span class="muted small" id="d"></span></div>
+  </div>
+</div></div>
+
+<section class="sec"><div class="w duo">
+  <header><h2>Comment ça se passe</h2><p>Une commande, cinq moments. Rien n'est acheté sans votre accord.</p><a class="link" href="services.html">Le détail des services <i data-lucide="arrow-right"></i></a></header>
+  <table class="stackable">
+    <thead><tr><th>Étape</th><th>Quand</th><th>Ce qui se passe</th><th class="r">Vous payez</th></tr></thead>
+    <tbody>
+      <tr><td data-l="Étape"><span class="with-icon"><i data-lucide="message-square"></i>Demande</span></td><td data-l="Quand">Jour 0</td><td data-l="Détail">Photo, description, quantité</td><td data-l="Vous payez" class="r">2 articles gratuits</td></tr>
+      <tr><td data-l="Étape"><span class="with-icon"><i data-lucide="file-text"></i>Devis</span></td><td data-l="Quand">24 à 72 h</td><td data-l="Détail">Produits, prix, options d'envoi</td><td data-l="Vous payez" class="r">Rien</td></tr>
+      <tr><td data-l="Étape"><span class="with-icon"><i data-lucide="shopping-bag"></i>Achat</span></td><td data-l="Quand">À la validation</td><td data-l="Détail">Achat et réception à notre entrepôt</td><td data-l="Vous payez" class="r">Articles et commission</td></tr>
+      <tr><td data-l="Étape"><span class="with-icon"><i data-lucide="ship"></i>Traversée</span></td><td data-l="Quand">1 mois avant l'arrivée</td><td data-l="Détail">Dimensions et frais estimés</td><td data-l="Vous payez" class="r">Rien, vous prévoyez</td></tr>
+      <tr><td data-l="Étape"><span class="with-icon"><i data-lucide="package-check"></i>Remise</span></td><td data-l="Quand">À l'arrivée</td><td data-l="Détail">Au bureau ou chez vous</td><td data-l="Vous payez" class="r">Transport</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section class="sec sunk"><div class="w duo">
+  <header><h2>Ce que nous importons</h2><p>Et bien d'autres catégories : sport, outils, matériel industriel.</p><a class="link" href="devis.html">Décrire mon article <i data-lucide="arrow-right"></i></a></header>
+  <div class="cats">
+    <div><img src="../../../public/images/category-textile.webp" alt=""><h3>Mode et accessoires</h3><p>Vêtements, lingerie, bijoux inox, voyage</p></div>
+    <div><img src="../../../public/images/category-furniture.webp" alt=""><h3>Maison et habitat</h3><p>Électroménager, cuisine, linge, meubles</p></div>
+    <div><img src="../../../public/images/category-electronics.webp" alt=""><h3>Électronique</h3><p>Accessoires mobiles, appareils</p></div>
+    <div><img src="../../../public/images/category-beauty.webp" alt=""><h3>Famille et soins</h3><p>Bébé, beauté, animaux</p></div>
+  </div>
+</div></section>
+
+<section class="sec"><div class="w duo">
+  <header><h2>Nos clients</h2><p>Particuliers et boutiques, d'Antananarivo à Majunga.</p></header>
+  <div class="quotes">
+    <blockquote><p>J'étais un peu méfiante au début, car c'était ma toute première commande à l'étranger. Ça fait plus de deux ans que je commande avec eux.</p><footer><b>Nantenaina H.</b>Particulier, Tana</footer></blockquote>
+    <blockquote><p>Ils m'ont accompagnée du devis jusqu'à la livraison. Je commande au moins deux fois par an pour ma boutique.</p><footer><b>Lova's Style</b>Boutique de mode, Tamatave</footer></blockquote>
+    <blockquote><p>J'avais un peu peur à cause des arnaques qu'on voit partout. Dès la première commande, j'ai été rassuré.</p><footer><b>Josoa</b>Client fidèle, Majunga</footer></blockquote>
+  </div>
+</div></section>
+<img class="shot" src="../../../public/images/1000046297.webp" alt="Porte-conteneurs vus du ciel">
+</main>
+
+<script>
+(() => {
+  const seg = document.getElementById('seg'), q = document.getElementById('q'); let m = 'a';
+  const fmt = n => Math.round(n).toLocaleString('fr-FR');
+  const calc = () => {
+    const v = Math.max(0, parseFloat(q.value) || 0);
+    document.getElementById('ql').textContent = m === 's' ? 'Volume du colis (m³)' : 'Poids du colis (kg)';
+    document.getElementById('r').textContent = !v ? '0' : m === 's' ? fmt(v * (v < .3 ? 420 : 400)) + ' $' : fmt(Math.max(v, .2) * (m === 'x' ? 95000 : 80000)) + ' MGA';
+    document.getElementById('d').textContent = 'Transport seul, arrivée ' + { x: '3 à 5', a: '10 à 20', s: '55 à 70' }[m] + ' jours après le départ.';
+  };
+  seg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; m = b.dataset.m; seg.querySelectorAll('button').forEach(c => c.setAttribute('aria-pressed', c === b)); q.value = m === 's' ? .5 : 2; calc(); });
+  q.addEventListener('input', calc); calc();
+})();
+</script>
+
+<script src="ui.js"></script>
+</body>
+</html>

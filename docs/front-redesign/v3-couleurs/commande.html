@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Passer commande : Duo Import MDG (maquette)</title>
+<link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="premium.css">
+<script src="https://unpkg.com/lucide@0.468.0"></script>
+</head>
+<body data-page="commande" data-end="no">
+<style>
+.line{display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px}
+.line+.line{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+.thumb{width:64px;height:64px;border-radius:var(--r);background:var(--sunk);display:grid;place-items:center;color:var(--muted)}
+.line .g{display:grid;grid-template-columns:1fr 1fr 128px;gap:10px;margin-top:10px}
+.f>span.code{display:flex;gap:8px;margin:0}
+@media(max-width:620px){.line{grid-template-columns:1fr}.line .g{grid-template-columns:1fr 1fr}}
+</style>
+<main>
+<div class="head split"><div class="w">
+  <div><div class="crumb"><a href="index.html">Accueil</a><span>/</span>Commande</div><h1>Passer commande</h1>
+  <p class="lead">Saisissez le code du produit, vérifiez-le, choisissez couleur et quantité.</p></div>
+  <button class="btn sm" type="button"><i data-lucide="circle-help"></i>Guide du formulaire</button>
+</div></div>
+
+<form class="w work" onsubmit="return false">
+  <div class="stack">
+    <section class="panel">
+      <div class="ph"><h2>Produits</h2><span class="muted small">1 article dans la commande</span></div>
+      <div class="pb">
+        <div class="line">
+          <div class="thumb"><i data-lucide="image"></i></div>
+          <div>
+            <label class="f"><span>Code produit</span><span class="code"><input placeholder="Ex : C001" value="C001"><button type="button" class="btn"><i data-lucide="search-check"></i>Vérifier</button></span></label>
+            <p class="small" style="margin-top:8px"><span class="state ok">Produit vérifié</span></p>
+            <div class="g">
+              <label class="f"><span>Couleur</span><input list="col" placeholder="Choisir ou saisir"><datalist id="col"><option>Noir</option><option>Beige</option></datalist></label>
+              <label class="f"><span>Sous-total</span><input readonly value="90 000 MGA"></label>
+              <div class="f"><span>Quantité</span><div class="stepper"><button type="button" aria-label="Moins">−</button><input type="number" value="3" min="1" aria-label="Quantité"><button type="button" aria-label="Plus">+</button></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pf"><button type="button" class="btn sm"><i data-lucide="plus"></i>Ajouter un produit</button></div>
+    </section>
+
+    <section class="panel">
+      <div class="ph"><h2>Livraison</h2></div>
+      <div class="pb fields">
+        <label class="f"><span>Nom complet</span><input autocomplete="name"></label>
+        <label class="f"><span>Téléphone</span><input type="tel" placeholder="033 12 345 67"></label>
+        <label class="f all"><span>E-mail</span><input type="email"></label>
+        <label class="f all"><span>Adresse de livraison</span><textarea rows="2"></textarea></label>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="ph"><h2>Paiement et envoi</h2></div>
+      <div class="pb fields">
+        <label class="f"><span>Mode de paiement</span><select><option>MVola</option><option>Orange Money</option><option>Airtel Money</option></select></label>
+        <label class="f"><span>Type d'envoi</span><select><option>Aérien normal</option><option>Aérien express</option><option>Maritime</option></select></label>
+      </div>
+    </section>
+  </div>
+
+  <aside class="panel">
+    <div class="ph"><h3>Total estimé</h3></div>
+    <div class="pb">
+      <ul class="sum">
+        <li><span>C001 × 3</span><span>90 000 MGA</span></li>
+        <li><span>Transport</span><span>à la réception</span></li>
+        <li class="total"><span>3 pièces</span><span>90 000 MGA</span></li>
+      </ul>
+      <label class="check" style="margin:14px 0"><input type="checkbox"><span>J'accepte les <a class="link" href="cgv.html">conditions générales de vente</a></span></label>
+      <button class="btn primary lg block">Valider la commande</button>
+    </div>
+    <div class="pf small">Prix d'exemple, pour la maquette.</div>
+  </aside>
+</form>
+</main>
+
+<script src="ui.js"></script>
+</body>
+</html>

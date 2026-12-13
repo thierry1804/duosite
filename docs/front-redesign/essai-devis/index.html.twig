@@ -1,0 +1,354 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Demande de devis - Duo Import MDG{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/driver.js@1.3.1/dist/driver.css" crossorigin="anonymous">
+{% endblock %}
+
+{% block main_class %}v3{% endblock %}
+
+{% block end_cta %}{% endblock %}
+
+{% block body %}
+{% set accountFreeLimit = accountFreeLimit|default(2) %}
+{% set freeLimit = freeItemsRemaining|default(freeItemsLimit|default(accountFreeLimit)) %}
+{% set priceAr = itemPrice|default(0) %}
+{% set itemCount = form.items|length %}
+{% set extraCount = itemCount > freeLimit ? (itemCount - freeLimit) : 0 %}
+{% set totalAr = extraCount * priceAr %}
+{% set shippingNames = {
+    aerien_normal: ['Aérien normal', '10 à 20 jours'],
+    aerien_express: ['Aérien express', '3 à 5 jours'],
+    maritime: ['Maritime', '50 à 70 jours']
+} %}
+
+<div class="head split"><div class="w">
+    <div>
+        <div class="crumb"><a href="{{ path('app_home') }}">Accueil</a><span>/</span>Devis</div>
+        <h1>Qu'est-ce qu'on vous importe ?</h1>
+        <p class="lead">Repérez vos produits sur <a href="https://www.1688.com/" target="_blank" rel="noopener noreferrer">1688</a>, <a href="https://www.taobao.com/" target="_blank" rel="noopener noreferrer">Taobao</a> ou <a href="https://pinduoduo.com/" target="_blank" rel="noopener noreferrer">Pinduoduo</a> si vous voulez, et collez le lien dans la description.</p>
+    </div>
+    {% if not quotesSuspended %}
+    <button type="button" class="btn sm" id="quotePageTourBtn"><i data-lucide="circle-help" aria-hidden="true"></i>Guide du formulaire</button>
+    {% endif %}
+</div></div>
+
+<div class="w order-flashes">
+    {% if quotesSuspended %}
+        <div class="note flash wait" role="alert"><p><strong>Demandes de devis temporairement indisponibles.</strong> L'envoi de nouvelles demandes est bloqué pour le moment. Merci de contacter le service commercial.</p></div>
+    {% endif %}
+    {% for label, messages in app.flashes %}
+        {% if label == 'success' or label == 'error' or label == 'warning' %}
+            {% for message in messages %}
+                <div class="note flash {{ {'error': 'ko', 'warning': 'wait', 'success': 'ok'}[label] }}" role="alert">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endfor %}
+    {% if form.vars.submitted and not form.vars.valid %}
+        <div class="note flash ko" role="alert"><p><strong>Demande non envoyée.</strong> Chaque article doit avoir une photo, un type, une quantité et une description. Vérifiez les champs signalés.</p></div>
+    {% endif %}
+</div>
+
+<div id="loader" class="quote-loader" style="display: none;" role="status">
+    <span></span>
+    <p>Envoi de votre demande en cours...</p>
+</div>
+
+{{ form_start(form, {'attr': {
+    'class': 'w work needs-validation',
+    'id': 'quoteForm',
+    'novalidate': 'novalidate',
+    'data-free-items-limit': freeLimit,
+    'data-account-free-limit': accountFreeLimit,
+    'data-slots-locked': (slotsLocked|default(false) ? '1' : '0'),
+    'data-free-slots-url': path('app_quote_free_slots'),
+    'data-item-price': priceAr
+}}) }}
+    <div class="stack">
+        {{ form_errors(form) }}
+        <nav class="progress" aria-label="Étapes du formulaire"><a href="#articles">1. Articles</a><a href="#envoi">2. Envoi</a><a href="#coord">3. Coordonnées</a></nav>
+
+        <div id="articles">
+            <section class="panel" id="tour-quote-products-block">
+                <div class="ph"><h2>Vos articles</h2><span class="muted small">Photo, type, quantité et description obligatoires</span></div>
+                <div class="pb">
+                    <div class="note quote-free"><p id="quoteFreeHint">{% if freeLimit > 0 %}Les 2 premiers articles de votre compte sont gratuits. Il vous en reste {{ freeLimit }}.{% else %}Les 2 articles gratuits de votre compte sont déjà utilisés. Chaque article de cette demande est facturé.{% endif %}</p></div>
+                    <div class="quote-items-wrapper"
+                         data-prototype="{{ form_widget(form.items.vars.prototype)|e('html_attr') }}"
+                         data-index="{{ form.items|length > 0 ? form.items|last.vars.name + 1 : 0 }}">
+                        {% for itemForm in form.items %}
+                            <div class="quote-item">
+                                <div class="photo-upload-container">
+                                    <label for="{{ itemForm.photoFile.vars.id }}" class="upload-label drop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg><span>Ajouter une photo</span></label>
+                                    {{ form_widget(itemForm.photoFile, {'attr': itemForm.photoFile.vars.attr|merge({'class': 'form-control-file d-none', 'required': 'required'})}) }}
+                                    <img src="#" class="product-photo-preview" alt="Aperçu de la photo">
+                                </div>
+                                <div class="quote-item-body">
+                                    <div class="quote-item-top">
+                                        <label class="f"><span>Type de produit</span>{{ form_widget(itemForm.productType, {'attr': itemForm.productType.vars.attr|merge({'class': 'form-select product-type-select'})}) }}</label>
+                                        <label class="f"><span>Quantité</span>{{ form_widget(itemForm.quantity, {'attr': itemForm.quantity.vars.attr|merge({'class': 'form-control quote-item-qty', 'min': 1, 'placeholder': 'Qté', 'inputmode': 'numeric'})}) }}</label>
+                                        <div class="f"><span>Budget <em>facultatif</em></span>{{ form_widget(itemForm.budget, {'attr': itemForm.budget.vars.attr|merge({'class': 'form-control quote-item-budget', 'min': 0, 'placeholder': 'Montant', 'aria-label': 'Budget'})}) }}</div>
+                                    </div>
+                                    {{ form_errors(itemForm.photoFile) }}
+                                    {{ form_errors(itemForm.productType) }}
+                                    {{ form_errors(itemForm.quantity) }}
+                                    {{ form_errors(itemForm.budget) }}
+                                    <label class="f"><span>Description et lien</span>{{ form_widget(itemForm.description, {'attr': itemForm.description.vars.attr|merge({'class': 'form-control quote-item-description', 'rows': 2, 'placeholder': 'Description + lien 1688 / Taobao / Pinduoduo'})}) }}</label>
+                                    {{ form_errors(itemForm.description) }}
+                                    <div class="quote-item-foot">
+                                        <span class="quote-item-tag {{ loop.index0 < freeLimit ? '' : 'is-paid' }}">{{ loop.index0 < freeLimit ? 'Gratuit' : ('+' ~ priceAr|number_format(0, ',', ' ') ~ ' Ar') }}</span>
+                                        <button type="button" class="btn sm remove-item" aria-label="Retirer l'article">Retirer</button>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="pf">
+                    <button type="button" class="btn sm" id="quote-add-item-btn" data-free-items-limit="{{ freeLimit }}">
+                        <i data-lucide="plus" aria-hidden="true"></i>Ajouter un article
+                        <span class="quote-item-add-hint {{ itemCount < freeLimit ? '' : 'is-paid' }}" id="quoteAddHint">{{ itemCount < freeLimit ? 'gratuit' : ('+' ~ priceAr|number_format(0, ',', ' ') ~ ' Ar') }}</span>
+                    </button>
+                </div>
+            </section>
+        </div>
+
+        <div id="envoi">
+            <section class="panel" id="tour-quote-shipping">
+                <div class="ph"><h2>Mode d'envoi</h2><span class="muted small">Un ou plusieurs</span></div>
+                <div class="pb">
+                    <div class="d-none">{{ form_row(form.services) }}</div>
+                    <div class="choice">
+                        {% for choice in form.shippingMethod %}
+                            {% set info = shippingNames[choice.vars.value]|default([choice.vars.label, '']) %}
+                            <label>
+                                <input type="checkbox" id="{{ choice.vars.id }}" name="{{ choice.vars.full_name }}" value="{{ choice.vars.value }}" data-label="{{ info[0] }}"{% if choice.vars.checked %} checked{% endif %}>
+                                <span><b>{{ info[0] }}</b><small>{{ info[1] }}</small></span>
+                            </label>
+                            {% do choice.setRendered %}
+                        {% endfor %}
+                    </div>
+                    {% do form.shippingMethod.setRendered %}
+                    {{ form_errors(form.shippingMethod) }}
+                    <p class="muted small quote-note">Départs aériens hebdomadaires.</p>
+                </div>
+            </section>
+        </div>
+
+        <div id="coord">
+            <section class="panel" id="tour-quote-coordinates">
+                <div class="ph"><h2>Vos coordonnées</h2>{% if not app.user %}<a class="link small" href="{{ path('app_login') }}">Déjà un compte ?</a>{% endif %}</div>
+                <div class="pb fields">
+                    {{ form_row(form.firstName, {'row_attr': {'class': 'f'}, 'attr': form.firstName.vars.attr|merge({'class': 'form-control', 'autocomplete': 'given-name'})}) }}
+                    {{ form_row(form.lastName, {'row_attr': {'class': 'f'}, 'attr': form.lastName.vars.attr|merge({'class': 'form-control', 'autocomplete': 'family-name'})}) }}
+                    {{ form_row(form.email, {'label': 'E-mail', 'row_attr': {'class': 'f'}, 'attr': form.email.vars.attr|merge({'class': 'form-control', 'autocomplete': 'email'})}) }}
+                    {{ form_row(form.phone, {'row_attr': {'class': 'f'}, 'attr': form.phone.vars.attr|merge({'class': 'form-control', 'autocomplete': 'tel', 'placeholder': '034 00 000 00'})}) }}
+                    {{ form_row(form.company, {'row_attr': {'class': 'f'}, 'attr': form.company.vars.attr|merge({'class': 'form-control'})}) }}
+                    {{ form_row(form.referralSource, {'row_attr': {'class': 'f'}, 'attr': form.referralSource.vars.attr|merge({'class': 'form-select'})}) }}
+                    <div class="f all" id="tour-quote-additional">
+                        {{ form_row(form.additionalInfo, {'row_attr': {'class': 'f'}, 'attr': form.additionalInfo.vars.attr|merge({'class': 'form-control', 'rows': 2})}) }}
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <aside class="panel">
+        <div class="ph"><h3>Récapitulatif</h3></div>
+        <div class="pb">
+            <div id="quoteRecapLines">
+                {% for itemForm in form.items %}
+                    <div class="quote-recap-line">
+                        <span class="quote-recap-line-label">{{ loop.index }}. {{ itemForm.productType.vars.value ?: 'Article sans type' }}{{ itemForm.quantity.vars.value ? ' × ' ~ itemForm.quantity.vars.value : '' }}</span>
+                        <span class="quote-recap-line-price {{ loop.index0 < freeLimit ? 'is-free' : '' }}">{{ loop.index0 < freeLimit ? 'gratuit' : (priceAr|number_format(0, ',', ' ') ~ ' Ar') }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+            <ul class="sum">
+                <li><span>Envoi</span><span id="quoteRecapShipping">à choisir</span></li>
+                <li class="total"><span>Frais de demande</span><span id="quoteRecapTotal">{{ totalAr > 0 ? (totalAr|number_format(0, ',', ' ') ~ ' Ar') : 'Gratuit' }}</span></li>
+            </ul>
+
+            <div class="note wait quote-pay {{ extraCount > 0 ? '' : 'd-none' }}" id="quoteInlinePayment">
+                <p>Des frais de <strong id="quoteInlinePaymentTotal">{{ totalAr|number_format(0, ',', ' ') }} Ar</strong> s'appliquent aux articles au-delà des 2 gratuits de votre compte. Après validation, vous serez redirigé vers une page de paiement sécurisée (MVola, Orange Money ou Airtel Money) pour les régler en ligne.</p>
+            </div>
+
+            <div id="tour-quote-privacy">
+                <label class="check">
+                    <input type="checkbox" id="{{ form.privacyPolicy.vars.id }}" name="{{ form.privacyPolicy.vars.full_name }}" value="{{ form.privacyPolicy.vars.value }}"{% if form.privacyPolicy.vars.checked %} checked{% endif %}>
+                    <span>J'accepte la <a class="link" href="{{ path('app_privacy_policy') }}" target="_blank">politique de confidentialité</a></span>
+                </label>
+                {% for error in form.privacyPolicy.vars.errors|slice(0, 1) %}<div class="invalid-feedback">{{ error.message }}</div>{% endfor %}
+                {% do form.privacyPolicy.setRendered %}
+            </div>
+
+            <div id="tour-quote-submit">
+                <button type="submit" class="btn primary lg block" id="submitButton"{% if quotesSuspended %} disabled aria-disabled="true"{% endif %}>
+                    {%- if quotesSuspended -%}Envoi indisponible{%- else -%}{{ extraCount > 0 ? ('Envoyer ma demande · ' ~ totalAr|number_format(0, ',', ' ') ~ ' Ar') : 'Envoyer ma demande · gratuit' }}{%- endif -%}
+                </button>
+                <p class="muted small quote-note quote-center">Réponse sous 24 à 72 h{% if site_contact.whatsappUrl %} · <a class="link" href="{{ site_contact.whatsappUrl }}" target="_blank" rel="noopener noreferrer">Une question ? WhatsApp</a>{% endif %}</p>
+            </div>
+        </div>
+        <div class="pf small">Sourcing, négociation, transport, dédouanement et livraison inclus.</div>
+    </aside>
+{{ form_end(form) }}
+{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+<script>
+(function() {
+    // Barre d'étapes et ligne « Envoi » du récapitulatif
+    var steps = Array.prototype.slice.call(document.querySelectorAll('.progress a'));
+    var spy = function() {
+        var current = steps.reduce(function(k, a, n) {
+            return document.querySelector(a.hash).getBoundingClientRect().top < innerHeight * 0.5 ? n : k;
+        }, 0);
+        steps.forEach(function(a, n) { a.classList.toggle('on', n <= current); });
+    };
+    addEventListener('scroll', spy, { passive: true });
+    spy();
+
+    var shipping = document.getElementById('quoteRecapShipping');
+    var boxes = document.querySelectorAll('#tour-quote-shipping .choice input');
+    var recap = function() {
+        var names = Array.prototype.filter.call(boxes, function(b) { return b.checked; })
+            .map(function(b) { return b.dataset.label; });
+        if (shipping) shipping.textContent = names.join(', ') || 'à choisir';
+    };
+    boxes.forEach(function(b) { b.addEventListener('change', recap); });
+    recap();
+})();
+</script>
+{% if not quotesSuspended %}
+<script src="https://cdn.jsdelivr.net/npm/driver.js@1.3.1/dist/driver.js.iife.js" crossorigin="anonymous"></script>
+<script src="{{ asset('js/quote.js') }}?v=20261213h" defer></script>
+<script>
+(function() {
+    function getDriverFactory() {
+        if (typeof window.driver !== "undefined" && window.driver && window.driver.js && window.driver.js.driver) {
+            return window.driver.js.driver;
+        }
+        return null;
+    }
+    function buildQuoteTourSteps() {
+        return [
+            {
+                popover: {
+                    title: "Demande de devis",
+                    description: "Ce guide présente les sections du formulaire : les produits, le mode d'envoi, vos coordonnées et l'envoi de la demande.",
+                    side: "over",
+                    align: "center"
+                }
+            },
+            {
+                element: "#tour-quote-products-block",
+                popover: {
+                    title: "Produits",
+                    description: "Pour chaque article : photo obligatoire, type, quantité, budget et description. Le récapitulatif à droite se met à jour en temps réel.",
+                    side: "bottom"
+                }
+            },
+            {
+                element: "#quote-add-item-btn",
+                popover: {
+                    title: "Plusieurs produits",
+                    description: "Utilisez ce bouton pour ajouter un article supplémentaire à votre demande.",
+                    side: "bottom"
+                }
+            },
+            {
+                element: "#tour-quote-shipping",
+                popover: {
+                    title: "Choix de l'envoi",
+                    description: "Sélectionnez un ou plusieurs modes d'expédition (maritime ou aérien). Les délais indiqués sont donnés à titre indicatif.",
+                    side: "top"
+                }
+            },
+            {
+                element: "#tour-quote-coordinates",
+                popover: {
+                    title: "Vos coordonnées",
+                    description: "Indiquez votre identité et vos moyens de contact pour que notre équipe puisse vous recontacter.",
+                    side: "top"
+                }
+            },
+            {
+                element: "#tour-quote-privacy",
+                popover: {
+                    title: "Confidentialité",
+                    description: "Vous devez accepter la politique de confidentialité pour envoyer votre demande.",
+                    side: "top"
+                }
+            },
+            {
+                element: "#tour-quote-submit",
+                popover: {
+                    title: "Envoyer",
+                    description: "Après validation, notre équipe vous recontacte sous 24 à 72 h avec un devis personnalisé.",
+                    side: "top"
+                }
+            }
+        ];
+    }
+    var quoteTourLock = false;
+    function startQuoteTour() {
+        if (quoteTourLock) {
+            return;
+        }
+        var driverFn = getDriverFactory();
+        if (!driverFn) {
+            return;
+        }
+        quoteTourLock = true;
+        var tour = driverFn({
+            showProgress: true,
+            smoothScroll: true,
+            allowClose: true,
+            overlayOpacity: 0.5,
+            overlayColor: "#17232e",
+            stageRadius: 8,
+            stagePadding: 8,
+            popoverClass: "driver-popover-duo",
+            nextBtnText: "Suivant",
+            prevBtnText: "Précédent",
+            doneBtnText: "Terminer",
+            progressText: "{{ '{{' }}current{{ '}}' }} / {{ '{{' }}total{{ '}}' }}",
+            steps: buildQuoteTourSteps(),
+            onDestroyed: function() {
+                quoteTourLock = false;
+                try {
+                    localStorage.setItem("duoimport_quote_tour_seen", "1");
+                } catch (err) {}
+            }
+        });
+        tour.drive(0);
+    }
+    function quoteTourReady() {
+        var btn = document.getElementById("quotePageTourBtn");
+        if (btn) {
+            btn.addEventListener("click", function() {
+                startQuoteTour();
+            });
+        }
+        try {
+            if (!localStorage.getItem("duoimport_quote_tour_seen")) {
+                setTimeout(function() {
+                    if (!localStorage.getItem("duoimport_quote_tour_seen")) {
+                        startQuoteTour();
+                    }
+                }, 500);
+            }
+        } catch (err) {}
+    }
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", quoteTourReady);
+    } else {
+        quoteTourReady();
+    }
+})();
+</script>
+{% endif %}
+{% endblock %}

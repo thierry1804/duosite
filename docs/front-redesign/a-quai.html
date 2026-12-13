@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette A, Quai : Duo Import MDG</title>
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400..800&display=swap" rel="stylesheet">
+<style>
+:root{--slate:#17232e;--slate-2:#22323f;--teal:#9fd0d2;--deep:#17656c;--ink:#17232e;--muted:#55656f;--line:#dbe3e4;--wash:#f1f6f6}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:15px/1.55 "Albert Sans",system-ui,sans-serif;color:var(--ink);background:#fbfdfd;font-variant-numeric:tabular-nums}
+a{color:inherit;text-decoration:none}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.w{max-width:1120px;margin:0 auto;padding:0 24px}
+header{background:var(--slate);color:#fff}
+header .w{display:flex;align-items:center;gap:28px;height:64px}
+.brand{font-size:18px;white-space:nowrap}.brand b{color:var(--teal);font-weight:750}
+nav{display:flex;gap:22px;font-size:14px;color:#c3ced3;margin-left:auto}
+nav a:hover{color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:6px;font-weight:650;border:1px solid transparent;cursor:pointer;white-space:nowrap}
+.btn.teal{background:var(--teal);color:var(--slate)}
+.btn.line{border-color:#4a5e6c;color:#fff}
+.btn.dark{background:var(--deep);color:#fff}
+header .btn{min-height:38px}
+
+.hero{background:var(--slate) url(../../public/images/hero-port-bg.webp) center 60%/cover;color:#fff;position:relative}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(23,35,46,.96),rgba(23,35,46,.72))}
+.hero .w{position:relative;display:grid;grid-template-columns:1fr 440px;gap:56px;padding-top:72px;padding-bottom:72px;align-items:center}
+h1{font-size:clamp(34px,4.6vw,56px);line-height:1.04;letter-spacing:-.025em;font-weight:750}
+h1 em{font-style:normal;color:var(--teal)}
+.hero p{margin:20px 0 28px;color:#cdd8dd;font-size:17px;max-width:46ch}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+
+.calc{background:#fff;color:var(--ink);border-radius:10px;padding:22px;box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}
+.calc h2{font-size:17px;margin-bottom:14px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--wash);border-radius:7px;padding:3px;gap:3px}
+.seg button{border:0;background:none;border-radius:5px;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--slate);color:#fff}
+.field{margin-top:16px}
+.field label{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:6px}
+.field input[type=number]{width:100%;min-height:44px;border:1px solid var(--line);border-radius:6px;padding:0 12px;font-size:20px;font-weight:650}
+.out{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.out strong{display:block;font-size:34px;line-height:1.1;letter-spacing:-.02em}
+.out span{color:var(--muted);font-size:13px}
+.calc .btn{width:100%;margin-top:14px}
+
+.track{background:var(--teal)}
+.track form{display:grid;grid-template-columns:auto 1fr 1fr auto;gap:10px;align-items:center;padding:14px 0}
+.track b{display:flex;align-items:center;gap:8px;margin-right:12px}
+.track input{min-height:44px;border:0;border-radius:6px;padding:0 14px;width:100%;background:#fff}
+
+section{padding:80px 0}
+h2.t{font-size:30px;letter-spacing:-.02em;line-height:1.15;margin-bottom:8px}
+.sub{color:var(--muted);max-width:60ch;margin-bottom:36px}
+.route{display:grid;grid-template-columns:repeat(5,1fr);counter-reset:s}
+.route li{list-style:none;position:relative;padding:44px 20px 0 0}
+.route li::before{counter-increment:s;content:counter(s);position:absolute;top:0;left:0;width:28px;height:28px;border-radius:50%;background:var(--slate);color:var(--teal);display:grid;place-items:center;font-size:13px;font-weight:700}
+.route li:not(:last-child)::after{content:"";position:absolute;top:13px;left:36px;right:8px;height:2px;background:var(--line)}
+.route h3{font-size:15px;margin-bottom:4px}.route p{font-size:13.5px;color:var(--muted)}
+
+.rates{background:var(--wash)}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:8px;overflow:hidden}
+th,td{text-align:left;padding:16px 18px;border-bottom:1px solid var(--line)}
+th{font-size:12.5px;color:var(--muted);font-weight:600}
+td:first-child{font-weight:700}
+td:first-child span{display:flex;align-items:center;gap:10px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:28px}
+.facts div{display:flex;gap:12px;font-size:14px}.facts svg{color:var(--deep);width:22px;height:22px}
+
+.voices{columns:3;column-gap:40px}
+.voices blockquote{break-inside:avoid;margin-bottom:32px}
+.voices p{font-size:15.5px}
+.voices footer{margin-top:10px;font-size:13px;color:var(--muted)}.voices footer b{color:var(--ink)}
+
+.end{background:var(--slate);color:#fff}
+.end .w{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+.foot{background:#0f1922;color:#93a4ad;padding:32px 0;font-size:13px}
+.foot .w{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.menu{display:none;margin-left:auto;background:none;border:0;color:#fff;width:44px;height:44px;place-items:center}
+@media(max-width:920px){
+ nav,header .btn{display:none}.menu{display:grid}
+ .hero .w{grid-template-columns:1fr;gap:32px;padding-top:40px;padding-bottom:40px}
+ .track form{grid-template-columns:1fr}
+ section{padding:52px 0}
+ .route{grid-template-columns:1fr}.route li{padding:2px 0 24px 44px}
+ .route li:not(:last-child)::after{left:13px;top:34px;bottom:6px;right:auto;width:2px;height:auto}
+ .facts,.voices{grid-template-columns:1fr;columns:1}
+ thead{display:none}tr{display:grid;grid-template-columns:1fr 1fr;border-bottom:8px solid var(--wash)}
+ td:first-child{grid-column:1/-1}td::before{content:attr(data-l);display:block;font-size:12px;color:var(--muted);font-weight:500}
+}
+</style>
+</head>
+<body>
+<svg style="display:none">
+<symbol id="zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></symbol>
+<symbol id="plane" viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></symbol>
+<symbol id="ship" viewBox="0 0 24 24"><path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2c1.3 0 1.9.5 2.5 1M19.4 20A12 12 0 0 0 21 14l-9-4-9 4c0 2.9.9 5.3 2.8 7.8M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6M12 10v4M12 2v3"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="wallet" viewBox="0 0 24 24"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+<symbol id="box" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.7zM3.3 7l8.7 5 8.7-5M12 22V12"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+</svg>
+
+<header><div class="w">
+ <a class="brand" href="#">Duo <b>Import</b> MDG</a>
+ <nav><a href="#">Services</a><a href="#tarifs">Tarifs</a><a href="#">Qui sommes-nous</a><a href="#">Contact</a><a href="#">Connexion</a></nav>
+ <a class="btn teal" href="#">Passer commande</a>
+ <button class="menu" aria-label="Menu"><svg><use href="#menu"/></svg></button>
+</div></header>
+
+<div class="hero"><div class="w">
+ <div>
+  <h1>De la Chine à vos mains, <em>à Madagascar.</em></h1>
+  <p>Nous trouvons vos produits, les vérifions, les achetons et les expédions. Aucun minimum de commande, aucun minimum de budget.</p>
+  <div class="acts"><a class="btn teal" href="#">Demander un devis <svg><use href="#arrow"/></svg></a><a class="btn line" href="#">Passer commande</a></div>
+ </div>
+ <div class="calc">
+  <h2>Combien coûte le transport ?</h2>
+  <div class="seg" id="seg">
+   <button type="button" data-m="x" aria-pressed="false"><svg><use href="#zap"/></svg>Express</button>
+   <button type="button" data-m="a" aria-pressed="true"><svg><use href="#plane"/></svg>Aérien</button>
+   <button type="button" data-m="s" aria-pressed="false"><svg><use href="#ship"/></svg>Maritime</button>
+  </div>
+  <div class="field"><label for="q"><span id="ql">Poids du colis</span><span id="qu">kg</span></label><input id="q" type="number" min="0" step="0.1" value="2"></div>
+  <div class="out" aria-live="polite"><strong id="r"></strong><span id="d"></span></div>
+  <a class="btn dark" href="#">Obtenir un devis précis</a>
+ </div>
+</div></div>
+
+<div class="track"><div class="w"><form onsubmit="return false">
+ <b><svg><use href="#search"/></svg>Suivre un devis</b>
+ <input aria-label="Numéro de devis" placeholder="Numéro de devis">
+ <input aria-label="E-mail" type="email" placeholder="Votre e-mail">
+ <button class="btn dark">Voir où il en est</button>
+</form></div></div>
+
+<section><div class="w">
+ <h2 class="t">Comment ça se passe</h2>
+ <p class="sub">Vous validez le devis avant tout achat. Le transport se paie à la réception.</p>
+ <ol class="route">
+  <li><h3>Vous nous dites quoi</h3><p>Photo, description, quantité, budget. En ligne, par message ou par téléphone.</p></li>
+  <li><h3>Devis en 24 à 72 h</h3><p>Produits trouvés, prix, options de transport.</p></li>
+  <li><h3>Achat en Chine</h3><p>Après validation, achat et réception à notre entrepôt.</p></li>
+  <li><h3>Traversée</h3><p>Avion ou bateau. Frais estimés environ un mois avant l'arrivée.</p></li>
+  <li><h3>Remise</h3><p>Au bureau ou livré chez vous.</p></li>
+ </ol>
+</div></section>
+
+<section class="rates" id="tarifs"><div class="w">
+ <h2 class="t">Le transport, Chine → Madagascar</h2>
+ <p class="sub">Délais comptés à partir du départ. Ajoutez 3 à 7 jours pour l'envoi du fournisseur à notre entrepôt.</p>
+ <table>
+  <thead><tr><th>Mode</th><th>Délai</th><th>Tarif</th><th>À savoir</th></tr></thead>
+  <tbody>
+   <tr><td><span><svg><use href="#zap"/></svg>Aérien express</span></td><td data-l="Délai">3 à 5 jours</td><td data-l="Tarif">95 000 MGA / kg</td><td data-l="À savoir">Forfait minimum 200 g</td></tr>
+   <tr><td><span><svg><use href="#plane"/></svg>Aérien normal</span></td><td data-l="Délai">10 à 20 jours</td><td data-l="Tarif">80 000 MGA / kg</td><td data-l="À savoir">Forfait minimum 200 g</td></tr>
+   <tr><td><span><svg><use href="#ship"/></svg>Maritime</span></td><td data-l="Délai">55 à 70 jours</td><td data-l="Tarif">420 $ / m³, 400 $ dès 0,30 m³</td><td data-l="À savoir">Converti au taux du jour d'arrivée</td></tr>
+  </tbody>
+ </table>
+ <div class="facts">
+  <div><svg><use href="#search"/></svg><p><b>Devis gratuit</b> pour vos 2 premiers articles, puis 2 500 MGA par article.</p></div>
+  <div><svg><use href="#wallet"/></svg><p><b>Commission de 15 à 25 %</b> sur le prix des articles seulement, jamais sur l'envoi.</p></div>
+  <div><svg><use href="#box"/></svg><p><b>Prix annoncé</b> : l'article livré à notre entrepôt en Chine.</p></div>
+ </div>
+</div></section>
+
+<section><div class="w">
+ <h2 class="t">Ils commandent avec nous</h2>
+ <p class="sub">Particuliers et revendeurs, de Tana à Majunga.</p>
+ <div class="voices">
+  <blockquote><p>« Pour être honnête, j'étais un peu méfiante au début, car c'était ma toute première commande à l'étranger. Aujourd'hui, ça fait plus de deux ans que je commande avec eux. »</p><footer><b>Nantenaina H.</b>, particulier, Tana</footer></blockquote>
+  <blockquote><p>« Depuis, je commande au moins deux fois par an pour ma boutique. C'est un vrai partenariat de confiance ! »</p><footer><b>Lova's Style</b>, boutique de mode, Tamatave</footer></blockquote>
+  <blockquote><p>« J'avais un peu peur à cause des arnaques qu'on voit partout. Mais dès la première commande, j'ai été rassuré. »</p><footer><b>Josoa</b>, Majunga</footer></blockquote>
+ </div>
+</div></section>
+
+<section class="end"><div class="w"><h2 class="t">Vous avez un article en tête ?</h2><div class="acts"><a class="btn teal" href="#">Demander un devis</a><a class="btn line" href="#">Écrire sur WhatsApp</a></div></div></section>
+<div class="foot"><div class="w"><span>© 2026 Duo Import MDG</span><span>CGV · Politique de confidentialité</span></div></div>
+
+<script>
+const seg=document.getElementById('seg'),q=document.getElementById('q');let m='a';
+const fmt=n=>Math.round(n).toLocaleString('fr-FR');
+function calc(){
+ const v=Math.max(0,parseFloat(q.value)||0);
+ document.getElementById('ql').textContent=m==='s'?'Volume du colis':'Poids du colis';
+ document.getElementById('qu').textContent=m==='s'?'m³':'kg';
+ const r=m==='s'?fmt(v*(v<.3?420:400))+' $':fmt(Math.max(v,.2)*(m==='x'?95000:80000))+' MGA';
+ document.getElementById('r').textContent=v?r:'0';
+ document.getElementById('d').textContent='Estimation, hors prix des articles. Arrivée '+{x:'3 à 5',a:'10 à 20',s:'55 à 70'}[m]+' jours après le départ.';
+}
+seg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ m=b.dataset.m;[...seg.children].forEach(c=>c.setAttribute('aria-pressed',c===b));q.value=m==='s'?0.5:2;calc()});
+q.addEventListener('input',calc);calc();
+</script>
+</body>
+</html>
