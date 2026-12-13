@@ -2,369 +2,114 @@
 
 {% block title %}Contact - Duo Import MDG{% endblock %}
 
-{% block stylesheets %}
-{{ parent() }}
-<style>
-    .page-header {
-        background: linear-gradient(45deg, #2b4eff,rgb(170, 163, 211));
-        position: relative;
-        overflow: hidden;
-    }
-    
-    .page-header::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        right: 0;
-        bottom: 0;
-        left: 0;
-        background: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAAXNSR0IArs4c6QAAAB5JREFUGFdjZMACGGFi7969+y8kJATmwwWRNRAvCAAm1wQG3KGoPAAAAABJRU5ErkJggg==') repeat;
-        opacity: 0.1;
-    }
+{% block main_class %}v3{% endblock %}
 
-    .contact-card {
-        background: #fff;
-        border-radius: 15px;
-        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-        transition: all 0.3s ease;
-        padding: 2rem;
-    }
-
-    .contact-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 15px 40px rgba(0,0,0,0.15);
-    }
-
-    .contact-icon {
-        width: 60px;
-        height: 60px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 50%;
-        background: rgba(43, 78, 255, 0.1);
-        color: #2b4eff;
-        font-size: 24px;
-        margin-bottom: 1.5rem;
-        transition: all 0.3s ease;
-    }
-
-    .contact-card:hover .contact-icon {
-        background: #2b4eff;
-        color: #fff;
-    }
-
-    .form-control {
-        border-radius: 8px;
-        padding: 0.8rem 1.2rem;
-        border: 1px solid #e9ecef;
-        transition: all 0.3s ease;
-    }
-
-    .form-control:focus {
-        border-color: #2b4eff;
-        box-shadow: 0 0 0 0.2rem rgba(43, 78, 255, 0.25);
-    }
-
-    .btn-primary {
-        background: #2b4eff;
-        border: none;
-        padding: 0.8rem 2rem;
-        border-radius: 8px;
-        font-weight: 600;
-        transition: all 0.3s ease;
-    }
-
-    .btn-primary:hover {
-        background: #1a3dff;
-        transform: translateY(-2px);
-    }
-
-    .social-icons a {
-        width: 40px;
-        height: 40px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 50%;
-        margin-right: 10px;
-        transition: all 0.3s ease;
-        background: rgba(43, 78, 255, 0.1);
-        color: #2b4eff;
-    }
-
-    .social-icons a:hover {
-        background: #2b4eff;
-        color: #fff;
-        transform: translateY(-3px);
-    }
-
-    .map-container {
-        border-radius: 15px;
-        overflow: hidden;
-        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-    }
-
-    .accordion-item {
-        border-radius: 10px;
-        overflow: hidden;
-        margin-bottom: 1rem;
-    }
-
-    .accordion-button {
-        padding: 1.2rem;
-        font-weight: 600;
-        background: #fff;
-    }
-
-    .accordion-button:not(.collapsed) {
-        background: #2b4eff;
-        color: #fff;
-    }
-
-    .loader-container {
-        background: rgba(255, 255, 255, 0.95) !important;
-    }
-
-    .spinner-border {
-        color: #2b4eff !important;
-    }
-</style>
-{% endblock %}
+{% block end_cta %}{% endblock %}
 
 {% block body %}
-<section class="page-header bg-primary text-white py-5">
-    <div class="container">
-        <h1 class="display-4">Contactez-nous</h1>
-        <p class="lead">Nous sommes à votre écoute pour répondre à toutes vos questions</p>
-    </div>
-</section>
+<div class="head"><div class="w">
+  <div>
+    <div class="crumb"><a href="{{ path('app_home') }}">Accueil</a><span>/</span>Contact</div>
+    <h1>Écrivez-nous ou passez nous voir</h1>
+    <p class="lead">Choisissez le canal qui vous arrange. Une personne de l'équipe vous répond.</p>
+  </div>
+  <div class="head-art" data-art="mail"></div>
+</div></div>
 
-<section class="contact-info py-5">
-    <div class="container">
-        <div class="row">
-            <div class="col-md-6 mb-4 mb-md-0">
-                <h2 class="mb-4">Nos coordonnées</h2>
-                
-                <div class="contact-item d-flex mb-4">
-                    <div class="contact-icon bg-primary text-white rounded-circle me-3">
-                        <i class="fas fa-map-marker-alt"></i>
-                    </div>
-                    <div>
-                        <h3 class="h5">Adresse</h3>
-                        <p class="mb-0">{{ site_contact.addressLinesList|join('<br>')|raw }}</p>
-                    </div>
-                </div>
-                
-                <div class="contact-item d-flex mb-4">
-                    <div class="contact-icon bg-primary text-white rounded-circle me-3">
-                        <i class="fas fa-phone"></i>
-                    </div>
-                    <div>
-                        <h3 class="h5">Téléphone</h3>
-                        {% for phone in site_contact.phones %}
-                            <p class="mb-0">
-                                <a href="{{ site_contact.toTelHref(phone.number) }}">{{ phone.number }}</a>
-                            </p>
-                        {% endfor %}
-                    </div>
-                </div>
-                
-                <div class="contact-item d-flex mb-4">
-                    <div class="contact-icon bg-primary text-white rounded-circle me-3">
-                        <i class="fas fa-envelope"></i>
-                    </div>
-                    <div>
-                        <h3 class="h5">Email</h3>
-                        <p class="mb-0">
-                            <a href="mailto:{{ site_contact.settings.email }}">{{ site_contact.settings.email }}</a>
-                        </p>
-                    </div>
-                </div>
-                
-                <div class="contact-item d-flex">
-                    <div class="contact-icon bg-primary text-white rounded-circle me-3">
-                        <i class="fas fa-clock"></i>
-                    </div>
-                    <div>
-                        <h3 class="h5">Horaires d'ouverture</h3>
-                        <p class="mb-0">{{ site_contact.formatContactHoursLines()|join('<br>')|raw }}</p>
-                    </div>
-                </div>
-                
-                <div class="mt-4">
-                    <h3 class="h5">Suivez-nous</h3>
-                    <div class="social-icons">
-                        {% for link in site_contact.socialLinks %}
-                            <a href="{{ link.url }}" target="_blank" rel="noopener noreferrer" class="text-white bg-primary me-2">
-                                <i class="fab fa-{{ site_contact.socialIconClass(link.network) }}"></i>
-                            </a>
-                        {% endfor %}
-                    </div>
-                </div>
-            </div>
-            
-            <div class="col-md-6">
-                <div class="card border-0 shadow-sm">
-                    <div class="card-body p-4">
-                        <h2 class="card-title mb-4">Envoyez-nous un message</h2>
-                        
-                        {% for message in app.flashes('success') %}
-                            <div class="alert alert-success">
-                                {{ message }}
-                            </div>
-                        {% endfor %}
+<div class="w"><ul class="chans">
+  {% if site_contact.whatsappUrl %}
+    <li class="k3"><a href="{{ site_contact.whatsappUrl }}" target="_blank" rel="noopener noreferrer"><span><i data-lucide="message-circle"></i></span><h2>WhatsApp</h2><p>Discussion directe</p><small>Pour une photo ou un lien de produit</small><em>Ouvrir la discussion <i data-lucide="arrow-up-right"></i></em></a></li>
+  {% endif %}
+  {% for phone in site_contact.phones|slice(0, 1) %}
+    <li class="k1"><a href="{{ site_contact.toTelHref(phone.number) }}"><span><i data-lucide="phone"></i></span><h2>Téléphone</h2><p>{{ phone.number }}</p><small>Aux heures d'ouverture</small><em>Appeler <i data-lucide="arrow-up-right"></i></em></a></li>
+  {% endfor %}
+  <li class="k4"><a href="mailto:{{ site_contact.settings.email }}"><span><i data-lucide="mail"></i></span><h2>E-mail</h2><p>{{ site_contact.settings.email }}</p><small>Pour un dossier ou des pièces jointes</small><em>Écrire <i data-lucide="arrow-up-right"></i></em></a></li>
+  <li class="k2"><a href="#venir"><span><i data-lucide="calendar-check"></i></span><h2>Sur rendez-vous</h2><p>À notre local</p><small>Pour payer ou retirer un colis</small><em>Voir l'adresse <i data-lucide="arrow-up-right"></i></em></a></li>
+</ul></div>
 
-                        {{ form_start(form, {'attr': {'id': 'contactForm'}}) }}
-                            {{ form_row(form.name, {'label': 'Nom complet *', 'attr': {'class': 'form-control'}}) }}
-                            {{ form_row(form.email, {'label': 'Email *', 'attr': {'class': 'form-control'}}) }}
-                            {{ form_row(form.subject, {'label': 'Sujet *', 'attr': {'class': 'form-control'}}) }}
-                            {{ form_row(form.message, {'label': 'Message *', 'attr': {'class': 'form-control', 'rows': 5}}) }}
-                            
-                            <button type="submit" class="btn btn-primary">Envoyer le message</button>
-                        {{ form_end(form) }}
-                    </div>
-                </div>
-            </div>
-        </div>
+<div class="w ct">
+  {{ form_start(form, { attr: { class: 'panel ct-form', novalidate: 'novalidate' } }) }}
+    <div class="ct-fields">
+      <h2>Envoyer un message</h2>
+      {% for message in app.flashes('success') %}<div class="note flash ok" role="status"><i data-lucide="check"></i><p>{{ message }}</p></div>{% endfor %}
+      {% for message in app.flashes('error') %}<div class="note flash ko" role="alert"><i data-lucide="triangle-alert"></i><p>{{ message }}</p></div>{% endfor %}
+      {{ form_errors(form) }}
+      <fieldset class="topics"><legend>Votre message concerne</legend>
+        <label><input type="radio" name="topic_choice" value="article" data-sub="Demande sur un article" data-ph="Décrivez l'article, la quantité, et collez un lien si vous en avez un." checked><span><i data-lucide="package-search"></i>Un article</span></label>
+        <label><input type="radio" name="topic_choice" value="devis" data-sub="Question sur mon devis" data-ph="Indiquez votre numéro de devis (DUO-…)."><span><i data-lucide="route"></i>Un devis en cours</span></label>
+        <label><input type="radio" name="topic_choice" value="projet" data-sub="Projet sur mesure" data-ph="Produit à développer, emballage à votre marque : dites-nous où vous en êtes."><span><i data-lucide="drafting-compass"></i>Un projet sur mesure</span></label>
+        <label><input type="radio" name="topic_choice" value="autre" data-sub="" data-ph="Comment pouvons-nous vous aider ?"><span><i data-lucide="message-square"></i>Autre chose</span></label>
+      </fieldset>
+      <div class="note tip" data-tip="article"><i data-lucide="lightbulb"></i><p>Pour un prix précis, la demande de devis est plus rapide. <a class="link" href="{{ path('app_quote') }}">Demander un devis</a></p></div>
+      <div class="note tip" data-tip="devis" hidden><i data-lucide="lightbulb"></i><p>Étapes et arrivée prévue sont déjà en ligne. <a class="link" href="{{ path('app_tracking_search') }}">Suivre mon devis</a></p></div>
+      <div class="fields">
+        <label class="f"><span>Nom complet</span>{{ form_widget(form.name, { attr: { class: '', autocomplete: 'name' } }) }}{{ form_errors(form.name) }}</label>
+        <label class="f"><span>E-mail</span>{{ form_widget(form.email, { attr: { class: '', autocomplete: 'email' } }) }}{{ form_errors(form.email) }}</label>
+        <label class="f all"><span>Sujet</span>{{ form_widget(form.subject, { attr: { class: '' } }) }}{{ form_errors(form.subject) }}</label>
+        <label class="f all"><span>Message</span>{{ form_widget(form.message, { attr: { class: '', rows: 6 } }) }}{{ form_errors(form.message) }}</label>
+      </div>
+      <p class="err" role="alert"></p>
+      <button type="submit" class="btn primary lg"><i data-lucide="send"></i>Envoyer le message</button>
     </div>
-</section>
+  {{ form_end(form) }}
 
-{% if site_contact.settings.mapEmbedUrl %}
-<section class="map-section">
-    <div class="container-fluid p-0">
-        <div class="map-container">
-            <iframe src="{{ site_contact.settings.mapEmbedUrl }}" width="100%" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-        </div>
-    </div>
-</section>
-{% endif %}
-
-<section class="faq bg-light py-5">
-    <div class="container">
-        <h2 class="text-center mb-5">Questions fréquemment posées</h2>
-        
-        <div class="row">
-            <div class="col-lg-10 mx-auto">
-                <div class="accordion" id="faqAccordion">
-                    <div class="accordion-item border-0 mb-3 shadow-sm">
-                        <h2 class="accordion-header" id="headingOne">
-                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
-                                Comment puis-je commencer à importer des produits depuis la Chine ?
-                            </button>
-                        </h2>
-                        <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#faqAccordion">
-                            <div class="accordion-body">
-                                Pour commencer à importer des produits depuis la Chine, contactez-nous pour une consultation initiale. Nous discuterons de vos besoins, de votre budget et de vos délais. Ensuite, nous vous proposerons une solution adaptée à votre projet et vous accompagnerons à chaque étape du processus d'importation.
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="accordion-item border-0 mb-3 shadow-sm">
-                        <h2 class="accordion-header" id="headingTwo">
-                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
-                                Quels types de produits pouvez-vous importer ?
-                            </button>
-                        </h2>
-                        <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#faqAccordion">
-                            <div class="accordion-body">
-                                Nous importons une large gamme de produits, notamment l'électronique, le textile, le mobilier, les produits de beauté, les jouets, les articles de sport, les outils et le matériel industriel. Si vous avez besoin d'importer un produit spécifique, n'hésitez pas à nous contacter pour discuter de vos besoins.
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="accordion-item border-0 mb-3 shadow-sm">
-                        <h2 class="accordion-header" id="headingThree">
-                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
-                                Quels sont les délais d'importation depuis la Chine ?
-                            </button>
-                        </h2>
-                        <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#faqAccordion">
-                            <div class="accordion-body">
-                                Les délais d'importation dépendent du type de produit, de la quantité, du mode de transport et de la saison.<br/>
-                                Avant le départ, comptez <strong>3 à 7 jours</strong> pour la livraison des articles par le fournisseur à notre entrepôt en Chine. Le décompte du délai d'envoi ne commence qu'à partir de la date de départ réel.<br/>
-                                Pour le transport aérien, un départ est prévu chaque semaine. Le délai annoncé de <strong>3 à 5</strong> (express) ou <strong>10 à 20 jours</strong> (normal) correspond uniquement au transport et commence à partir du départ de l'avion.<br/>
-                                Pour le transport maritime, le délai estimé est de <strong>50 à 70 jours</strong> à compter du départ du bateau.
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="accordion-item border-0 shadow-sm">
-                        <h2 class="accordion-header" id="headingFour">
-                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFour" aria-expanded="false" aria-controls="collapseFour">
-                                Comment garantissez-vous la qualité des produits importés ?
-                            </button>
-                        </h2>
-                        <div id="collapseFour" class="accordion-collapse collapse" aria-labelledby="headingFour" data-bs-parent="#faqAccordion">
-                            <div class="accordion-body">
-                                Nous mettons en place des procédures de contrôle qualité rigoureuses à différentes étapes du processus d'importation. Cela inclut la sélection minutieuse des fournisseurs, l'inspection avant production, le contrôle pendant la production et l'inspection finale avant expédition. Nous veillons également à ce que les produits soient conformes aux normes européennes et disposent des certifications nécessaires.
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- Loader -->
-<div id="contact-loader" class="loader-container" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255, 255, 255, 0.8); z-index: 9999;">
-    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center;">
-        <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
-            <span class="visually-hidden">Chargement...</span>
-        </div>
-        <p class="mt-3">Envoi de votre message en cours...</p>
-    </div>
+  <aside class="stack" id="venir">
+    <section class="visit">
+      <div class="visit-art" data-art="pinroute"></div>
+      <ul>
+        <li><i data-lucide="map-pin"></i><div><b>Adresse</b><span>{{ site_contact.addressLinesList|join('<br>')|raw }}</span></div></li>
+        <li><i data-lucide="clock"></i><div><b>Horaires</b><span>{{ site_contact.formatContactHoursLines()|join('<br>')|raw }}</span></div></li>
+      </ul>
+      <p class="small">Passage sur rendez-vous uniquement.</p>
+    </section>
+    {% if site_contact.socialLinks|length %}
+      <section class="panel social"><div class="pb"><h3>Suivez-nous</h3><div class="acts">
+        {% for link in site_contact.socialLinks %}
+          <a class="btn sm" href="{{ link.url }}" target="_blank" rel="noopener noreferrer"><i class="fab fa-{{ site_contact.socialIconClass(link.network) }}" aria-hidden="true"></i>{{ link.network }}</a>
+        {% endfor %}
+      </div></div></section>
+    {% endif %}
+  </aside>
 </div>
 
-<style>
-.contact-icon {
-    width: 40px;
-    height: 40px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
+{% if site_contact.settings.mapEmbedUrl %}
+  <iframe class="map" src="{{ site_contact.settings.mapEmbedUrl }}" title="Carte : notre local" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+{% endif %}
 
-.map-container {
-    position: relative;
-    overflow: hidden;
-}
-</style>
+<section class="sec sunk"><div class="w duo">
+  <header><h2>Questions fréquentes</h2><p>Une autre question ? Le formulaire et WhatsApp sont là pour ça.</p></header>
+  <div class="faq"><details open><summary>Comment commencer à importer ?<i data-lucide="plus"></i></summary><p>Envoyez une demande de devis, ou contactez-nous. Nous parlons de votre besoin, de votre budget et de vos délais, puis nous proposons une solution.</p></details><details><summary>Y a-t-il un minimum de commande ?<i data-lucide="plus"></i></summary><p>Non. Ni minimum de quantité ni minimum de budget : un seul article est possible.</p></details><details><summary>Le devis est-il payant ?<i data-lucide="plus"></i></summary><p>Les 2 premiers articles du compte sont gratuits, puis 2 500 MGA par article. <a class="link" href="{{ path('app_tarifs') }}#devis">Détail des tarifs</a></p></details><details><summary>Quels produits pouvez-vous importer ?<i data-lucide="plus"></i></summary><p>Électronique, textile, mobilier, beauté, jouets, sport, outils, matériel industriel. Pour un produit précis, demandez-nous.</p></details><details><summary>Quels sont les délais ?<i data-lucide="plus"></i></summary><p>3 à 7 jours jusqu'à notre entrepôt en Chine, puis, à partir du départ : 3 à 5 jours en express, 10 à 20 jours en aérien normal, 50 à 70 jours par bateau. Départs aériens chaque semaine.</p></details><details><summary>Comment garantissez-vous la qualité ?<i data-lucide="plus"></i></summary><p>Sélection des fournisseurs, contrôle pendant la production et inspection avant expédition.</p></details></div>
+</div></section>
+{% endblock %}
 
 {% block javascripts %}
-{{ parent() }}
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    // Animation des cartes de contact
-    const cards = document.querySelectorAll('.contact-card');
-    cards.forEach((card, index) => {
-        card.style.opacity = '0';
-        card.style.transform = 'translateY(20px)';
-        setTimeout(() => {
-            card.style.transition = 'all 0.5s ease';
-            card.style.opacity = '1';
-            card.style.transform = 'translateY(0)';
-        }, index * 200);
-    });
-
-    // Gestion du formulaire et loader
-    const form = document.getElementById('contactForm');
-    const loader = document.getElementById('contact-loader');
-    if (form) {
-        const newForm = form.cloneNode(true);
-        form.parentNode.replaceChild(newForm, form);
-        
-        const submitButton = newForm.querySelector('button[type="submit"]');
-        
-        newForm.addEventListener('submit', function(e) {
-            if (this.checkValidity()) {
-                loader.style.display = 'block';
-                submitButton.disabled = true;
-            }
-        });
+(() => {
+  const f = document.querySelector('.ct-form'), sub = f.querySelector('[id$="_subject"]'), msg = f.querySelector('textarea'), err = f.querySelector('.err');
+  const topics = [...f.querySelectorAll('[name=topic_choice]')];
+  const topic = fill => {
+    const r = f.querySelector('[name=topic_choice]:checked');
+    if (fill) sub.value = r.dataset.sub;
+    msg.placeholder = r.dataset.ph;
+    f.querySelectorAll('[data-tip]').forEach(t => t.hidden = t.dataset.tip !== r.value);
+  };
+  topics.forEach(r => r.onchange = () => topic(true));
+  // Après une erreur serveur, le sujet déjà saisi est conservé
+  topic(!sub.value);
+  f.addEventListener('input', e => { e.target.removeAttribute('aria-invalid'); err.textContent = ''; });
+  f.addEventListener('submit', e => {
+    const bad = [...f.querySelectorAll('input:not([type=radio]):not([type=hidden]), textarea')].find(x => !x.value.trim() || !x.checkValidity());
+    if (bad) {
+      e.preventDefault();
+      err.textContent = bad.type === 'email' && bad.value ? 'Cet e-mail semble incomplet.' : 'Remplissez le champ « ' + bad.closest('label').firstElementChild.textContent + ' ».';
+      bad.setAttribute('aria-invalid', 'true');
+      bad.focus();
+      return;
     }
-});
+    // Le radio de rubrique n'est pas un champ du formulaire Symfony
+    topics.forEach(r => r.disabled = true);
+    f.querySelector('button[type=submit]').disabled = true;
+  });
+})();
 </script>
 {% endblock %}
-{% endblock %} 

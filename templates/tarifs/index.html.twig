@@ -2,237 +2,117 @@
 
 {% block title %}Tarifs - Duo Import MDG{% endblock %}
 
+{% block main_class %}v3{% endblock %}
+
 {% block body %}
-<section class="page-header bg-primary text-white py-5">
-    <div class="container">
-        <h1 class="display-4">Nos tarifs</h1>
-        <p class="lead">Tout ce que vous payez, en clair. Aucun minimum de commande, aucun minimum de budget.</p>
+<div class="head"><div class="w">
+  <div>
+    <div class="crumb"><a href="{{ path('app_home') }}">Accueil</a><span>/</span>Tarifs</div>
+    <h1>Tout ce que vous payez, en clair</h1>
+    <p class="lead">Vous payez en trois temps, jamais tout d'avance. Aucun minimum de commande ni de budget.</p>
+  </div>
+  <div class="head-art" data-art="scale"></div>
+</div></div>
+<div class="w"><ol class="paywhen"><li><span class="ico"><i data-lucide="file-plus-2"></i></span><p>À la demande</p><h2>Frais de devis</h2><small>Gratuit pour 2 articles, puis 2 500 MGA par article</small></li><li><span class="ico"><i data-lucide="shopping-bag"></i></span><p>À la validation</p><h2>Articles et commission</h2><small>En une fois. Aucun achat sans ce paiement</small></li><li><span class="ico"><i data-lucide="package-check"></i></span><p>À la réception</p><h2>Transport</h2><small>Selon le poids ou le volume de votre colis</small></li></ol></div>
+<nav class="subnav tf-nav"><div class="w"><a href="#devis">1. Devis</a><a href="#commission">2. Commission</a><a href="#article">3. Articles</a><a href="#transport">4. Transport</a><a href="#estimer">Estimer ma commande</a></div></nav>
+
+<section class="sec" id="devis"><div class="w duo">
+  <header><h2>Demande de devis</h2><p>Payée par Mobile Money. Un devis payé n'est pas remboursable.</p></header>
+  <div class="stack">
+    <div class="slots">
+      <div class="free"><p>Vos 2 premiers articles</p><strong>Gratuit</strong><div><span><i data-lucide="gift"></i>1</span><span><i data-lucide="gift"></i>2</span></div></div>
+      <div class="paid"><p>Chaque article suivant</p><strong>2 500 MGA</strong><div><span>3</span><span>4</span><span>5</span><span>+</span></div></div>
     </div>
-</section>
-
-<section class="py-5">
-    <div class="container">
-
-        <h2 class="tarif-title">1. Demande de devis</h2>
-        <div class="row g-3 mb-4">
-            <div class="col-md-4">
-                <div class="card h-100 border-0 shadow-sm tarif-box tarif-box--highlight">
-                    <div class="card-body">
-                        <div class="tarif-big">Gratuit</div>
-                        <div class="text-muted">Les 2 premiers articles du compte</div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card h-100 border-0 shadow-sm tarif-box">
-                    <div class="card-body">
-                        <div class="tarif-big">2 500 <small>MGA / article</small></div>
-                        <div class="text-muted">Chaque article suivant, même sur un autre devis</div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card h-100 border-0 shadow-sm tarif-box">
-                    <div class="card-body">
-                        <div class="tarif-big">24–72 <small>heures</small></div>
-                        <div class="text-muted">Selon la recherche et le nombre de devis</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="alert alert-warning">
-            <strong>Tarif sur mesure</strong> pour les véhicules, machines ou recherches qui demandent un déplacement (marché, usine). Précisez votre produit avant de payer&nbsp;: nous vous confirmons le prix.
-        </div>
-
-        <div class="row g-3 mb-4">
-            {% for step in ['Précisez votre produit', 'Nous confirmons le tarif', 'Vous payez par Mobile Money', 'Nous traitons votre devis'] %}
-                <div class="col-6 col-md-3">
-                    <div class="card h-100 border-0 shadow-sm tarif-step">
-                        <div class="card-body d-flex align-items-start gap-2">
-                            <span class="tarif-step-num">{{ loop.index }}</span>
-                            <span>{{ step }}</span>
-                        </div>
-                    </div>
-                </div>
-            {% endfor %}
-        </div>
-
-        <div class="card border-0 shadow-sm tarif-box mb-3">
-            <div class="card-body">
-                <strong>Paiement du devis : Mobile Money uniquement</strong>
-                <div class="d-flex flex-wrap gap-2 my-2">
-                    {% for phone in site_contact.phones %}
-                        <span class="tarif-pill">{% if phone.label %}{{ phone.label }} · {% endif %}{{ phone.number }}</span>
-                    {% endfor %}
-                </div>
-                <div class="text-muted small">Motif à indiquer : <strong>Devis</strong>. Frais de retrait à la charge du client. Le devis payé n'est pas remboursable.</div>
-            </div>
-        </div>
-
-        <div class="card border-0 shadow-sm tarif-box tarif-box--highlight mb-5">
-            <div class="card-body">
-                <strong>Avantage client fidèle</strong>
-                <div class="text-muted">Déjà importé avec nous ? Quand vous achetez, 50&nbsp;% du tarif des devis payants concernés est déduit de votre commission (jamais plus que la commission).</div>
-            </div>
-        </div>
-
-        <h2 class="tarif-title">2. Commission</h2>
-        <div class="row g-3 mb-4">
-            <div class="col-md-4">
-                <div class="card h-100 border-0 shadow-sm tarif-box">
-                    <div class="card-body">
-                        <div class="tarif-big">15 à 25 %</div>
-                        <div class="text-muted">Selon l'article et la difficulté de la recherche. Le taux exact figure dans votre devis.</div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card h-100 border-0 shadow-sm tarif-box">
-                    <div class="card-body">
-                        <strong>Calculée sur le prix des articles uniquement</strong>
-                        <div class="text-muted">Aucune commission sur les frais d'envoi.</div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card h-100 border-0 shadow-sm tarif-box">
-                    <div class="card-body">
-                        <strong>Payée en une fois</strong>
-                        <div class="text-muted">À la validation du devis, avec le prix d'achat. Aucun achat sans ce paiement.</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="card border-0 shadow-sm tarif-box mb-5">
-            <div class="card-body">
-                <strong>Payer votre achat et la commission</strong>
-                <ul class="text-muted mb-0 mt-2">
-                    <li>Par Mobile Money (frais de retrait à votre charge)</li>
-                    <li>À notre local, sur rendez-vous uniquement</li>
-                    <li>Nous venons chez vous, frais de déplacement en plus</li>
-                </ul>
-            </div>
-        </div>
-
-        <h2 class="tarif-title">3. Prix de l'article</h2>
-        <div class="card border-0 shadow-sm tarif-box mb-5">
-            <div class="card-body">
-                Le prix annoncé comprend l'article en Chine et sa livraison par le fournisseur jusqu'à notre entrepôt. Le transport Chine → Madagascar est à part&nbsp;: il se règle à la réception du colis.
-            </div>
-        </div>
-
-        <h2 class="tarif-title">4. Transport Chine → Madagascar</h2>
-
-        <div class="card border-0 shadow-sm tarif-transport mb-3">
-            <div class="tarif-transport-header bg-primary">Aérien express</div>
-            <div class="tarif-transport-row"><strong>Délai</strong><span>3 à 5 jours</span></div>
-            <div class="tarif-transport-row"><strong>Tarif</strong><span>95 000 MGA / kg</span></div>
-            <div class="tarif-transport-row"><strong>Minimum</strong><span>200 g (en dessous : forfait 200 g)</span></div>
-        </div>
-
-        <div class="card border-0 shadow-sm tarif-transport mb-3">
-            <div class="tarif-transport-header bg-secondary">Aérien normal</div>
-            <div class="tarif-transport-row"><strong>Délai</strong><span>10 à 20 jours</span></div>
-            <div class="tarif-transport-row"><strong>Tarif</strong><span>80 000 MGA / kg</span></div>
-            <div class="tarif-transport-row"><strong>Minimum</strong><span>200 g (en dessous : forfait 200 g)</span></div>
-        </div>
-
-        <div class="card border-0 shadow-sm tarif-transport mb-4">
-            <div class="tarif-transport-header bg-dark">Maritime</div>
-            <div class="tarif-transport-row"><strong>Délai</strong><span>55 à 70 jours</span></div>
-            <div class="tarif-transport-row"><strong>Moins de 0,30 m³</strong><span>420 $ / m³</span></div>
-            <div class="tarif-transport-row"><strong>0,30 m³ et plus</strong><span>400 $ / m³</span></div>
-            <div class="tarif-transport-row"><strong>Calcul</strong><span>Au cubage (dimensions du colis)</span></div>
-        </div>
-
-        <div class="alert alert-warning">
-            Les délais partent du <strong>départ de l'avion ou du bateau</strong>. Ajoutez 3 à 7 jours pour l'envoi du fournisseur jusqu'à notre entrepôt.
-        </div>
-        <div class="alert alert-warning">
-            Le maritime est en dollars, converti en ariary au taux du jour d'arrivée du colis à Madagascar. Tarifs et taux de change non négociables. Tarifs susceptibles de changer à tout moment : validez votre devis rapidement.
-        </div>
-
-        <div class="d-flex flex-wrap align-items-center gap-2 mt-4 tarif-cta">
-            <a href="{{ path('app_quote') }}" class="btn btn-primary d-inline-flex align-items-center justify-content-center">Demander un devis</a>
-            <a href="{{ path('app_cgv') }}" class="btn btn-outline-primary d-inline-flex align-items-center justify-content-center">Lire les CGV</a>
-        </div>
+    <p class="small muted">Comptés sur le compte, même répartis sur plusieurs devis. Réponse sous 24 à 72 h selon le nombre d'articles.</p>
+    <div class="custom">
+      <div class="custom-h"><h3><i data-lucide="truck"></i>Véhicules, machines, recherche avec déplacement</h3><span>Sur mesure</span></div>
+      <ol><li>Vous précisez le produit</li><li>Nous confirmons le tarif</li><li>Vous payez par Mobile Money</li><li>Nous traitons le devis</li></ol>
     </div>
-</section>
+    <div class="note"><i data-lucide="smartphone"></i><p>Motif à indiquer : <b>Devis</b>. Numéros : {% for phone in site_contact.phones %}{% if phone.label %}{{ phone.label }} {% endif %}<b>{{ phone.number }}</b>{% if not loop.last %}, {% endif %}{% endfor %}. Frais de retrait à votre charge.</p></div>
+  </div>
+</div></section>
 
-<style>
-.tarif-title {
-    margin: 2.2rem 0 1.1rem;
-    padding-left: 12px;
-    border-left: 5px solid var(--primary-color, #2b4eff);
-    font-weight: 600;
-}
-.tarif-title:first-of-type {
-    margin-top: 0;
-}
-.tarif-box {
-    border: 1px solid #e5e7eb;
-}
-.tarif-box--highlight {
-    background: rgba(43, 78, 255, 0.06);
-    border-color: var(--primary-color, #2b4eff);
-}
-.tarif-big {
-    font-size: 1.9rem;
-    font-weight: 700;
-    line-height: 1.15;
-}
-.tarif-big small {
-    font-size: 0.85rem;
-    font-weight: 500;
-    color: #6c757d;
-}
-.tarif-step {
-    border: 1px solid #e5e7eb;
-}
-.tarif-step-num {
-    flex: none;
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    background: var(--primary-color, #2b4eff);
-    color: #fff;
-    font-weight: 700;
-    font-size: 0.8rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-.tarif-pill {
-    background: rgba(43, 78, 255, 0.08);
-    color: var(--primary-color, #2b4eff);
-    border-radius: 999px;
-    padding: 6px 14px;
-    font-weight: 600;
-    font-size: 0.9rem;
-}
-.tarif-transport {
-    border: 1px solid #e5e7eb;
-    overflow: hidden;
-}
-.tarif-transport-header {
-    padding: 10px 16px;
-    font-weight: 700;
-    color: #fff;
-}
-.tarif-transport-row {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 4px 16px;
-    padding: 11px 16px;
-    border-top: 1px solid #e5e7eb;
-}
-.tarif-cta .btn {
-    padding: 0.8rem 2rem;
-    font-size: 1.1rem;
-    line-height: 1.5;
-}
-</style>
+<section class="sec sunk" id="commission"><div class="w duo">
+  <header><h2>Commission</h2><p>Sur le prix des articles uniquement. Jamais sur les frais d'envoi.</p></header>
+  <div class="stack">
+    <div class="rate">
+      <p><strong>15 à 25 %</strong><span>Selon l'article et la difficulté. Le taux exact figure dans votre devis.</span></p>
+      <div class="scale" role="img" aria-label="Commission comprise entre 15 et 25 pour cent"><i></i></div>
+      <div class="ticks"><span>0 %</span><span style="left:50%">15 %</span><span style="left:83.33%">25 %</span></div>
+    </div>
+    <ul class="ways">
+      <li><i data-lucide="smartphone"></i><div><b>Mobile Money</b><small>Frais de retrait à votre charge</small></div></li>
+      <li><i data-lucide="store"></i><div><b>À notre local</b><small>Sur rendez-vous uniquement</small></div></li>
+      <li><i data-lucide="house"></i><div><b>Chez vous</b><small>Frais de déplacement en plus</small></div></li>
+    </ul>
+    <div class="loyal"><span><i data-lucide="badge-percent"></i></span><p><b>Client fidèle</b>À l'achat, 50 % du tarif des devis payants concernés est déduit de la commission, sans jamais la dépasser.</p></div>
+  </div>
+</div></section>
+
+<section class="sec" id="article"><div class="w duo">
+  <header><h2>Prix des articles</h2><p>Ce que couvre le prix annoncé dans votre devis.</p></header>
+  <div class="incl">
+    <div class="yes"><h3>Compris</h3><ul><li><i data-lucide="check"></i>L'article acheté en Chine</li><li><i data-lucide="check"></i>La livraison du fournisseur jusqu'à notre entrepôt</li></ul></div>
+    <div class="no"><h3>À part</h3><ul><li><i data-lucide="plus"></i>La commission, payée avec l'article</li><li><i data-lucide="plus"></i>Le transport vers Madagascar, à la réception</li></ul></div>
+  </div>
+</div></section>
+
+<section class="sec sunk" id="transport"><div class="w duo">
+  <header><h2>Transport Chine → Madagascar</h2><p>Délais comptés à partir du départ. Ajoutez 3 à 7 jours pour la livraison à notre entrepôt.</p></header>
+  <div class="stack">
+    <div class="modes">
+      <div class="s1"><h3><i data-lucide="zap"></i>Aérien express</h3><strong>3 à 5 j</strong><div class="bar"><i style="--v:7%"></i></div><p class="small">95 000 MGA / kg</p></div>
+      <div class="s2"><h3><i data-lucide="plane"></i>Aérien normal</h3><strong>10 à 20 j</strong><div class="bar"><i style="--v:29%"></i></div><p class="small">80 000 MGA / kg</p></div>
+      <div class="s4"><h3><i data-lucide="ship"></i>Maritime</h3><strong>50 à 70 j</strong><div class="bar"><i style="--v:100%"></i></div><p class="small">420 $ / m³, 400 $ dès 0,30 m³</p></div>
+    </div>
+    <p class="small muted">Barres à l'échelle du délai. Aérien au poids, forfait 200 g minimum. Maritime au cubage du colis.</p>
+    <div class="note wait"><i data-lucide="triangle-alert"></i><p>Le maritime est en dollars, converti au taux du jour d'arrivée. Tarifs non négociables et susceptibles de changer : validez votre devis rapidement.</p></div>
+    <div class="acts"><a class="btn primary" href="{{ path('app_quote') }}">Demander un devis</a><a class="btn" href="{{ path('app_cgv') }}"><i data-lucide="scroll-text"></i>Lire les CGV</a></div>
+  </div>
+</div></section>
+<section class="sec" id="estimer"><div class="w duo">
+  <header><h2>Estimez votre commande</h2><p>Estimation indicative, hors transport, avec vos 2 articles gratuits encore disponibles. Le montant définitif figure dans votre devis.</p></header>
+  <form class="calc" onsubmit="return false">
+    <div class="in">
+      <label class="f"><span>Prix total des articles (MGA)</span><input id="price" inputmode="numeric" value="500 000" autocomplete="off"></label>
+      <input id="range" type="range" min="50000" max="5000000" step="50000" value="500000" aria-label="Prix des articles">
+      <div class="f"><span>Commission</span><div class="seg" id="rate" role="group" aria-label="Taux de commission"><button type="button" data-r="15" aria-pressed="false">15 %</button><button type="button" data-r="20" aria-pressed="true">20 %</button><button type="button" data-r="25" aria-pressed="false">25 %</button></div></div>
+      <div class="f"><span>Articles différents demandés</span><div class="stepper"><button type="button" data-n="-1" aria-label="Retirer un article">−</button><input id="count" value="4" inputmode="numeric" aria-label="Nombre d'articles"><button type="button" data-n="1" aria-label="Ajouter un article">+</button></div></div>
+    </div>
+    <div class="out" aria-live="polite">
+      <dl>
+        <div><dt>À la demande<small>frais de devis</small></dt><dd id="fee"></dd></div>
+        <div><dt>Articles</dt><dd id="art"></dd></div>
+        <div><dt>Commission</dt><dd id="com"></dd></div>
+        <div class="off"><dt>Remise client fidèle</dt><dd id="off"></dd></div>
+      </dl>
+      <p class="total"><span>À la validation</span><strong id="total"></strong></p>
+      <p class="small">Transport en plus, payé à la réception : <a href="#transport">voir les tarifs</a>.</p>
+      <a class="btn primary lg block" href="{{ path('app_quote') }}">Demander un devis <i data-lucide="arrow-right"></i></a>
+    </div>
+  </form>
+</div></section>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+(() => {
+  const $ = id => document.getElementById(id), num = v => +String(v).replace(/\D/g, '') || 0, mga = n => n.toLocaleString('fr-FR') + ' MGA';
+  let rate = 20;
+  const calc = () => {
+    const price = num($('price').value), n = num($('count').value), fee = Math.max(0, n - 2) * 2500;
+    const com = Math.round(price * rate / 100), off = Math.min(com, fee / 2);
+    $('fee').textContent = fee ? mga(fee) : 'Gratuit'; $('art').textContent = mga(price);
+    $('com').textContent = mga(com); $('off').textContent = '− ' + mga(off);
+    $('off').parentElement.hidden = !off; $('total').textContent = mga(price + com - off);
+    $('range').style.setProperty('--f', Math.min(100, Math.max(0, (price - 50000) / 49500)) + '%');
+  };
+  $('range').oninput = e => { $('price').value = (+e.target.value).toLocaleString('fr-FR'); calc(); };
+  $('price').oninput = e => { const v = num(e.target.value); e.target.value = v ? v.toLocaleString('fr-FR') : ''; $('range').value = v; calc(); };
+  $('count').oninput = calc;
+  document.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { $('count').value = Math.max(1, num($('count').value) + +b.dataset.n); calc(); });
+  document.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { rate = +b.dataset.r; document.querySelectorAll('[data-r]').forEach(x => x.setAttribute('aria-pressed', x === b)); calc(); });
+  calc();
+})();
+</script>
 {% endblock %}

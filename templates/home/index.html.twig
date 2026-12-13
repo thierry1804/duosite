@@ -6,856 +6,169 @@
 
 {% block meta_keywords %}importation Chine, sourcing Chine, fournisseurs chinois, contrôle qualité, logistique internationale, import Madagascar, Duo Import MDG{% endblock %}
 
+{% block main_class %}v3{% endblock %}
+
 {% block body %}
-<!-- Hero Section -->
-<section class="hero-section hero-section--image">
-    <div class="container">
-        <div class="row align-items-center">
-            <div class="col-lg-6 fade-up">
-                <h1 class="display-4 fw-bold text-white mb-4">Importez vos produits depuis la Chine en toute simplicité</h1>
-                <p class="lead text-white mb-4">Nous vous accompagnons dans toutes les étapes de votre projet d’importation : recherche et vérification des produits selon vos demandes, gestion de l’achat, suivi de la livraison, expédition depuis la Chine jusqu’à Madagascar, et remise finale de vos marchandises entre vos mains.</p>
-                <div class="hero-buttons">
-                    <a href="{{ path('app_quote') }}" class="btn btn-light btn-lg">Demander un devis</a>
-                    <a href="{{ path('app_import_order_new') }}" class="btn btn-light btn-lg">Commander</a>
-                    <a href="{{ path('app_cgv') }}" class="btn btn-outline-light btn-lg">CGV</a>
-                </div>
-            </div>
-            <div class="col-lg-6 mt-5 mt-lg-0 fade-up" data-delay="200">
-                <div class="hero-image" style="aspect-ratio: 3/2; max-width: 600px; max-height: 400px; width: 100%; height: auto;">
-                    <img 
-                        src="{{ asset('images/hero-image.webp') }}" 
-                        srcset="{{ asset('images/hero-image-300.webp') }} 300w, 
-                                {{ asset('images/hero-image.webp') }} 600w"
-                        sizes="(max-width: 768px) 100vw, 600px"
-                        alt="Duo Import MDG" 
-                        class="img-fluid rounded-lg" 
-                        width="600" 
-                        height="400" 
-                        fetchpriority="high" 
-                        loading="eager" 
-                        decoding="async"
-                        style="width: 100%; height: auto; object-fit: cover; display: block;"
-                        onload="this.classList.add('loaded')"
-                    >
-                </div>
-            </div>
-        </div>
+<div class="hero-dark"><div class="w hero">
+  <div>
+    <h1>Vos achats en Chine, livrés à <em>Madagascar</em></h1>
+    <p class="lead">Nous cherchons vos produits, les vérifions, les achetons et les expédions. Sans minimum de quantité ni de budget.</p>
+    <div class="acts"><a class="btn primary lg" href="{{ path('app_quote') }}">Demander un devis <i data-lucide="arrow-right"></i></a><a class="btn lg" href="{{ path('app_import_order_new') }}">Passer commande</a></div>
+    <ul class="checks"><li><i data-lucide="check"></i>Contrôle avant expédition</li><li><i data-lucide="check"></i>Paiement Mobile Money</li><li><i data-lucide="check"></i>Retrait ou livraison</li></ul>
+  </div>
+  <div class="stage">
+    <div data-art="hero"></div>
+    <div class="chip a"><i data-lucide="file-check-2"></i><div><b>Devis prêt</b><span>sous 24 à 72 h</span></div></div>
+    <div class="chip b"><i data-lucide="ship"></i><div><b>Colis en mer</b><span>50 à 70 jours par bateau</span></div></div>
+  </div>
+</div></div>
+
+<div class="w quick"><form method="post" action="{{ path('app_tracking_search') }}">
+  <h3><i data-lucide="search"></i>Suivre un devis</h3>
+  <input name="quote_number" aria-label="Numéro de devis" placeholder="Numéro de devis" required>
+  <input name="email" aria-label="E-mail" type="email" placeholder="Votre e-mail" autocomplete="email" required>
+  <button type="submit" class="btn primary">Voir où il en est</button>
+</form></div>
+
+<section class="sec"><div class="w">
+  <div class="eyeline"><h2>De votre demande à votre porte, en cinq étapes</h2><p>Rien n'est acheté sans votre accord. À chaque étape, vous savez ce que vous payez.</p></div>
+  <nav class="frise" aria-label="Les cinq étapes"><div class="fr-line" aria-hidden="true"><i></i><span class="fr-move"><i data-lucide="package"></i></span></div><ol><li><button type="button" data-step="0"><span class=fr-ico><i data-lucide="smartphone"></i></span><b>Demande</b><small>Jour 0</small><em class="free"><i data-lucide="check"></i>Rien pour 2 articles</em></button></li><li><button type="button" data-step="1"><span class=fr-ico><i data-lucide="file-text"></i></span><b>Devis</b><small>24 à 72 h</small><em class="free"><i data-lucide="check"></i>Rien</em></button></li><li><button type="button" data-step="2"><span class=fr-ico><i data-lucide="shopping-bag"></i></span><b>Achat</b><small>À la validation</small><em class="due"><i data-lucide="wallet"></i>Articles et commission</em></button></li><li><button type="button" data-step="3"><span class=fr-ico><i data-lucide="ship"></i></span><b>Traversée</b><small>Avion ou bateau</small><em class="free"><i data-lucide="check"></i>Rien, vous prévoyez</em></button></li><li><button type="button" data-step="4"><span class=fr-ico><i data-lucide="house"></i></span><b>Remise</b><small>À l'arrivée</small><em class="due"><i data-lucide="wallet"></i>Le transport</em></button></li></ol></nav>
+  <div class="story v2">
+    <ol id="steps">
+      <li class="on" data-n="1"><div class="inline-art" data-art="ask"></div><small>Jour 0</small><h3>Vous demandez</h3><p>Une photo, une description, une quantité. En ligne, par message ou par téléphone.</p><ul class="st-more"><li><i data-lucide="image"></i><span>Photo, lien 1688 ou Taobao, ou simple description</span></li><li><i data-lucide="wallet"></i><span>Indiquez votre budget : la qualité proposée en dépend</span></li><li><i data-lucide="gem"></i><span>Gamme au choix : premium, standard ou économique</span></li></ul><span class="pay">À payer : <b>rien pour 2 articles</b></span><a class="link st-link" href="{{ path('app_quote') }}">Faire ma demande <i data-lucide="arrow-right"></i></a></li>
+      <li data-n="2"><div class="inline-art" data-art="quote"></div><small>24 à 72 heures</small><h3>Vous recevez le devis</h3><p>Produits trouvés, niveau de qualité, prix et options de transport. Vous acceptez, ou non.</p><ul class="st-more"><li><i data-lucide="clock"></i><span>Délai selon le nombre d'articles et la difficulté de la recherche</span></li><li><i data-lucide="file-down"></i><span>Offre consultable en ligne et téléchargeable en PDF</span></li><li><i data-lucide="triangle-alert"></i><span>Le prix n'est garanti qu'au paiement : les tarifs en Chine évoluent</span></li></ul><span class="pay">À payer : <b>rien</b></span><a class="link st-link" href="{{ path('app_tracking_search') }}">Suivre un devis <i data-lucide="arrow-right"></i></a></li>
+      <li data-n="3"><div class="inline-art" data-art="buy"></div><small>À la validation</small><h3>Nous achetons en Chine</h3><p>Achat auprès du fournisseur, puis réception et contrôle à notre entrepôt.</p><ul class="st-more"><li><i data-lucide="smartphone"></i><span>Paiement par Mobile Money, à notre local sur rendez-vous, ou chez vous</span></li><li><i data-lucide="truck"></i><span>3 à 7 jours pour que le fournisseur livre notre entrepôt</span></li><li><i data-lucide="shield-check"></i><span>Contrôle avant expédition : conformité et qualité demandée</span></li></ul><span class="pay">À payer : <b>articles et commission</b></span><a class="link st-link" href="{{ path('app_tarifs') }}#commission">Comprendre la commission <i data-lucide="arrow-right"></i></a></li>
+      <li data-n="4"><div class="inline-art" data-art="sail"></div><small>1 mois avant l'arrivée</small><h3>La marchandise traverse</h3><p>Par avion ou par bateau. Nous vous donnons les dimensions et les frais estimés.</p><ul class="st-more"><li><i data-lucide="plane"></i><span>Aérien : 3 à 5 jours en express, 10 à 20 en normal, départs chaque semaine</span></li><li><i data-lucide="ship"></i><span>Maritime : 50 à 70 jours, calculé sur les dimensions du colis</span></li><li><i data-lucide="bell"></i><span>Poids et frais estimés communiqués avant l'arrivée</span></li></ul><span class="pay">À payer : <b>rien, vous prévoyez</b></span><a class="link st-link" href="{{ path('app_tarifs') }}#transport">Voir les délais et tarifs <i data-lucide="arrow-right"></i></a></li>
+      <li data-n="5"><div class="inline-art" data-art="home"></div><small>À l'arrivée</small><h3>Vous récupérez</h3><p>Nous vous appelons. Retrait au bureau ou livraison chez vous.</p><ul class="st-more"><li><i data-lucide="wallet"></i><span>Transport et commission réglés avant la remise du colis</span></li><li><i data-lucide="store"></i><span>Retrait à notre local, sur rendez-vous uniquement</span></li><li><i data-lucide="house"></i><span>Livraison chez vous possible, frais de déplacement en plus</span></li></ul><span class="pay">À payer : <b>le transport</b></span><a class="link st-link" href="{{ path('app_contact') }}">Nous contacter <i data-lucide="arrow-right"></i></a></li>
+    </ol>
+    <div class="viewer" id="viewer" aria-hidden="true"><div class="on" data-art="ask"></div><div data-art="quote"></div><div data-art="buy"></div><div data-art="sail"></div><div data-art="home"></div></div>
+  </div>
+</div></section>
+
+<section class="night"><div class="w">
+  <div class="eyeline"><h2>Combien coûte le transport ?</h2><p>Choisissez le mode, indiquez la taille du colis. Hors prix des articles.</p></div>
+  <div class="sim">
+    <div class="opts" id="opts">
+      <button type="button" data-m="x" aria-pressed="false"><i data-lucide="zap"></i><span><b>Aérien express</b><small>95 000 MGA par kg</small></span><span>3 à 5 j</span><span class="bar"><i style="--v:7%;display:block"></i></span></button>
+      <button type="button" data-m="a" aria-pressed="true"><i data-lucide="plane"></i><span><b>Aérien normal</b><small>80 000 MGA par kg</small></span><span>10 à 20 j</span><span class="bar"><i style="--v:29%;display:block"></i></span></button>
+      <button type="button" data-m="s" aria-pressed="false"><i data-lucide="ship"></i><span><b>Maritime</b><small>400 à 420 $ par m³</small></span><span>50 à 70 j</span><span class="bar"><i style="--v:100%;display:block"></i></span></button>
     </div>
-</section>
-
-<!-- Features Section -->
-<section class="section-padding">
-    <div class="container">
-        <div class="section-title text-center fade-up">
-            <h2 class="section-heading">Pourquoi choisir nos services ?</h2>
-            <p class="lead">Des solutions d'importation sur mesure pour votre entreprise</p>
-        </div>
-        <div class="row g-4 equal-height-cards">
-            <div class="col-md-4 fade-up" data-delay="100">
-                <div class="feature-card text-center h-100">
-                    <div class="feature-icon mx-auto">
-                        <i class="fas fa-search"></i>
-                    </div>
-                    <h3>Recherche de fournisseurs</h3>
-                    <p>Trouver le bon fournisseur est la clé d’un import réussi. Grâce à notre expérience sur le marché chinois, nous sommes en contact avec plusieurs fournisseurs fiables et sélectionnés selon les besoins, le budget et le niveau de qualité souhaité par chaque client. Que vous soyez vendeur en gros, détaillant ou à la recherche de produits haut de gamme, nous identifions pour vous les partenaires les plus adaptés offrant les meilleurs rapports qualité-prix.</p>
-                </div>
-            </div>
-            <div class="col-md-4 fade-up" data-delay="200">
-                <div class="feature-card text-center h-100">
-                    <div class="feature-icon mx-auto">
-                        <i class="fas fa-check-double"></i>
-                    </div>
-                    <h3>Contrôle qualité</h3>
-                    <p>Nous effectuons des contrôles rigoureux pour chaque commande, adaptés aux besoins, au budget et au niveau de qualité souhaité par le client. Que vous choisissiez des produits standards, intermédiaires ou haut de gamme, nous nous assurons que chaque article respecte les critères définis, garantissant ainsi une importation fiable, conforme et sans mauvaise surprise.</p>
-                </div>
-            </div>
-            <div class="col-md-4 fade-up" data-delay="300">
-                <div class="feature-card text-center h-100">
-                    <div class="feature-icon mx-auto">
-                        <i class="fas fa-shipping-fast"></i>
-                    </div>
-                    <h3>Importation de A à Z</h3>
-                    <p>De l’écoute de votre projet à la livraison finale, nous prenons en charge chaque étape de votre importation : nous étudions vos besoins, préparons un devis que vous validez, réalisons l’achat des produits, organisons leur transport par voie maritime ou aérienne, et assurons la remise des marchandises directement entre vos mains à Madagascar. Chaque étape est suivie avec attention pour vous garantir une importation simple, sécurisée et sans stress.</p>
-                </div>
-            </div>
-        </div>
+    <div class="result">
+      <label class="f"><span id="ql">Poids du colis : 2 kg</span><input id="q" type="range" min="0.2" max="30" step="0.1" value="2"></label>
+      <div aria-live="polite"><span class="muted small">Transport estimé</span><strong id="r">160 000 MGA</strong><span class="muted small" id="d"></span></div>
+      <div class="acts"><a class="btn primary" href="{{ path('app_quote') }}">Obtenir un devis précis</a><a class="btn" href="{{ path('app_tarifs') }}">Tous les tarifs</a></div>
     </div>
-</section>
+  </div>
+</div></section>
 
-<!-- Process Section -->
-<section class="section-padding bg-light">
-    <div class="container">
-        <div class="section-title text-center fade-up">
-            <h2 class="section-heading">Notre processus d'importation</h2>
-            <p class="lead">Une approche structurée pour garantir le succès de votre projet</p>
-        </div>
-        <div class="row">
-            <div class="col-lg-10 mx-auto">
-                <div class="process-steps">
-                    <div class="process-step fade-up" data-delay="100">
-                        <div class="process-number">01</div>
-                        <div class="process-content">
-                            <h3>Consultation initiale</h3>
-                            <p>Nous prenons le temps d’écouter vos besoins, vos objectifs et votre budget, que vous nous écriviez, nous appeliez ou utilisiez notre plateforme en ligne. Cette étape nous permet de cerner parfaitement votre projet d’importation, qu’il soit destiné à un usage personnel, familial ou professionnel.</p>
-                        </div>
-                    </div>
-                    <div class="process-step fade-up" data-delay="200">
-                        <div class="process-number">02</div>
-                        <div class="process-content">
-                            <h3>Recherche et devis personnalisés</h3>
-                            <p>Nous recherchons les produits correspondant exactement à vos besoins, à votre niveau de qualité et à votre budget. Une fois cette sélection effectuée, nous préparons un devis détaillé incluant les différentes options de livraison (maritime ou aérienne) afin que vous puissiez le valider en toute tranquillité avant l’achat.</p>
-                        </div>
-                    </div>
-                    <div class="process-step fade-up" data-delay="300">
-                        <div class="process-number">03</div>
-                        <div class="process-content">
-                            <h3>Achat et expédition vers Madagascar</h3>
-                            <p>Après validation de votre devis, nous achetons vos produits et veillons à leur livraison dans notre dépôt en Chine. Nous organisons ensuite l’expédition vers Madagascar, selon l’option choisie (maritime ou aérienne), avec un suivi complet à chaque étape pour garantir que vos marchandises arrivent entre vos mains en toute sécurité et sérénité.</p>
-                        </div>
-                    </div>
-                    <div class="process-step fade-up" data-delay="400">
-                        <div class="process-number">04</div>
-                        <div class="process-content">
-                            <h3>Information sur les frais</h3>
-                            <p>Environ un mois avant l’arrivée de votre colis à Madagascar, nous vous communiquons les dimensions et le montant estimatif des frais d’importation (à titre indicatif, le montant définitif pouvant légèrement varier). Vous pouvez consulter ces informations directement sur notre site ou nous appeler pour en savoir plus. Les frais sont calculés en fonction du mode de transport choisi : maritime, aérien normal ou express. Cette étape vous permet de planifier votre budget et de vous préparer financièrement avant l’arrivée de vos marchandises à Madagascar.</p>
-                        </div>
-                    </div>
-                    <div class="process-step fade-up" data-delay="500">
-                        <div class="process-number">05</div>
-                        <div class="process-content">
-                            <h3>Arrivée et réception de vos marchandises</h3>
-                            <p>Une fois vos marchandises arrivées à Madagascar, vous pouvez le constater directement sur notre site. Nous vous contactons également pour vous informer que vos produits sont prêts. Vous pouvez venir les récupérer dans notre bureau ou choisir la livraison à domicile pour plus de confort et de sécurité.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+<section class="sec sunk"><div class="w">
+  <div class="eyeline"><h2>Ce que nous importons</h2><p>Et aussi le sport, les outils, le matériel industriel. Un article absent ? Demandez.</p></div>
+  <div class="cats">
+    <a class="tile" href="{{ path('app_quote') }}"><div data-art="shirt"></div><h3>Mode et accessoires<i data-lucide="arrow-up-right"></i></h3><p>Vêtements, lingerie, bijoux inox, voyage</p></a>
+    <a class="tile" href="{{ path('app_quote') }}"><div data-art="sofa"></div><h3>Maison et habitat<i data-lucide="arrow-up-right"></i></h3><p>Électroménager, cuisine, linge, meubles</p></a>
+    <a class="tile" href="{{ path('app_quote') }}"><div data-art="audio"></div><h3>Électronique<i data-lucide="arrow-up-right"></i></h3><p>Accessoires mobiles, appareils</p></a>
+    <a class="tile" href="{{ path('app_quote') }}"><div data-art="bear"></div><h3>Famille et soins<i data-lucide="arrow-up-right"></i></h3><p>Bébé, beauté, animaux</p></a>
+  </div>
+</div></section>
+
+<section class="sec tm-sec"><div class="w">
+  <header class="tm-h">
+    <h2>Ils commandent avec nous</h2>
+    <div class="tm-filters" role="group" aria-label="Filtrer les témoignages">
+      <button type="button" data-f="all" aria-pressed="true">Tous <span>11</span></button>
+      <button type="button" data-f="part" aria-pressed="false">Particuliers <span>6</span></button>
+      <button type="button" data-f="pro" aria-pressed="false">Boutiques et revendeurs <span>5</span></button>
     </div>
-</section>
-
-<!-- Transport Hero Section -->
-<section class="transport-hero-section position-relative">
-    <div class="transport-hero-background">
-        <img src="{{ asset('images/1000046297.webp') }}" alt="Transport de marchandises" class="transport-hero-image">
-        <div class="transport-hero-overlay"></div>
+  </header>
+  <div class="tm">
+    <div class="tm-card">
+      <div class="tm-stage"><figure class="tm-q k1 on" id="tm0" role="tabpanel" aria-labelledby="tmt0"><p class="tm-tag">Première commande</p><blockquote>« Pour être honnête, j'étais un peu méfiante au début, car c'était ma toute première commande à l'étranger. Mais Duo Import MDG m'a vraiment mise en confiance dès le départ. Ils m'ont bien expliqué le processus, m'ont envoyé les photos des produits, et tout est arrivé sans souci. Aujourd'hui, ça fait <mark>plus de deux ans que je commande avec eux</mark>, et je ne compte plus mes achats ! »</blockquote><figcaption><i>NH</i><span><b>Nantenaina H.</b>Particulier, Tana</span></figcaption></figure><figure class="tm-q k2" id="tm1" role="tabpanel" aria-labelledby="tmt1"><p class="tm-tag">Mode</p><blockquote>« Je me souviens de ma première commande, j'avais peur de perdre mon argent ou de ne pas recevoir mes articles. Mais Duo Import MDG m'a surprise par son professionnalisme. Ils m'ont accompagnée <mark>du devis jusqu'à la livraison</mark>. Depuis, je commande au moins deux fois par an pour ma boutique. C'est un vrai partenariat de confiance ! »</blockquote><figcaption><i>LS</i><span><b>Lova's Style</b>Boutique de mode féminine, Tamatave</span></figcaption></figure><figure class="tm-q k3" id="tm2" role="tabpanel" aria-labelledby="tmt2"><p class="tm-tag">Électronique</p><blockquote>« Ma première expérience avec eux date de 2022. J'avais un peu peur à cause des arnaques qu'on voit partout. Mais <mark>dès la première commande, j'ai été rassuré</mark>. Aujourd'hui, je commande régulièrement des articles électroniques et je suis toujours aussi satisfait. Merci pour votre sérieux ! »</blockquote><figcaption><i>J</i><span><b>Josoa</b>Client fidèle, Majunga</span></figcaption></figure><figure class="tm-q k4" id="tm3" role="tabpanel" aria-labelledby="tmt3"><p class="tm-tag">Sacs et accessoires</p><blockquote>« En tant que revendeur, j'ai besoin de fiabilité. J'ai commandé plusieurs lots de sacs à main et d'accessoires. Tout s'est bien passé : commande, paiement, expédition, arrivée. Duo Import MDG gère chaque détail avec sérieux. <mark>J'ai pu suivre mes marchandises sur leur site</mark> et recevoir un appel dès leur arrivée. »</blockquote><figcaption><i>SI</i><span><b>Sarobidy Import</b>Revendeur à Toamasina</span></figcaption></figure><figure class="tm-q k5" id="tm4" role="tabpanel" aria-labelledby="tmt4"><p class="tm-tag">Mariage</p><blockquote>« J'ai fait confiance à Duo Import MDG pour importer ma robe de mariée et mes chaussures. J'étais très stressée au début, mais <mark>ils m'ont accompagnée du début à la fin</mark>, avec des photos, des confirmations, et même un appel quand les articles sont arrivés à Madagascar. Tout était parfait ! Merci à toute l'équipe pour leur professionnalisme et leur gentillesse. »</blockquote><figcaption><i>FA</i><span><b>Fetra A.</b>Particulier, Antsirabe</span></figcaption></figure><figure class="tm-q k1" id="tm5" role="tabpanel" aria-labelledby="tmt5"><p class="tm-tag">Première revente</p><blockquote>« Quand j'ai commencé, j'avais un budget très limité et je ne savais pas trop comment m'y prendre pour trouver de bons articles à revendre. L'équipe de Duo Import MDG a pris le temps de discuter avec moi, de comprendre mes besoins, et de me proposer des produits adaptés à mon capital. Ils m'ont même conseillé sur les articles qui se vendent le mieux. Grâce à eux, j'ai pu <mark>lancer ma première petite vente sans stress</mark> et avec succès. »</blockquote><figcaption><i>M</i><span><b>Malala</b>Jeune entrepreneure, Antananarivo</span></figcaption></figure><figure class="tm-q k2" id="tm6" role="tabpanel" aria-labelledby="tmt6"><p class="tm-tag">Articles ménagers</p><blockquote>« Au tout début, je voulais juste tester leurs services avec quelques articles ménagers. Tout s'est tellement bien passé que j'ai refait une commande plus importante quelques mois plus tard. <mark>Trois ans après, je continue toujours</mark> à passer mes commandes avec Duo Import MDG. Je recommande vivement, surtout pour leur sérieux et leur disponibilité. »</blockquote><figcaption><i>M</i><span><b>Mirado & Co</b>Client fidèle depuis 2021</span></figcaption></figure><figure class="tm-q k3" id="tm7" role="tabpanel" aria-labelledby="tmt7"><p class="tm-tag">Mode féminine</p><blockquote>« Je commande mes articles de mode féminine avec Duo Import MDG depuis plusieurs mois, et je suis toujours ravie ! Les vêtements arrivent bien emballés, <mark>conformes aux photos du fournisseur</mark>. L'équipe est super réactive, surtout pour le suivi du colis jusqu'à Madagascar. Grâce à eux, j'ai pu élargir ma boutique avec de nouveaux styles venus directement d'Asie. »</blockquote><figcaption><i>MR</i><span><b>Miora R.</b>Boutique de vêtements à Antananarivo</span></figcaption></figure><figure class="tm-q k4" id="tm8" role="tabpanel" aria-labelledby="tmt8"><p class="tm-tag">Décoration et cadeaux</p><blockquote>« J'ai d'abord commandé des petites décorations de maison pour tester. Puis, voyant la qualité du service, j'ai refait plusieurs commandes, dont ma robe de soirée et des cadeaux pour ma famille. <mark>Duo Import MDG est devenu ma référence</mark>. Toujours ponctuel, toujours professionnel. »</blockquote><figcaption><i>ER</i><span><b>Eliane R.</b>Particulier, Antsirabe</span></figcaption></figure><figure class="tm-q k5" id="tm9" role="tabpanel" aria-labelledby="tmt9"><p class="tm-tag">Petit budget</p><blockquote>« Je n'avais pas un grand budget, mais j'ai été agréablement surprise par l'accompagnement que j'ai reçu. L'équipe de Duo Import MDG m'a aidée à trouver des fournisseurs fiables avec des produits à prix abordables. Ils m'ont expliqué comment calculer mes marges et comment présenter mes articles pour mieux vendre. Ce n'est pas juste un service d'importation, c'est <mark>un vrai soutien pour les débutants comme moi</mark>. »</blockquote><figcaption><i>TR</i><span><b>Tina R.</b>Entrepreneure débutante</span></figcaption></figure><figure class="tm-q k1" id="tm10" role="tabpanel" aria-labelledby="tmt10"><p class="tm-tag">Décoration</p><blockquote>« J'ai commandé des décorations pour ma maison, comme des luminaires et des petits meubles en rotin. Les produits sont magnifiques et <mark>identiques à ce que j'avais vu sur les photos</mark>. Le service client est à l'écoute, même après la livraison. C'est rare de trouver un service aussi attentionné à Madagascar ! »</blockquote><figcaption><i>AM</i><span><b>Ando M.</b>Particulier, Tana</span></figcaption></figure></div>
+      <div class="tm-ctrl">
+        <span class="tm-count" aria-live="off"></span>
+        <button type="button" data-go="-1" aria-label="Témoignage précédent"><i data-lucide="arrow-left"></i></button>
+        <button type="button" data-play aria-label="Mettre en pause le défilement" aria-pressed="false"><span class="p1"><i data-lucide="pause"></i></span><span class="p2"><i data-lucide="play"></i></span></button>
+        <button type="button" data-go="1" aria-label="Témoignage suivant"><i data-lucide="arrow-right"></i></button>
+      </div>
+      <div class="tm-bar" aria-hidden="true"><i></i></div>
     </div>
-    <div class="container">
-        <div class="row align-items-center">
-            <div class="col-lg-6 col-xl-7">
-                <div class="transport-hero-content fade-up">
-                    <h2 class="transport-hero-title">
-                        Vos produits arrivent en toute sécurité depuis la Chine
-                    </h2>
-                    <p class="transport-hero-text">
-                        Par transport aérien ou maritime. Nous prenons en charge tout le processus d'importation pour vous garantir rapidité et sérénité.
-                    </p>
-                    <div class="transport-features">
-                        <div class="transport-feature-item fade-up" data-delay="100">
-                            <div class="transport-feature-icon">
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M2 12L22 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                                    <path d="M12 2L20 12L12 22L4 12L12 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                                    <path d="M5 9L12 12L19 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                                    <path d="M5 15L12 12L19 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                                </svg>
-                            </div>
-                            <span>Transport aérien</span>
-                        </div>
-                        <div class="transport-feature-item fade-up" data-delay="200">
-                            <div class="transport-feature-icon">
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M2 18C2 18.5304 2.21071 19.0391 2.58579 19.4142C2.96086 19.7893 3.46957 20 4 20H20C20.5304 20 21.0391 19.7893 21.4142 19.4142C21.7893 19.0391 22 18.5304 22 18V10C22 9.46957 21.7893 8.96086 21.4142 8.58579C21.0391 8.21071 20.5304 8 20 8H18L16 4H8L6 8H4C3.46957 8 2.96086 8.21071 2.58579 8.58579C2.21071 8.96086 2 9.46957 2 10V18Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                                    <path d="M2 10H22" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                                    <path d="M6 8H18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                                    <path d="M8 14H16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                                    <path d="M10 16H14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                                </svg>
-                            </div>
-                            <span>Transport maritime</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-lg-6 col-xl-5">
-                <div class="transport-hero-cta fade-up" data-delay="200">
-                    <div class="transport-cta-card">
-                        <div class="transport-cta-icon">
-                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M9 11L12 14L22 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                                <path d="M21 12V19C21 19.5304 20.7893 20.0391 20.4142 20.4142C20.0391 20.7893 19.5304 21 19 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V5C3 4.46957 3.21071 3.96086 3.58579 3.58579C3.96086 3.21071 4.46957 3 5 3H16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                            </svg>
-                        </div>
-                        <h3 class="transport-cta-title">Prêt à démarrer ?</h3>
-                        <p class="transport-cta-text">Créez un devis personnalisé en quelques minutes</p>
-                        <a href="{{ path('app_quote') }}" class="transport-cta-button">
-                            <span>Demander un devis</span>
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M5 12H19M19 12L12 5M19 12L12 19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                            </svg>
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- Testimonials Section -->
-<section class="section-padding bg-light">
-    <div class="container">
-        <div class="section-title text-center fade-up">
-            <h2 class="section-heading">Ce que disent nos clients</h2>
-            <p class="lead">Des témoignages qui reflètent notre engagement envers la satisfaction client</p>
-        </div>
-        
-        <!-- Carrousel des témoignages -->
-        <div class="testimonials-carousel-container">
-            <div id="testimonialsCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="5000">
-                <!-- Indicateurs -->
-                <div class="carousel-indicators">
-                    <button type="button" data-bs-target="#testimonialsCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Témoignage 1"></button>
-                    <button type="button" data-bs-target="#testimonialsCarousel" data-bs-slide-to="1" aria-label="Témoignage 2"></button>
-                    <button type="button" data-bs-target="#testimonialsCarousel" data-bs-slide-to="2" aria-label="Témoignage 3"></button>
-                    <button type="button" data-bs-target="#testimonialsCarousel" data-bs-slide-to="3" aria-label="Témoignage 4"></button>
-                </div>
-                
-                <!-- Contenu du carrousel -->
-                <div class="carousel-inner">
-                    <!-- Slide 1 -->
-                    <div class="carousel-item active">
-                        <div class="row justify-content-center">
-                            <div class="col-lg-4 col-md-6 mb-4">
-                                <div class="testimonial-card h-100 shadow-none">
-                                    <div class="testimonial-content">
-                                        <p>Quand j'ai commencé, j'avais un budget très limité et je ne savais pas trop comment m'y prendre pour trouver de bons articles à revendre. L'équipe de Duo Import MDG a pris le temps de discuter avec moi, de comprendre mes besoins, et de me proposer des produits adaptés à mon capital. Ils m'ont même conseillé sur les articles qui se vendent le mieux. Grâce à eux, j'ai pu lancer ma première petite vente sans stress et avec succès.</p>
-                                    </div>
-                                    <div class="testimonial-author">
-                                        <div class="testimonial-avatar" data-initials="SM">
-                                            <div class="avatar-placeholder">M</div>
-                                        </div>
-                                        <div>
-                                            <h4>Malala</h4>
-                                            <p>Jeune entrepreneure, Antananarivo</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-lg-4 col-md-6 mb-4">
-                                <div class="testimonial-card h-100 shadow-none">
-                                    <div class="testimonial-content">
-                                        <p>Pour être honnête, j'étais un peu méfiante au début, car c'était ma toute première commande à l'étranger. Mais Duo Import MDG m'a vraiment mise en confiance dès le départ. Ils m'ont bien expliqué le processus, m'ont envoyé les photos des produits, et tout est arrivé sans souci. Aujourd'hui, ça fait plus de deux ans que je commande avec eux, et je ne compte plus mes achats !</p>
-                                    </div>
-                                    <div class="testimonial-author">
-                                        <div class="testimonial-avatar" data-initials="TD">
-                                            <div class="avatar-placeholder">NH</div>
-                                        </div>
-                                        <div>
-                                            <h4>Nantenaina H.</h4>
-                                            <p>Particulier, Tana</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-lg-4 col-md-6 mb-4">
-                                <div class="testimonial-card h-100 shadow-none">
-                                    <div class="testimonial-content">
-                                        <p>Je me souviens de ma première commande, j'avais peur de perdre mon argent ou de ne pas recevoir mes articles. Mais Duo Import MDG m'a surprise par son professionnalisme. Ils m'ont accompagnée du devis jusqu'à la livraison. Depuis, je commande au moins deux fois par an pour ma boutique. C'est un vrai partenariat de confiance !</p>
-                                    </div>
-                                    <div class="testimonial-author">
-                                        <div class="testimonial-avatar" data-initials="JL">
-                                            <div class="avatar-placeholder">LS</div>
-                                        </div>
-                                        <div>
-                                            <h4>Lova's Style</h4>
-                                            <p>Boutique de mode féminine, Tamatave</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <!-- Slide 2 -->
-                    <div class="carousel-item">
-                        <div class="row justify-content-center">
-                            <div class="col-lg-4 col-md-6 mb-4">
-                                <div class="testimonial-card h-100 shadow-none">
-                                    <div class="testimonial-content">
-                                        <p>Au tout début, je voulais juste tester leurs services avec quelques articles ménagers. Tout s'est tellement bien passé que j'ai refait une commande plus importante quelques mois plus tard. Trois ans après, je continue toujours à passer mes commandes avec Duo Import MDG. Je recommande vivement, surtout pour leur sérieux et leur disponibilité.</p>
-                                    </div>
-                                    <div class="testimonial-author">
-                                        <div class="testimonial-avatar" data-initials="JL">
-                                            <div class="avatar-placeholder">MC</div>
-                                        </div>
-                                        <div>
-                                            <h4>Mirado & Co</h4>
-                                            <p>Client fidèle depuis 2021</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-lg-4 col-md-6 mb-4">
-                                <div class="testimonial-card h-100 shadow-none">
-                                    <div class="testimonial-content">
-                                        <p>J'ai d'abord commandé des petites décorations de maison pour tester. Puis, voyant la qualité du service, j'ai refait plusieurs commandes, dont ma robe de soirée et des cadeaux pour ma famille. Duo Import MDG est devenu ma référence. Toujours ponctuel, toujours professionnel.</p>
-                                    </div>
-                                    <div class="testimonial-author">
-                                        <div class="testimonial-avatar" data-initials="JL">
-                                            <div class="avatar-placeholder">ER</div>
-                                        </div>
-                                        <div>
-                                            <h4>Eliane R.</h4>
-                                            <p>Particulier, Antsirabe</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-lg-4 col-md-6 mb-4">
-                                <div class="testimonial-card h-100 shadow-none">
-                                    <div class="testimonial-content">
-                                        <p>Ma première expérience avec eux date de 2022. J'avais un peu peur à cause des arnaques qu'on voit partout. Mais dès la première commande, j'ai été rassuré. Aujourd'hui, je commande régulièrement des articles électroniques et je suis toujours aussi satisfait. Merci pour votre sérieux !</p>
-                                    </div>
-                                    <div class="testimonial-author">
-                                        <div class="testimonial-avatar" data-initials="JL">
-                                            <div class="avatar-placeholder">J</div>
-                                        </div>
-                                        <div>
-                                            <h4>Josoa</h4>
-                                            <p>Client fidèle, Majunga</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <!-- Slide 3 -->
-                    <div class="carousel-item">
-                        <div class="row justify-content-center">
-                            <div class="col-lg-4 col-md-6 mb-4">
-                                <div class="testimonial-card h-100 shadow-none">
-                                    <div class="testimonial-content">
-                                        <p>Je commande mes articles de mode féminine avec Duo Import MDG depuis plusieurs mois, et je suis toujours ravie ! Les vêtements arrivent bien emballés, conformes aux photos du fournisseur. L'équipe est super réactive, surtout pour le suivi du colis jusqu'à Madagascar. Grâce à eux, j'ai pu élargir ma boutique avec de nouveaux styles venus directement d'Asie.</p>
-                                    </div>
-                                    <div class="testimonial-author">
-                                        <div class="testimonial-avatar" data-initials="MR">
-                                            <div class="avatar-placeholder">MR</div>
-                                        </div>
-                                        <div>
-                                            <h4>Miora R.</h4>
-                                            <p>Boutique de vêtements à Antananarivo</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-lg-4 col-md-6 mb-4">
-                                <div class="testimonial-card h-100 shadow-none">
-                                    <div class="testimonial-content">
-                                        <p>J'ai fait confiance à Duo Import MDG pour importer ma robe de mariée et mes chaussures. J'étais très stressée au début, mais ils m'ont accompagnée du début à la fin, avec des photos, des confirmations, et même un appel quand les articles sont arrivés à Madagascar. Tout était parfait ! Merci à toute l'équipe pour leur professionnalisme et leur gentillesse.</p>
-                                    </div>
-                                    <div class="testimonial-author">
-                                        <div class="testimonial-avatar" data-initials="FA">
-                                            <div class="avatar-placeholder">FA</div>
-                                        </div>
-                                        <div>
-                                            <h4>Fetra A.</h4>
-                                            <p>Particulier, Antsirabe</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-lg-4 col-md-6 mb-4">
-                                <div class="testimonial-card h-100 shadow-none">
-                                    <div class="testimonial-content">
-                                        <p>En tant que revendeur, j'ai besoin de fiabilité. J'ai commandé plusieurs lots de sacs à main et d'accessoires. Tout s'est bien passé : commande, paiement, expédition, arrivée. Duo Import MDG gère chaque détail avec sérieux. J'ai pu suivre mes marchandises sur leur site et recevoir un appel dès leur arrivée.</p>
-                                    </div>
-                                    <div class="testimonial-author">
-                                        <div class="testimonial-avatar" data-initials="SI">
-                                            <div class="avatar-placeholder">SI</div>
-                                        </div>
-                                        <div>
-                                            <h4>Sarobidy Import</h4>
-                                            <p>Revendeur à Toamasina</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <!-- Slide 4 -->
-                    <div class="carousel-item">
-                        <div class="row justify-content-center">
-                            <div class="col-lg-4 col-md-6 mb-4">
-                                <div class="testimonial-card h-100 shadow-none">
-                                    <div class="testimonial-content">
-                                        <p>J'ai commandé des décorations pour ma maison, comme des luminaires et des petits meubles en rotin. Les produits sont magnifiques et identiques à ce que j'avais vu sur les photos. Le service client est à l'écoute, même après la livraison. C'est rare de trouver un service aussi attentionné à Madagascar !</p>
-                                    </div>
-                                    <div class="testimonial-author">
-                                        <div class="testimonial-avatar" data-initials="AM">
-                                            <div class="avatar-placeholder">AM</div>
-                                        </div>
-                                        <div>
-                                            <h4>Ando M.</h4>
-                                            <p>Particulier, Tana</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-lg-4 col-md-6 mb-4">
-                                <div class="testimonial-card h-100 shadow-none">
-                                    <div class="testimonial-content">
-                                        <p>Je n'avais pas un grand budget, mais j'ai été agréablement surprise par l'accompagnement que j'ai reçu. L'équipe de Duo Import MDG m'a aidée à trouver des fournisseurs fiables avec des produits à prix abordables. Ils m'ont expliqué comment calculer mes marges et comment présenter mes articles pour mieux vendre. Ce n'est pas juste un service d'importation, c'est un vrai soutien pour les débutants comme moi.</p>
-                                    </div>
-                                    <div class="testimonial-author">
-                                        <div class="testimonial-avatar" data-initials="TR">
-                                            <div class="avatar-placeholder">TR</div>
-                                        </div>
-                                        <div>
-                                            <h4>Tina R.</h4>
-                                            <p>Entrepreneure débutante</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Contrôles de navigation -->
-                <button class="carousel-control-prev" type="button" data-bs-target="#testimonialsCarousel" data-bs-slide="prev">
-                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                    <span class="visually-hidden">Précédent</span>
-                </button>
-                <button class="carousel-control-next" type="button" data-bs-target="#testimonialsCarousel" data-bs-slide="next">
-                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                    <span class="visually-hidden">Suivant</span>
-                </button>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- CTA Section -->
-<section class="section-padding hero-section">
-    <div class="container text-center">
-        <div class="row">
-            <div class="col-lg-8 mx-auto fade-up">
-                <h2 class="text-white mb-4">Prêt à démarrer votre projet d'importation ?</h2>
-                <p class="lead text-white mb-4">Contactez-nous dès aujourd'hui pour discuter de vos besoins et obtenir un devis personnalisé.</p>
-                <div class="cta-buttons">
-                    <a href="{{ path('app_quote') }}" class="btn btn-light btn-lg me-3">Demander un devis</a>
-                    <a href="{{ path('app_contact') }}" class="btn btn-outline-light btn-lg">Nous contacter</a>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-{% block stylesheets %}
-<link rel="preload" href="{{ asset('images/hero-port-bg.webp') }}" as="image" fetchpriority="high">
-<style>
-/* Process Steps */
-.process-steps {
-    position: relative;
-    padding: 30px 0;
-}
-
-.process-step {
-    display: flex;
-    margin-bottom: 50px;
-    position: relative;
-}
-
-.process-step:last-child {
-    margin-bottom: 0;
-}
-
-.process-number {
-    font-size: 2.5rem;
-    font-weight: 700;
-    color: var(--primary-color);
-    opacity: 0.2;
-    margin-right: 30px;
-    line-height: 1;
-}
-
-.process-content {
-    flex: 1;
-}
-
-.process-content h3 {
-    margin-bottom: 15px;
-    font-size: 1.5rem;
-}
-
-/* Hero Section Enhancements */
-.hero-section {
-    padding: 120px 0;
-}
-
-.hero-image img {
-    transform: perspective(1000px) rotateY(-15deg);
-    transition: transform 0.5s ease;
-}
-
-.hero-image:hover img {
-    transform: perspective(1000px) rotateY(0deg);
-}
-
-/* Counter Animations */
-.counter-number {
-    display: inline-block;
-    position: relative;
-}
-
-.counter-number::after {
-    content: '+';
-    position: absolute;
-    top: 0;
-    right: -20px;
-    color: var(--primary-color);
-}
-
-/* Testimonial Enhancements */
-.testimonial-card {
-    height: 100%;
-    transition: var(--transition);
-    padding: 30px;
-    background: #fff;
-    border-radius: 15px;
-}
-
-.testimonial-card:hover {
-    transform: translateY(-10px);
-}
-
-.testimonial-content {
-    position: relative;
-    padding-top: 30px;
-    margin-bottom: 25px;
-}
-
-.testimonial-content::before {
-    content: '"';
-    position: absolute;
-    top: 0;
-    left: 0;
-    font-size: 4rem;
-    line-height: 1;
-    color: var(--primary-color);
-    opacity: 0.2;
-}
-
-.testimonial-author {
-    display: flex;
-    align-items: center;
-}
-
-.testimonial-avatar {
-    width: 60px;
-    height: 60px;
-    border-radius: 50%;
-    margin-right: 15px;
-    overflow: hidden;
-    background-color: var(--primary-color);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
-    font-weight: 600;
-    font-size: 1.2rem;
-    position: relative;
-}
-
-.avatar-placeholder {
-    width: 100%;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background-color: var(--primary-color);
-    color: white;
-    font-weight: 600;
-}
-
-.testimonial-author h4 {
-    margin-bottom: 0;
-    font-size: 1.1rem;
-}
-
-.testimonial-author p {
-    margin-bottom: 0;
-    font-size: 0.9rem;
-    color: var(--secondary-color);
-}
-
-/* Animation Delays */
-[data-delay="100"] { animation-delay: 0.1s; }
-[data-delay="200"] { animation-delay: 0.2s; }
-[data-delay="300"] { animation-delay: 0.3s; }
-[data-delay="400"] { animation-delay: 0.4s; }
-[data-delay="500"] { animation-delay: 0.5s; }
-
-/* Equal Height Cards */
-.equal-height-cards {
-    display: flex;
-    flex-wrap: wrap;
-}
-
-.equal-height-cards > [class*='col-'] {
-    display: flex;
-    flex-direction: column;
-}
-
-.equal-height-cards .feature-card {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-}
-
-.equal-height-cards .feature-card p {
-    flex-grow: 1;
-}
-
-/* Styles pour éviter les décalages de mise en page */
-.section-heading {
-    font-size: 2.5rem;
-    line-height: 1.2;
-    margin-bottom: 1rem;
-    font-weight: 700;
-    min-height: 3rem;
-}
-
-.feature-icon {
-    width: 80px;
-    height: 80px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(43, 78, 255, 0.1);
-    border-radius: 50%;
-    margin: 0 auto 1.5rem;
-    color: var(--primary-color);
-    font-size: 2rem;
-}
-
-.section-padding {
-    padding: 100px 0;
-}
-
-.section-title {
-    margin-bottom: 60px;
-}
-
-/* Styles pour les animations sans décalage */
-.fade-up {
-    opacity: 1;
-    transform: translateY(0);
-    transition: opacity 0.5s ease, transform 0.5s ease;
-}
-
-.fade-up.active {
-    opacity: 1;
-    transform: translateY(0);
-}
-
-/* Styles du carrousel des témoignages */
-.testimonials-carousel-container {
-    position: relative;
-    padding: 0 50px;
-}
-
-.testimonials-carousel-container .carousel {
-    padding: 20px 0;
-}
-
-.testimonials-carousel-container .carousel-inner {
-    border-radius: 15px;
-    overflow: hidden;
-}
-
-.testimonials-carousel-container .carousel-item {
-    transition: transform 0.6s ease-in-out;
-}
-
-.testimonials-carousel-container .carousel-indicators {
-    bottom: -50px;
-    margin-bottom: 0;
-}
-
-.testimonials-carousel-container .carousel-indicators button {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background-color: rgba(43, 78, 255, 0.3);
-    border: none;
-    margin: 0 5px;
-    transition: all 0.3s ease;
-}
-
-.testimonials-carousel-container .carousel-indicators button.active {
-    background-color: var(--primary-color);
-    transform: scale(1.2);
-}
-
-.testimonials-carousel-container .carousel-control-prev,
-.testimonials-carousel-container .carousel-control-next {
-    width: 50px;
-    height: 50px;
-    background-color: var(--primary-color);
-    border-radius: 50%;
-    top: 50%;
-    transform: translateY(-50%);
-    opacity: 0.8;
-    transition: all 0.3s ease;
-}
-
-.testimonials-carousel-container .carousel-control-prev:hover,
-.testimonials-carousel-container .carousel-control-next:hover {
-    opacity: 1;
-    transform: translateY(-50%) scale(1.1);
-}
-
-.testimonials-carousel-container .carousel-control-prev {
-    left: -25px;
-}
-
-.testimonials-carousel-container .carousel-control-next {
-    right: -25px;
-}
-
-.testimonials-carousel-container .carousel-control-prev-icon,
-.testimonials-carousel-container .carousel-control-next-icon {
-    width: 20px;
-    height: 20px;
-}
-
-/* Responsive pour le carrousel */
-@media (max-width: 768px) {
-    .testimonials-carousel-container {
-        padding: 0 20px;
-    }
-    
-    .testimonials-carousel-container .carousel-control-prev,
-    .testimonials-carousel-container .carousel-control-next {
-        width: 40px;
-        height: 40px;
-    }
-    
-    .testimonials-carousel-container .carousel-control-prev {
-        left: -20px;
-    }
-    
-    .testimonials-carousel-container .carousel-control-next {
-        right: -20px;
-    }
-    
-    .testimonials-carousel-container .carousel-control-prev-icon,
-    .testimonials-carousel-container .carousel-control-next-icon {
-        width: 16px;
-        height: 16px;
-    }
-}
-
-/* Animation d'entrée pour les cartes de témoignages */
-.testimonials-carousel-container .testimonial-card {
-    animation: slideInUp 0.6s ease-out;
-}
-
-@keyframes slideInUp {
-    from {
-        opacity: 0;
-        transform: translateY(30px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-</style>
+    <div class="tm-people" role="tablist" aria-label="Personnes"><button type="button" role="tab" id="tmt0" class="k1" data-kind="part" aria-controls="tm0" aria-selected="true"><i>NH</i><span><b>Nantenaina H.</b><small>Première commande</small></span></button><button type="button" role="tab" id="tmt1" class="k2" data-kind="pro" aria-controls="tm1" aria-selected="false"><i>LS</i><span><b>Lova's Style</b><small>Mode</small></span></button><button type="button" role="tab" id="tmt2" class="k3" data-kind="part" aria-controls="tm2" aria-selected="false"><i>J</i><span><b>Josoa</b><small>Électronique</small></span></button><button type="button" role="tab" id="tmt3" class="k4" data-kind="pro" aria-controls="tm3" aria-selected="false"><i>SI</i><span><b>Sarobidy Import</b><small>Sacs et accessoires</small></span></button><button type="button" role="tab" id="tmt4" class="k5" data-kind="part" aria-controls="tm4" aria-selected="false"><i>FA</i><span><b>Fetra A.</b><small>Mariage</small></span></button><button type="button" role="tab" id="tmt5" class="k1" data-kind="pro" aria-controls="tm5" aria-selected="false"><i>M</i><span><b>Malala</b><small>Première revente</small></span></button><button type="button" role="tab" id="tmt6" class="k2" data-kind="part" aria-controls="tm6" aria-selected="false"><i>M</i><span><b>Mirado & Co</b><small>Articles ménagers</small></span></button><button type="button" role="tab" id="tmt7" class="k3" data-kind="pro" aria-controls="tm7" aria-selected="false"><i>MR</i><span><b>Miora R.</b><small>Mode féminine</small></span></button><button type="button" role="tab" id="tmt8" class="k4" data-kind="part" aria-controls="tm8" aria-selected="false"><i>ER</i><span><b>Eliane R.</b><small>Décoration et cadeaux</small></span></button><button type="button" role="tab" id="tmt9" class="k5" data-kind="pro" aria-controls="tm9" aria-selected="false"><i>TR</i><span><b>Tina R.</b><small>Petit budget</small></span></button><button type="button" role="tab" id="tmt10" class="k1" data-kind="part" aria-controls="tm10" aria-selected="false"><i>AM</i><span><b>Ando M.</b><small>Décoration</small></span></button></div>
+  </div>
+</div></section>
 {% endblock %}
 
 {% block javascripts %}
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    // Initialisation du carrousel des témoignages
-    const testimonialsCarousel = document.getElementById('testimonialsCarousel');
-    
-    if (testimonialsCarousel) {
-        // Pause automatique au survol
-        testimonialsCarousel.addEventListener('mouseenter', function() {
-            const carousel = bootstrap.Carousel.getInstance(this);
-            if (carousel) {
-                carousel.pause();
-            }
-        });
-        
-        // Reprise automatique quand la souris quitte
-        testimonialsCarousel.addEventListener('mouseleave', function() {
-            const carousel = bootstrap.Carousel.getInstance(this);
-            if (carousel) {
-                carousel.cycle();
-            }
-        });
-        
-        // Animation des cartes lors du changement de slide
-        testimonialsCarousel.addEventListener('slide.bs.carousel', function(e) {
-            const activeSlide = e.target.querySelector('.carousel-item.active');
-            const nextSlide = e.target.querySelector('.carousel-item-next');
-            
-            if (activeSlide) {
-                const cards = activeSlide.querySelectorAll('.testimonial-card');
-                cards.forEach((card, index) => {
-                    card.style.animationDelay = `${index * 0.1}s`;
-                    card.style.animation = 'none';
-                    card.offsetHeight; // Force reflow
-                    card.style.animation = 'slideInUp 0.6s ease-out forwards';
-                });
-            }
-        });
-        
-        // Animation initiale pour le premier slide
-        const firstSlide = testimonialsCarousel.querySelector('.carousel-item.active');
-        if (firstSlide) {
-            const cards = firstSlide.querySelectorAll('.testimonial-card');
-            cards.forEach((card, index) => {
-                card.style.animationDelay = `${index * 0.1}s`;
-                card.style.animation = 'slideInUp 0.6s ease-out forwards';
-            });
-        }
-    }
-    
-    // Amélioration de l'accessibilité
-    const carouselIndicators = document.querySelectorAll('#testimonialsCarousel .carousel-indicators button');
-    carouselIndicators.forEach((indicator, index) => {
-        indicator.addEventListener('click', function() {
-            // Mise à jour des attributs ARIA
-            carouselIndicators.forEach(btn => {
-                btn.setAttribute('aria-current', 'false');
-                btn.classList.remove('active');
-            });
-            this.setAttribute('aria-current', 'true');
-            this.classList.add('active');
-        });
-    });
-    
-    // Support du clavier pour la navigation
-    document.addEventListener('keydown', function(e) {
-        if (e.target.closest('#testimonialsCarousel')) {
-            const carousel = bootstrap.Carousel.getInstance(testimonialsCarousel);
-            if (carousel) {
-                if (e.key === 'ArrowLeft') {
-                    e.preventDefault();
-                    carousel.prev();
-                } else if (e.key === 'ArrowRight') {
-                    e.preventDefault();
-                    carousel.next();
-                }
-            }
-        }
-    });
-});
+(() => {
+  /* Simulateur */
+  const q = document.getElementById('q'), out = document.getElementById('r'), opts = document.getElementById('opts');
+  const fmt = n => Math.round(n).toLocaleString('fr-FR'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let m = 'a', shown = 160000, raf;
+  const calc = () => {
+    const v = +q.value, sea = m === 's', to = sea ? v * (v < .3 ? 420 : 400) : v * (m === 'x' ? 95000 : 80000), unit = sea ? ' $' : ' MGA';
+    q.style.setProperty('--f', (v - q.min) / (q.max - q.min) * 100 + '%');
+    document.getElementById('ql').textContent = sea ? 'Volume du colis : ' + v.toLocaleString('fr-FR') + ' m³' : 'Poids du colis : ' + v.toLocaleString('fr-FR') + ' kg';
+    document.getElementById('d').textContent = 'Arrivée ' + { x: '3 à 5', a: '10 à 20', s: '50 à 70' }[m] + ' jours après le départ.';
+    const from = shown, t0 = performance.now(); cancelAnimationFrame(raf);
+    const step = t => { const k = calm ? 1 : Math.min(1, Math.max(0, (t - t0) / 400)); shown = from + (to - from) * (1 - Math.pow(1 - k, 4)); out.textContent = fmt(shown) + unit; if (k < 1) raf = requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step);
+  };
+  opts.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return; m = b.dataset.m;
+    opts.querySelectorAll('button').forEach(c => c.setAttribute('aria-pressed', c === b));
+    Object.assign(q, m === 's' ? { min: .05, max: 3, step: .05, value: .5 } : { min: .2, max: 30, step: .1, value: 2 });
+    shown = 0; calc();
+  });
+  q.addEventListener('input', calc); calc();
+
+  /* Récit des étapes */
+  const list = document.getElementById('steps'), items = [...list.children], views = [...document.getElementById('viewer').children];
+  const frise = document.querySelector('.frise'), stops = [...frise.querySelectorAll('[data-step]')];
+  const show = i => {
+    items.forEach((el, n) => { el.classList.toggle('on', n === i); el.classList.toggle('seen', n <= i); });
+    views.forEach((el, n) => el.classList.toggle('on', n === i));
+    list.style.setProperty('--p', i / (items.length - 1));
+    stops.forEach((b, n) => { b.parentElement.classList.toggle('done', n < i); b.parentElement.classList.toggle('now', n === i); n === i ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'); });
+    frise.dataset.step = i + 1;
+  };
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) show(items.indexOf(e.target)); }), { rootMargin: '-48% 0px -48% 0px' });
+  items.forEach(el => io.observe(el)); show(0);
+  /* La frise avance en continu avec le défilement */
+  const travel = () => {
+    const mid = el => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; };
+    const a = mid(items[0]), b = mid(items[items.length - 1]);
+    frise.style.setProperty('--t', Math.min(1, Math.max(0, (innerHeight / 2 - a) / (b - a || 1))));
+    // La frise s'efface une fois la dernière étape lue, et revient si l'on remonte
+    frise.classList.toggle('gone', b < innerHeight / 2 - 70);
+  };
+  addEventListener('scroll', travel, { passive: true }); addEventListener('resize', travel); travel();
+  stops.forEach((b, n) => b.addEventListener('click', () => items[n].scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' })));
+
+  /* Témoignages */
+  const tm = document.querySelector('.tm'), strip = tm.querySelector('.tm-people'), bar = tm.querySelector('.tm-bar i');
+  const tabs = [...strip.children], says = [...tm.querySelectorAll('.tm-q')], count = tm.querySelector('.tm-count'), play = tm.querySelector('[data-play]');
+  let cur = 0;
+  const visible = () => tabs.map((t, n) => n).filter(n => !tabs[n].hidden);
+  const pick = n => {
+    cur = n;
+    tabs.forEach((t, k) => { t.setAttribute('aria-selected', k === n); t.tabIndex = k === n ? 0 : -1; });
+    says.forEach((q, k) => q.classList.toggle('on', k === n));
+    const list = visible(); count.textContent = (list.indexOf(n) + 1) + ' / ' + list.length;
+    strip.scrollTo({ left: tabs[n].offsetLeft - (strip.clientWidth - tabs[n].offsetWidth) / 2, behavior: 'smooth' });
+    bar.style.animation = 'none'; bar.offsetWidth; bar.style.animation = '';
+  };
+  const move = d => { const list = visible(); pick(list[(list.indexOf(cur) + d + list.length) % list.length]); };
+  tabs.forEach((t, n) => t.onclick = () => pick(n));
+  strip.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); move(d); tabs[cur].focus({ preventScroll: true }); } };
+  tm.querySelectorAll('[data-go]').forEach(b => b.onclick = () => move(+b.dataset.go));
+  bar.addEventListener('animationend', () => move(1));
+  play.onclick = () => { const off = tm.classList.toggle('paused'); play.setAttribute('aria-pressed', off); play.setAttribute('aria-label', off ? 'Reprendre le défilement' : 'Mettre en pause le défilement'); };
+  new IntersectionObserver(es => tm.classList.toggle('away', !es[0].isIntersecting), { threshold: .4 }).observe(tm);
+  document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => {
+    document.querySelectorAll('[data-f]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    tabs.forEach(t => t.hidden = b.dataset.f !== 'all' && t.dataset.kind !== b.dataset.f);
+    pick(visible()[0]);
+  });
+  pick(0);
+})();
 </script>
 {% endblock %}
-{% endblock %} 

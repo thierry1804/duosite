@@ -2,376 +2,65 @@
 
 {% block title %}Nos Services - Duo Import MDG{% endblock %}
 
+{% block main_class %}v3{% endblock %}
+
 {% block body %}
-<section class="page-header bg-primary text-white py-5">
-    <div class="container">
-        <h1 class="display-4">Nos Services</h1>
-        <p class="lead">Des solutions complètes pour vos projets d'importation depuis la Chine</p>
-    </div>
-</section>
+<div class="head"><div class="w">
+  <div>
+    <div class="crumb"><a href="{{ path('app_home') }}">Accueil</a><span>/</span>Services</div>
+    <h1>De la recherche à la remise en main propre</h1>
+    <p class="lead">Un accompagnement complet depuis la Chine. Sans minimum de quantité ni de budget.</p>
+  </div>
+  <div class="head-art" data-art="inspect"></div>
+</div></div>
+<div class="w"><ul class="who"><li><span><i data-lucide="user"></i></span><div><h2>Particulier</h2><p>Un seul article pour votre usage personnel, c'est possible.</p></div></li><li><span><i data-lucide="store"></i></span><div><h2>Revendeur ou entrepreneur</h2><p>Plusieurs cartons pour votre activité, avec la gamme qui convient.</p></div></li><li><span><i data-lucide="building-2"></i></span><div><h2>Entreprise</h2><p>Équipement et matériel professionnel, ou vos produits à votre marque.</p></div></li></ul></div>
+<nav class="subnav sv-nav"><div class="w"><a href="#achat"><i data-lucide="search"></i>Achat</a><a href="#verif"><i data-lucide="shield-check"></i>Vérification</a><a href="#envoi"><i data-lucide="ship"></i>Expédition</a><a href="#suivi"><i data-lucide="route"></i>Suivi</a><a href="#surmesure"><i data-lucide="drafting-compass"></i>Sur mesure</a><a href="#categories"><i data-lucide="layout-grid"></i>Catégories</a></div></nav>
 
-<section class="services-intro py-5">
-    <div class="container">
-        <div class="row align-items-center">
-            <div class="col-md-8">
-                <h2>Une approche globale de l'importation</h2>
-                <p>Chez <b>Duo Import MDG</b>, notre mission est de simplifier vos projets d’importation.</p>
-                <p>De la recherche de produits à la livraison finale, nous sommes à vos côtés à chaque étape.</p>
-                <p>Particuliers, professionnels ou entreprises, vous bénéficiez d’un accompagnement sur mesure, d’une équipe réactive et d’un service complet depuis la Chine jusqu’à Madagascar.</p>
-            </div>
-            <div class="col-md-4">
-                <img src="{{ asset('images/services-intro.webp') }}" alt="Nos services" class="img-fluid rounded shadow">
-            </div>
-        </div>
-    </div>
-</section>
+<section class="sv c1" id="achat"><div class="w">
+  <div class="sv-art"><div class="sv-pic" data-art="ask"></div></div>
+  <div class="sv-txt"><p class="sv-step"><i data-lucide="search"></i>Étape 1</p><h2>Achat et approvisionnement</h2><p class="sv-lead">Les meilleurs produits au meilleur prix, selon votre besoin et votre budget.</p><ul class="sv-list"><li><i data-lucide="search"></i><div><h3>Sourcing personnalisé</h3><p>Recherche sur les plateformes chinoises et auprès de fournisseurs vérifiés.</p></div></li><li><i data-lucide="image"></i><div><h3>Recherche sur mesure</h3><p>Une photo, une description ou une référence suffit. Nous proposons plusieurs options.</p></div></li><li><i data-lucide="scale"></i><div><h3>Comparaison</h3><p>Qualités, prix et délais comparés pour vous aider à choisir.</p></div></li><li><i data-lucide="calculator"></i><div><h3>Budget prévisionnel</h3><p>Frais d'achat et de transport estimés avant toute validation.</p></div></li></ul><p class="sv-link"><a class="link" href="{{ path('app_quote') }}">Décrire ce que je cherche <i data-lucide="arrow-right"></i></a></p></div>
+</div></section>
+<section class="sv c2" id="verif"><div class="w">
+  <div class="sv-art"><div class="sv-pic" data-art="inspect"></div></div>
+  <div class="sv-txt"><p class="sv-step"><i data-lucide="shield-check"></i>Étape 2</p><h2>Négociation et vérification</h2><p class="sv-lead">Nous choisissons les fournisseurs qui correspondent à votre besoin et négocions pour vous.</p><ul class="sv-checks"><li><i data-lucide="check"></i>Conforme à votre demande</li><li><i data-lucide="check"></i>Au niveau de qualité choisi</li><li><i data-lucide="check"></i>Dans votre budget</li></ul><p class="small muted">Vérifié avant tout paiement final.</p><div class="grades"><p class="grades-h">Trois gammes au choix</p><div class="seg" role="group" aria-label="Gamme"><button type="button" data-g="premium" aria-pressed="false"><i data-lucide="gem"></i>Premium</button><button type="button" data-g="standard" aria-pressed="true"><i data-lucide="circle-check"></i>Standard</button><button type="button" data-g="eco" aria-pressed="false"><i data-lucide="piggy-bank"></i>Économique</button></div><div class="grade" data-grade="premium" hidden><p>Durabilité et haute qualité, pour ce qui doit tenir.</p><dl><div><dt>Qualité</dt><dd aria-label="3 sur 3"><i class="on"></i><i class="on"></i><i class="on"></i></dd></div><div><dt>Prix</dt><dd aria-label="3 sur 3"><i class="on"></i><i class="on"></i><i class="on"></i></dd></div></dl></div><div class="grade" data-grade="standard"><p>Le bon équilibre entre prix et qualité.</p><dl><div><dt>Qualité</dt><dd aria-label="2 sur 3"><i class="on"></i><i class="on"></i><i class=""></i></dd></div><div><dt>Prix</dt><dd aria-label="2 sur 3"><i class="on"></i><i class="on"></i><i class=""></i></dd></div></dl></div><div class="grade" data-grade="eco" hidden><p>Petit budget, qualité correcte et annoncée clairement.</p><dl><div><dt>Qualité</dt><dd aria-label="1 sur 3"><i class="on"></i><i class=""></i><i class=""></i></dd></div><div><dt>Prix</dt><dd aria-label="1 sur 3"><i class="on"></i><i class=""></i><i class=""></i></dd></div></dl></div></div></div>
+</div></section>
+<section class="sv c4" id="envoi"><div class="w">
+  <div class="sv-art"><div class="sv-pic" data-art="sail"></div></div>
+  <div class="sv-txt"><p class="sv-step"><i data-lucide="ship"></i>Étape 3</p><h2>Gestion des expéditions</h2><p class="sv-lead">Regroupement, emballage et transport jusqu'à Madagascar.</p><ul class="sv-list"><li><i data-lucide="plane"></i><div><h3>Fret aérien</h3><p>Pour aller vite. Départs chaque semaine.</p></div></li><li><i data-lucide="ship"></i><div><h3>Fret maritime</h3><p>Pour les volumes importants et les budgets économiques.</p></div></li><li><i data-lucide="map-pin"></i><div><h3>Remise à Madagascar</h3><p>Retrait ou livraison, selon votre convenance.</p></div></li><li><i data-lucide="shield-check"></i><div><h3>Partenaires logistiques</h3><p>Transporteurs expérimentés, pour une marchandise en bon état.</p></div></li></ul><p class="sv-link"><a class="link" href="{{ path('app_tarifs') }}#transport">Voir les délais et tarifs <i data-lucide="arrow-right"></i></a></p></div>
+</div></section>
+<section class="sv c3" id="suivi"><div class="w">
+  <div class="sv-art"><div class="sv-pic" data-art="pinroute"></div></div>
+  <div class="sv-txt"><p class="sv-step"><i data-lucide="route"></i>Étape 4</p><h2>Suivi et assistance</h2><p class="sv-lead">Nous restons avec vous jusqu'à la réception.</p><ul class="sv-list"><li><i data-lucide="route"></i><div><h3>Voir où en est le colis</h3><p>Étapes et date d'arrivée prévue, en ligne.</p></div></li><li><i data-lucide="lightbulb"></i><div><h3>Être conseillé</h3><p>Choix des articles et options adaptées à votre budget.</p></div></li><li><i data-lucide="message-circle"></i><div><h3>Nous parler</h3><p>Site, WhatsApp, téléphone, ou sur rendez-vous.</p></div></li></ul><p class="sv-link"><a class="link" href="{{ path('app_tracking_search') }}">Suivre un devis <i data-lucide="arrow-right"></i></a></p></div>
+</div></section>
 
-<section class="main-services bg-light py-5">
-    <div class="container">
-        <h2 class="text-center mb-5">Nos services principaux</h2>
-        
-        <div class="row g-4">
-            <div class="col-md-6">
-                <div class="card h-100 border-0 shadow-sm">
-                    <div class="card-body">
-                        <div class="d-flex align-items-center mb-3">
-                            <div class="service-icon bg-primary text-white rounded-circle me-3">
-                                <i class="fas fa-search"></i>
-                            </div>
-                            <h3 class="card-title h4 mb-0">Achat et approvisionnement</h3>
-                        </div>
-                        <p class="card-text">Confiez-nous vos achats en toute sérénité.</p>
-                        <p class="card-text">Notre mission : trouver les meilleurs produits au meilleur prix, selon vos besoins et votre budget.</p>
-                        <ul class="list-unstyled mt-3">
-                            <li class="d-flex">
-                                <i class="fas fa-check text-primary me-2 mt-1"></i> Sourcing personnalisé : nous cherchons vos articles directement sur les meilleures plateformes chinoises et auprès de fournisseurs vérifiés.
-                            </li>
-                            <li class="d-flex">
-                                <i class="fas fa-check text-primary me-2 mt-1"></i> Recherche sur mesure : vous nous indiquez ce que vous souhaitez (photo, description ou référence), et nous vous proposons plusieurs options fiables avec leurs prix et caractéristiques détaillés.
-                            </li>
-                            <li class="d-flex">
-                                <i class="fas fa-check text-primary me-2 mt-1"></i> Analyse et comparaison : nous comparons les qualités, prix et délais afin de vous aider à choisir le produit le plus avantageux.
-                            </li>
-                            <li class="d-flex">
-                                <i class="fas fa-check text-primary me-2 mt-1"></i> Préparation financière : avant toute validation, vous pouvez connaître les frais prévisionnels (achat, transport, etc.) pour planifier votre budget en toute clarté.
-                            </li>
-                            <li class="d-flex">
-                                <i class="fas fa-check text-primary me-2 mt-1"></i> Transparence totale : vous suivez vos articles depuis la commande jusqu’à leur arrivée à Madagascar. 
-                            </li>
-                        </ul>
-                        <p class="card-text">Aucune surprise, tout est clair et détaillé.</p>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="col-md-6">
-                <div class="card h-100 border-0 shadow-sm">
-                    <div class="card-body">
-                        <div class="d-flex align-items-center mb-3">
-                            <div class="service-icon bg-primary text-white rounded-circle me-3">
-                                <i class="fas fa-check-double"></i>
-                            </div>
-                            <h3 class="card-title h4 mb-0">Négociation et vérification des produits</h3>
-                        </div>
-                        <p class="card-text">Chez <b>Duo Import MDG</b>, nous nous occupons de toutes les négociations et vérifications pour garantir un excellent rapport qualité-prix.</p>
-                        <ul class="list-unstyled mt-3">
-                            <li class="d-flex">
-                                <i class="fas fa-check text-primary me-2 mt-1"></i>
-                                Recherche de fournisseurs adaptés : nous travaillons avec plusieurs fournisseurs et nous cherchons ceux qui correspondent le mieux à vos besoins, votre budget et votre niveau de qualité souhaité.
-                            </li>
-                            <li class="d-flex">
-                                <i class="fas fa-check text-primary me-2 mt-1"></i>
-                                Vérification rigoureuse des produits. Avant tout paiement final, nous nous assurons que vos produits sont :
-                            </li>
-                            <li>
-                                <ul class="ms-3">
-                                    <li>conformes à vos attentes,</li>
-                                    <li>correspondent aux standards de qualité demandés,</li>
-                                    <li>adaptés à votre budget et vos besoins spécifiques.</li>
-                                </ul>
-                            </li>
-                            <li class="d-flex">
-                                <i class="fas fa-check text-primary me-2 mt-1"></i>
-                                Adaptation selon votre budget. Trois gammes au choix :
-                            </li>
-                            <li>
-                                <ul class="ms-3">
-                                    <li><b>Premium</b> : durabilité et haute qualité,</li>
-                                    <li><b>Standard</b> : bon équilibre prix/qualité,</li>
-                                    <li><b>Économique</b> : petit budget, qualité correcte et transparente.</li>
-                                </ul>
-                            </li>
-                            <li class="d-flex">
-                                <i class="fas fa-check text-primary me-2 mt-1"></i>
-                                Suivi et clarté : vous savez où en est chaque étape, et nous vous aidons à prévoir vos dépenses avant validation.<br>
-                                Chaque client bénéficie d’un accompagnement personnalisé jusqu’à la réception.
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="col-md-6">
-                <div class="card h-100 border-0 shadow-sm">
-                    <div class="card-body">
-                        <div class="d-flex align-items-center mb-3">
-                            <div class="service-icon bg-primary text-white rounded-circle me-3">
-                                <i class="fas fa-shipping-fast"></i>
-                            </div>
-                            <h3 class="card-title h4 mb-0">Gestion des expéditions</h3>
-                        </div>
-                        <p class="card-text">Nous prenons en charge l’intégralité de l’expédition jusqu’à Madagascar, pour un service simple, rapide et sûr.</p>
-                        <ul class="list-unstyled mt-3">
-                            <li class="d-flex">
-                                <i class="fas fa-check text-primary me-2 mt-1"></i>
-                                Organisation logistique complète : nous nous occupons du regroupement, de l’emballage et du transport de vos marchandises depuis la Chine jusqu’à Madagascar.
-                            </li>
-                            <li class="d-flex">
-                                <i class="fas fa-check text-primary me-2 mt-1"></i>
-                                Modes d’expédition variés
-                            </li>
-                            <li>
-                                <ul class="ms-3">
-                                    <li>Fret aérien pour une livraison rapide,</li>
-                                    <li>Fret maritime pour les volumes importants et les budgets économiques.</li>
-                                </ul>
-                            </li>
-                            <li class="d-flex">
-                                <i class="fas fa-check text-primary me-2 mt-1"></i>
-                                Suivi en temps réel : chaque colis est suivi avec un numéro de tracking et des mises à jour régulières, pour que vous sachiez exactement où en est votre commande.
-                            </li>
-                            <li class="d-flex">
-                                <i class="fas fa-check text-primary me-2 mt-1"></i>
-                                Livraison assurée à Madagascar : nous faisons en sorte que toutes vos marchandises arrivent bien à Madagascar, et vous pouvez ensuite les récupérer ou vous faire livrer selon votre convenance.
-                            </li>
-                            <li class="d-flex">
-                                <i class="fas fa-check text-primary me-2 mt-1"></i>
-                                Sécurité garantie : nos partenaires logistiques sont expérimentés et fiables, pour assurer une livraison en bon état et dans les délais.
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="col-md-6">
-                <div class="card h-100 border-0 shadow-sm">
-                    <div class="card-body">
-                        <div class="d-flex align-items-center mb-3">
-                            <div class="service-icon bg-primary text-white rounded-circle me-3">
-                                <i class="fas fa-file-contract"></i>
-                            </div>
-                            <h3 class="card-title h4 mb-0">Suivi et assistance personnalisée</h3>
-                        </div>
-                        <p class="card-text">Chez <b>Duo Import MDG</b>, nous restons à vos côtés tout au long de votre projet d'importation.</p>
-                        <ul class="list-unstyled mt-3">
-                            <li class="d-flex">
-                                <i class="fas fa-check text-primary me-2 mt-1"></i>
-                                Communication facile. Vous pouvez nous contacter directement :
-                            </li>
-                            <li>
-                                <ul class="ms-3">
-                                    <li>via le site web,</li>
-                                    <li>via WhatsApp,</li>
-                                    <li>par appel téléphonique,</li>
-                                    <li>ou sur rendez-vous selon votre convenance.</li>
-                                </ul>
-                            </li>
-                            <li class="d-flex">
-                                <i class="fas fa-check text-primary me-2 mt-1"></i>
-                                Suivi en temps réel. Vous pouvez vérifier l’état de votre commande directement sur le site :
-                            </li>
-                            <li>
-                                <ul class="ms-3">
-                                    <li>où se trouve votre colis,</li>
-                                    <li>date d’arrivée prévue à Madagascar,</li>
-                                    <li>et toutes les étapes de l’expédition.</li>
-                                </ul>
-                            </li>
-                            <li class="d-flex">
-                                <i class="fas fa-check text-primary me-2 mt-1"></i>
-                                Conseils personnalisés. Notre équipe est là pour :
-                            </li>
-                            <li>
-                                <ul class="ms-3">
-                                    <li>vous guider et vous conseiller sur vos commandes,</li>
-                                    <li>répondre à vos questions et propositions,</li>
-                                    <li>vous accompagner dans toutes vos décisions liées à l'importation,</li>
-                                    <li>vous aider à choisir les options les mieux adaptées à vos besoins et à votre budget.</li>
-                                </ul>
-                            </li>
-                            <li class="d-flex">
-                                <i class="fas fa-check text-primary me-2 mt-1"></i>
-                                Accompagnement jusqu’à la réception : nous nous assurons que vous recevez vos produits en toute sérénité, avec un suivi complet et un service client réactif à chaque étape.
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
+<section class="sv-custom" id="surmesure"><div class="w"><div class="box">
+  <header><h2>Sur mesure</h2><p>Pour les marques et les projets de fabrication.</p><a class="btn primary" href="{{ path('app_contact') }}">Parler de mon projet <i data-lucide="arrow-right"></i></a></header>
+  <ul>
+    <li><span><i data-lucide="drafting-compass"></i></span><h3>Développement de produits</h3><p>De la conception à la production, avec des fabricants chinois spécialisés.</p></li>
+    <li><span><i data-lucide="package"></i></span><h3>Emballage personnalisé</h3><p>À votre identité de marque, dans le respect des exigences réglementaires.</p></li>
+  </ul>
+</div></div></section>
 
-<section class="specialized-services py-5 d-none">
-    <div class="container">
-        <h2 class="text-center mb-5">Services spécialisés</h2>
-        
-        <div class="row g-4">
-            <div class="col-md-6">
-                <div class="card h-100 border-0 shadow-sm">
-                    <div class="card-body text-center">
-                        <div class="service-icon-sm bg-primary text-white rounded-circle mb-3 mx-auto">
-                            <i class="fas fa-trademark"></i>
-                        </div>
-                        <h3 class="card-title h5">Développement de produits</h3>
-                        <p class="card-text">Nous vous accompagnons dans le développement de vos produits sur mesure, de la conception à la production, en collaboration avec des fabricants chinois spécialisés.</p>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="col-md-6">
-                <div class="card h-100 border-0 shadow-sm">
-                    <div class="card-body text-center">
-                        <div class="service-icon-sm bg-primary text-white rounded-circle mb-3 mx-auto">
-                            <i class="fas fa-box-open"></i>
-                        </div>
-                        <h3 class="card-title h5">Packaging personnalisé</h3>
-                        <p class="card-text">Nous créons des solutions de packaging sur mesure pour vos produits, en respectant votre identité de marque et les exigences réglementaires.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
+<section class="sec" id="categories"><div class="w">
+  <header class="ab-h"><h2>Ce que nous importons</h2><p>Un article absent de la liste ? Demandez, nous vous répondons.</p></header>
+  <div class="cats sv-cats"><a class="tile" href="{{ path('app_quote') }}"><div data-art="shirt"></div><h3>Mode et accessoires<i data-lucide="arrow-up-right"></i></h3><p>Vêtements, lingerie, bijoux inox, voyage</p></a><a class="tile" href="{{ path('app_quote') }}"><div data-art="sofa"></div><h3>Maison et habitat<i data-lucide="arrow-up-right"></i></h3><p>Électroménager, ustensiles, linge, meubles, décoration, jardin</p></a><a class="tile" href="{{ path('app_quote') }}"><div data-art="audio"></div><h3>Accessoires mobiles<i data-lucide="arrow-up-right"></i></h3><p>Et petits appareils électroniques</p></a><a class="tile" href="{{ path('app_quote') }}"><div data-art="bear"></div><h3>Famille et soins<i data-lucide="arrow-up-right"></i></h3><p>Articles de bébé et pour animaux domestiques</p></a></div>
+  <div class="pro"><h3>Équipement professionnel et autres</h3><ul><li><i data-lucide="chef-hat"></i>Cuisine et restauration</li><li><i data-lucide="croissant"></i>Pâtisserie et boulangerie</li><li><i data-lucide="wrench"></i>Outils</li><li><i data-lucide="factory"></i>Matériel industriel</li><li><i data-lucide="dumbbell"></i>Sport</li><li><i data-lucide="puzzle"></i>Jouets</li></ul></div>
+</div></section>
+{% endblock %}
 
-<section class="products-categories py-5">
-    <div class="container">
-        <h2 class="text-center mb-5">Catégories de produits</h2>
-        
-        <div class="row g-4">
-            <div class="col-md-3 col-6">
-                <div class="card h-100 border-0 shadow-sm">
-                    <img src="{{ asset('images/category-electronics.webp') }}" class="card-img-top" alt="Électronique">
-                    <div class="card-body text-center">
-                        <h3 class="card-title h5">Équipement professionnel</h3>
-                        <p class="card-text small">Équipements de cuisine et restauration, équipements de pâtisserie et de boulangerie, accessoires...</p>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="col-md-3 col-6">
-                <div class="card h-100 border-0 shadow-sm">
-                    <img src="{{ asset('images/category-textile.webp') }}" class="card-img-top" alt="Textile">
-                    <div class="card-body text-center">
-                        <h3 class="card-title h5">Mode et accessoires personnels</h3>
-                        <p class="card-text small">Modes et accessoires, lingerie, bijoux inoxydable, accessoires mobiles, article de voyage...</p>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="col-md-3 col-6">
-                <div class="card h-100 border-0 shadow-sm">
-                    <img src="{{ asset('images/category-furniture.webp') }}" class="card-img-top" alt="Mobilier">
-                    <div class="card-body text-center">
-                        <h3 class="card-title h5">Maison et habitat</h3>
-                        <p class="card-text small">Électroménager, ustensiles de cuisine, linge de maison, meuble d'intérieur, décoration, meuble de jardin...</p>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="col-md-3 col-6">
-                <div class="card h-100 border-0 shadow-sm">
-                    <img src="{{ asset('images/category-beauty.webp') }}" class="card-img-top" alt="Beauté">
-                    <div class="card-body text-center">
-                        <h3 class="card-title h5">Famille et soins</h3>
-                        <p class="card-text small">Article de bébé, article pour les animaux domestiques...</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-        
-        <div class="text-center mt-4">
-            <p>Et bien d'autres catégories de produits : jouets, articles de sport, outils, matériel industriel...</p>
-            <a href="{{ path('app_contact') }}" class="btn btn-outline-primary">Contactez-nous pour discuter de vos besoins spécifiques</a>
-        </div>
-    </div>
-</section>
-
-<section class="why-choose-us py-5 bg-light">
-    <div class="container">
-        <h2 class="text-center mb-5">Pourquoi choisir Duo Import MDG ?</h2>
-        
-        <div class="row g-4">
-            <div class="col-md-4">
-                <div class="card h-100 border-0 shadow-sm">
-                    <div class="card-body">
-                        <div class="d-flex align-items-center mb-3">
-                            <div class="advantage-icon text-primary me-3">
-                                <i class="fas fa-globe-asia fa-2x"></i>
-                            </div>
-                            <h3 class="card-title h5 mb-0">Aucune limite de budget ni de quantité</h3>
-                        </div>
-                        <p class="card-text">Contrairement à d'autres prestataires, <strong>DUO IMPORT MDG</strong> vous permet d'importer depuis la Chine <strong>sans minimum d'achat</strong>. Que vous souhaitiez commander un seul article pour un usage personnel ou plusieurs cartons pour une activité commerciale, nous nous adaptons à vos besoins. <strong>Tout le monde peut importer</strong>, qu'il s'agisse d'un particulier, d'un entrepreneur ou d'une entreprise.</p>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="col-md-4">
-                <div class="card h-100 border-0 shadow-sm">
-                    <div class="card-body">
-                        <div class="d-flex align-items-center mb-3">
-                            <div class="advantage-icon text-primary me-3">
-                                <i class="fas fa-tags fa-2x"></i>
-                            </div>
-                            <h3 class="card-title h5 mb-0">Produits variés et prix compétitifs</h3>
-                        </div>
-                        <p class="card-text">Nous vous offrons <strong>un large choix de produits</strong>, allant des articles de consommation courante aux équipements professionnels. Grâce à notre réseau de fournisseurs fiables, nous trouvons les meilleures options selon votre budget, en vous proposant <strong>des prix abordables et compétitifs</strong>. Vous avez la possibilité de choisir entre différentes gammes de qualité en fonction de vos attentes.</p>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="col-md-4">
-                <div class="card h-100 border-0 shadow-sm">
-                    <div class="card-body">
-                        <div class="d-flex align-items-center mb-3">
-                            <div class="advantage-icon text-primary me-3">
-                                <i class="fas fa-shield-alt fa-2x"></i>
-                            </div>
-                            <h3 class="card-title h5 mb-0">Sécurité, transparence et accompagnement personnalisé</h3>
-                        </div>
-                        <p class="card-text">Votre satisfaction et votre tranquillité d'esprit sont notre priorité. Nous assurons <strong>un service transparent et sécurisé</strong>, en vous tenant informé(e) à chaque étape du processus. Pour les nouveaux importateurs, nous offrons des conseils personnalisés, en expliquant chaque étape et en les guidant dans leurs choix. <strong>Nous sommes à vos côtés du début à la fin</strong>, pour garantir une expérience fluide et rassurante.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<section class="cta bg-primary text-white py-5">
-    <div class="container text-center">
-        <h2 class="mb-3">Prêt à démarrer votre projet d'importation ?</h2>
-        <p class="lead mb-4">Contactez-nous dès aujourd'hui pour discuter de vos besoins et obtenir un devis personnalisé.</p>
-        <div>
-            <a href="{{ path('app_quote') }}" class="btn btn-light btn-lg me-2">Demander un devis</a>
-            <a href="{{ path('app_contact') }}" class="btn btn-outline-light btn-lg">Nous contacter</a>
-        </div>
-    </div>
-</section>
-
-<style>
-.service-icon {
-    width: 50px;
-    height: 50px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.service-icon-sm {
-    width: 60px;
-    height: 60px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-</style>
-{% endblock %} 
+{% block javascripts %}
+<script>
+(() => {
+  document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => {
+    document.querySelectorAll('[data-g]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    document.querySelectorAll('[data-grade]').forEach(x => x.hidden = x.dataset.grade !== b.dataset.g);
+  });
+  const links = [...document.querySelectorAll('.sv-nav a')];
+  const spy = () => {
+    const cur = links.reduce((k, a) => document.querySelector(a.hash).getBoundingClientRect().top < innerHeight * .4 ? a : k, null);
+    links.forEach(a => a.classList.toggle('on', a === cur));
+  };
+  addEventListener('scroll', spy, { passive: true }); spy();
+})();
+</script>
+{% endblock %}

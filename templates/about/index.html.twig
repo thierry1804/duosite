@@ -2,207 +2,38 @@
 
 {% block title %}Qui sommes-nous - Duo Import MDG{% endblock %}
 
+{% block main_class %}v3{% endblock %}
+
 {% block body %}
-<section class="page-header bg-primary text-white py-5">
-    <div class="container">
-        <h1 class="display-4">Qui sommes-nous</h1>
-        <p class="lead">Découvrez notre histoire, notre mission et nos valeurs</p>
-    </div>
-</section>
+<div class="head split ab-head"><div class="w">
+  <div><div class="crumb"><a href="{{ path('app_home') }}">Accueil</a><span>/</span>Qui sommes-nous</div>
+    <h1>Nous avons d'abord importé pour nous</h1>
+    <p class="lead">Duo Import MDG accompagne depuis 2018 les Malgaches qui veulent acheter en Chine, avec ce que nos propres commandes nous ont appris.</p>
+    <div class="acts"><a class="btn primary lg" href="{{ path('app_quote') }}">Demander un devis <i data-lucide="arrow-right"></i></a><a class="btn lg" href="{{ path('app_contact') }}">Nous rencontrer</a></div></div>
+  <div class="ab-art" data-art="hero"></div>
+</div></div>
 
-<section class="about-intro py-5">
-    <div class="container">
-        <div class="row align-items-center">
-            <div class="col-md-6">
-                <h2>Notre histoire</h2>
-                <p>Fondée en 2018 par Valisoa, <strong>Duo Import MDG</strong> est née de la passion pour la Chine, sa culture et son commerce, ainsi que de l’expérience acquise avec Eshop ByValsue, notre boutique en ligne reconnue sur les réseaux.</p>
-                <p>Au début, nous avons expérimenté l’importation pour nos propres ventes : succès, erreurs, arnaques et apprentissages sur toutes les étapes du processus. Ces expériences nous ont permis de comprendre les défis réels de l’importation et de construire un service fiable pour nos clients.</p>
-                <p>Aujourd’hui, <strong>Duo Import MDG</strong> accompagne particuliers, entrepreneurs et entreprises malgaches pour importer leurs produits depuis la Chine, en toute simplicité, selon leur budget et avec un accompagnement complet. Grâce à notre expérience et notre engagement, nous garantissons un service sûr, transparent et adapté aux besoins de chacun.</p>
-            </div>
-            <div class="col-md-6">
-                <img src="{{ asset('images/about-history.webp') }}" alt="Notre histoire" class="img-fluid rounded shadow">
-            </div>
-        </div>
-    </div>
-</section>
+<section class="sec"><div class="w">
+  <header class="ab-h"><h2>Notre histoire</h2><p>D'une boutique en ligne à un service d'importation complet.</p></header>
+  <ol class="chaps"><li class="chap"><div class="chap-art" data-art="shirt"></div><div class="chap-txt"><p class="chap-when"><i data-lucide="store"></i>Au départ</p><h3>Une boutique en ligne</h3><p>Eshop ByValsue vend sur les réseaux. Derrière, une vraie passion pour la Chine, sa culture et son commerce.</p></div></li><li class="chap"><div class="chap-art" data-art="inspect"></div><div class="chap-txt"><p class="chap-when"><i data-lucide="triangle-alert"></i>L'apprentissage</p><h3>Importer pour nous, avec les erreurs</h3><p>Nous importons d'abord pour nos propres ventes : des réussites, des erreurs, des arnaques. Chaque étape est apprise sur le terrain.</p></div></li><li class="chap"><div class="chap-art" data-art="story"></div><div class="chap-txt"><p class="chap-when"><i data-lucide="flag"></i>2018</p><h3>Valisoa fonde Duo Import MDG</h3><p>Ce qui servait à notre boutique devient un service : trouver, vérifier, acheter et expédier pour les autres.</p></div></li><li class="chap"><div class="chap-art" data-art="home"></div><div class="chap-txt"><p class="chap-when"><i data-lucide="users"></i>Aujourd'hui</p><h3>Jusque chez vous</h3><p>Particuliers, entrepreneurs et entreprises malgaches importent avec nous, selon leur budget, avec un accompagnement complet.</p></div></li></ol>
+</div></section>
 
-<section class="mission-values bg-light py-5">
-    <div class="container">
-        <div class="row mb-5">
-            <div class="col-md-6 order-md-2">
-                <h2>Notre mission</h2>
-                <p class="d-none">Chez Duo Import MDG, notre mission est de simplifier et de sécuriser le processus d'importation depuis la Chine pour nos clients. Nous nous engageons à :</p>
-                <ul class="list-unstyled">
-                    <li class="d-flex"><i class="fas fa-check-circle text-primary me-2 mt-1"></i> Fournir un service d’importation transparent et fiable, où chaque client peut suivre son projet en toute confiance.</li>
-                    <li class="d-flex"><i class="fas fa-check-circle text-primary me-2 mt-1"></i> Garantir la qualité des produits importés, en respectant les demandes et le budget de chaque client.</li>
-                    <li class="d-flex"><i class="fas fa-check-circle text-primary me-2 mt-1"></i> Optimiser les coûts et les délais d’importation, pour rendre chaque projet rentable et efficace.</li>
-                    <li class="d-flex"><i class="fas fa-check-circle text-primary me-2 mt-1"></i> Accompagner nos clients à chaque étape, depuis la consultation initiale jusqu’à la réception finale des marchandises.</li>
-                    <li class="d-flex"><i class="fas fa-check-circle text-primary me-2 mt-1"></i> Mettre notre expérience au service de nos clients pour prévenir les erreurs et sécuriser chaque importation.</li>
-                    <li class="d-flex"><i class="fas fa-check-circle text-primary me-2 mt-1"></i> Aider nos clients à choisir les produits adaptés à leurs besoins, qu’ils soient particuliers, revendeurs ou entreprises.</li>
-                    <li class="d-flex"><i class="fas fa-check-circle text-primary me-2 mt-1"></i> Simplifier le processus d’importation, en prenant en charge la logistique et le suivi des envois.</li>
-                    <li class="d-flex"><i class="fas fa-check-circle text-primary me-2 mt-1"></i> Offrir un accompagnement personnalisé, pour que chaque client se sente écouté, rassuré et satisfait.</li>
-                </ul>
-            </div>
-            <div class="col-md-6 order-md-1">
-                <img src="{{ asset('images/about-mission.webp') }}" alt="Notre mission" class="img-fluid rounded shadow">
-            </div>
-        </div>
-    </div>
-</section>
+<section class="sec sunk"><div class="w">
+  <header class="ab-h"><h2>Ce que nos erreurs vous évitent</h2><p>Les pièges de l'importation, et notre réponse à chacun.</p></header>
+  <ul class="lessons"><li><p class="bad"><i data-lucide="user-x"></i><span>Un vendeur qui disparaît avec l'argent</span></p><span class="arrow"><i data-lucide="arrow-right"></i></span><p class="good"><i data-lucide="check"></i><span>Nous passons par des fournisseurs vérifiés.</span></p></li><li><p class="bad"><i data-lucide="package-x"></i><span>Un article différent de la photo</span></p><span class="arrow"><i data-lucide="arrow-right"></i></span><p class="good"><i data-lucide="check"></i><span>Nous le contrôlons avant de l'expédier.</span></p></li><li><p class="bad"><i data-lucide="receipt"></i><span>Des frais découverts à l'arrivée</span></p><span class="arrow"><i data-lucide="arrow-right"></i></span><p class="good"><i data-lucide="check"></i><span>Achat et transport sont estimés avant votre accord.</span></p></li><li><p class="bad"><i data-lucide="circle-help"></i><span>Des semaines sans nouvelles</span></p><span class="arrow"><i data-lucide="arrow-right"></i></span><p class="good"><i data-lucide="check"></i><span>Vous suivez votre devis en ligne, étape par étape.</span></p></li></ul>
+  <p class="ab-more"><a class="link" href="{{ path('app_services') }}">Voir tous nos services <i data-lucide="arrow-right"></i></a></p>
+</div></section>
 
-<section class="mission-values py-5">
-    <div class="container">
-        <div class="row">
-            <div class="col-md-6">
-                <h2>Nos valeurs</h2>
-                <p>Nos valeurs sont le cœur de Duo Import MDG et inspirent chaque décision que nous prenons :</p>
-                <div class="row g-4 mt-2">
-                    <div class="col-md-6">
-                        <div class="card h-100 border-0 shadow-sm">
-                            <div class="card-body">
-                                <h3 class="card-title h5"><i class="fas fa-handshake text-primary me-2"></i> Confiance</h3>
-                                <p class="card-text lh-sm">Nous construisons des relations durables basées sur la confiance et la transparence.</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="card h-100 border-0 shadow-sm">
-                            <div class="card-body">
-                                <h3 class="card-title h5"><i class="fas fa-award text-primary me-2"></i> Excellence</h3>
-                                <p class="card-text lh-sm">Nous visons l'excellence dans tous nos services et nous nous améliorons constamment.</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="card h-100 border-0 shadow-sm">
-                            <div class="card-body">
-                                <h3 class="card-title h5"><i class="fas fa-users text-primary me-2"></i> Collaboration</h3>
-                                <p class="card-text lh-sm">Nous privilégions une collaboration étroite et transparente avec nos clients et partenaires à chaque étape.</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="card h-100 border-0 shadow-sm">
-                            <div class="card-body">
-                                <h3 class="card-title h5"><i class="fas fa-leaf text-primary me-2"></i> Responsabilité</h3>
-                                <p class="card-text lh-sm">Nous nous engageons à agir avec intégrité et à respecter nos promesses envers nos clients, en veillant à la qualité et à la sécurité de chaque importation.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-6">
-                <img src="{{ asset('images/about-values.webp') }}" alt="Nos valeurs" class="img-fluid rounded shadow">
-            </div>
-        </div>
-    </div>
-</section>
+<section class="sec ab-values"><div class="w">
+  <header class="ab-h"><h2>Nos valeurs</h2><p>Simplifier et sécuriser l'importation depuis la Chine.</p></header>
+  <ul><li><span><i data-lucide="handshake"></i></span><h3>Confiance</h3><p>Des relations durables, fondées sur la transparence.</p></li><li><span><i data-lucide="award"></i></span><h3>Excellence</h3><p>Nous améliorons nos services en continu.</p></li><li><span><i data-lucide="messages-square"></i></span><h3>Collaboration</h3><p>Un travail étroit avec nos clients et partenaires.</p></li><li><span><i data-lucide="shield-check"></i></span><h3>Responsabilité</h3><p>Nous agissons avec intégrité et tenons nos promesses.</p></li></ul>
+</div></section>
 
-<section class="team py-5 d-none">
-    <div class="container">
-        <h2 class="text-center mb-5">Notre équipe</h2>
-        <div class="row g-4">
-            <div class="col-md-4">
-                <div class="card h-100 border-0 shadow-sm">
-                    <div class="card-body text-center">
-                        <h3 class="card-title h5">Jean Dupont</h3>
-                        <p class="card-text">Fort de 15 ans d'expérience dans le commerce international, Jean a fondé Duo Import MDG avec la vision de simplifier l'importation pour les entreprises françaises.</p>
-                        <div class="social-icons mt-3">
-                            <a href="#" class="text-primary me-2"><i class="fab fa-linkedin-in"></i></a>
-                            <a href="#" class="text-primary"><i class="fas fa-envelope"></i></a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card h-100 border-0 shadow-sm">
-                    <div class="card-body text-center">
-                        <h3 class="card-title h5">Marie Chen</h3>
-                        <p class="card-text">D'origine chinoise, Marie apporte sa connaissance approfondie du marché chinois et sa maîtrise des relations avec les fournisseurs locaux.</p>
-                        <div class="social-icons mt-3">
-                            <a href="#" class="text-primary me-2"><i class="fab fa-linkedin-in"></i></a>
-                            <a href="#" class="text-primary"><i class="fas fa-envelope"></i></a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card h-100 border-0 shadow-sm">
-                    <div class="card-body text-center">
-                        <h3 class="card-title h5">Pierre Moreau</h3>
-                        <p class="card-text">Expert en logistique internationale, Pierre supervise toutes les opérations de transport et de dédouanement pour garantir des livraisons efficaces.</p>
-                        <div class="social-icons mt-3">
-                            <a href="#" class="text-primary me-2"><i class="fab fa-linkedin-in"></i></a>
-                            <a href="#" class="text-primary"><i class="fas fa-envelope"></i></a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<section class="testimonials bg-light py-5">
-    <div class="container">
-        <h2 class="text-center mb-5">Témoignages de nos clients</h2>
-        <div class="row g-4">
-            <div class="col-md-6">
-                <div class="card h-100 border-0 shadow-sm">
-                    <div class="card-body">
-                        <div class="d-flex mb-3">
-                            <div>
-                                <h3 class="h5 mb-0">Tina Raharimanana</h3>
-                            </div>
-                        </div>
-                        <p class="testimonial-text">"Grâce à Duo Import MDG, j'ai enfin trouvé un partenaire fiable pour l'importation de mes articles de mode. Ils m'ont aidée à sélectionner de bons fournisseurs et à éviter les mauvaises surprises. Les délais sont respectés et la communication est toujours claire. Aujourd'hui, ma boutique propose des nouveautés chaque semaine, et mes clientes sont ravies. Je recommande sans hésiter."</p>
-                        <div class="text-warning">
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-6">
-                <div class="card h-100 border-0 shadow-sm">
-                    <div class="card-body">
-                        <div class="d-flex mb-3">
-                            <div>
-                                <h3 class="h5 mb-0">Hery Andrianina</h3>
-                            </div>
-                        </div>
-                        <p class="testimonial-text">"Pour mon magasin d'accessoires bébé, j'avais besoin de produits de qualité et surtout conformes aux attentes des parents. Duo Import MDG a su m'accompagner du choix des produits jusqu'à la réception des marchandises. Le suivi est sérieux, les articles arrivent bien vérifiés et les prix sont très compétitifs. Cela m'a permis d'augmenter mes ventes et de fidéliser mes clients. Un service vraiment professionnel."</p>
-                        <div class="text-warning">
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<section class="cta bg-primary text-white py-5">
-    <div class="container text-center">
-        <h2 class="mb-3">Prêt à collaborer avec notre équipe ?</h2>
-        <p class="lead mb-4">Contactez-nous dès aujourd'hui pour discuter de votre projet d'importation.</p>
-        <div>
-            <a href="{{ path('app_quote') }}" class="btn btn-light btn-lg me-2">Demander un devis</a>
-            <a href="{{ path('app_contact') }}" class="btn btn-outline-light btn-lg">Nous contacter</a>
-        </div>
-    </div>
-</section>
-
-<style>
-.testimonial-text {
-    font-style: italic;
-    margin-bottom: 15px;
-}
-</style>
-{% endblock %} 
+<section class="sec"><div class="w">
+  <header class="ab-h"><h2>Ils travaillent avec nous</h2></header>
+  <div class="ab-quotes">
+    <figure class="q1"><blockquote>« Grâce à Duo Import MDG, j'ai enfin trouvé un partenaire fiable pour l'importation de mes articles de mode. Ils m'ont aidée à sélectionner de bons fournisseurs et à éviter les mauvaises surprises. Les délais sont respectés et la communication est toujours claire. Aujourd'hui, ma boutique propose des nouveautés chaque semaine, et mes clientes sont ravies. Je recommande sans hésiter. »</blockquote><figcaption><i>TR</i><span><b>Tina Raharimanana</b>Boutique de mode</span></figcaption></figure>
+    <figure class="q2"><blockquote>« Pour mon magasin d'accessoires bébé, j'avais besoin de produits de qualité et surtout conformes aux attentes des parents. Duo Import MDG a su m'accompagner du choix des produits jusqu'à la réception des marchandises. Le suivi est sérieux, les articles arrivent bien vérifiés et les prix sont très compétitifs. Cela m'a permis d'augmenter mes ventes et de fidéliser mes clients. Un service vraiment professionnel. »</blockquote><figcaption><i>HA</i><span><b>Hery Andrianina</b>Magasin d'accessoires bébé</span></figcaption></figure>
+  </div>
+</div></section>
+{% endblock %}
