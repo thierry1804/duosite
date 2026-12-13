@@ -1,20 +1,20 @@
 <div class="item-col-photo">
     <div class="item-preview-photo no-image">
         <img class="item-photo" alt="" style="display:none;">
-        <span class="item-no-photo-text">Pas de<br>photo</span>
+        <span class="item-no-photo-text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg></span>
     </div>
 </div>
 <div class="item-col-content">
     <div class="item-col-code">
-        <label class="item-label item-label-code">Code Produit</label>
-        <span class="item-label item-label-product">Produit</span>
+        <label class="item-label" for="item-__name__-code">Code produit</label>
         <div class="item-code-wrap">
-            {{ form_widget(item.productCode, {'attr': {'class': 'form-control item-product-code', 'placeholder': 'Ex: C001'}}) }}
-            <button type="button" class="btn-verify-product" aria-label="Vérifier le code produit">Vérifier</button>
+            {{ form_widget(item.productCode, {'attr': {'class': 'form-control item-product-code', 'placeholder': 'Ex : C001', 'id': 'item-__name__-code'}}) }}
+            <button type="button" class="btn btn-verify-product" aria-label="Vérifier le code produit">Vérifier</button>
         </div>
-        <div class="product-error small text-danger mt-1" style="display:none;" role="alert"></div>
+        <div class="product-error" style="display:none;" role="alert"></div>
         <span class="item-code-text"></span>
         <div class="item-product-info">
+            <span class="state ok">Produit vérifié</span>
             <span class="item-name"></span>
             <span class="item-unit-price" data-unit-price=""></span>
         </div>
@@ -24,25 +24,23 @@
             <span class="item-label">Couleur</span>
             <div class="item-color-combo">
                 <span class="item-color-dot"></span>
-                {{ form_widget(item.color, {'attr': {'class': 'form-control item-color-input', 'placeholder': 'Choisir ou saisir', 'autocomplete': 'off'}}) }}
-                <button type="button" class="item-color-toggle" aria-label="Afficher les couleurs">
-                    <span aria-hidden="true">▼</span>
-                </button>
+                {{ form_widget(item.color, {'attr': {'class': 'form-control item-color-input', 'placeholder': 'Choisir ou saisir', 'list': 'colors-__name__', 'autocomplete': 'off', 'aria-label': 'Couleur'}}) }}
+                <button type="button" class="item-color-toggle" aria-label="Afficher les couleurs"><span aria-hidden="true">▼</span></button>
             </div>
             <div class="item-color-menu" style="display:none;"></div>
-            <datalist class="item-color-datalist"></datalist>
-        </div>
-        <div class="item-field-qty">
-            <span class="item-label">Quantité</span>
-            <div class="item-qty-stepper">
-                <button type="button" class="item-qty-minus" aria-label="Diminuer">−</button>
-                {{ form_widget(item.quantity, {'attr': {'class': 'form-control item-qty-input', 'min': 1}}) }}
-                <button type="button" class="item-qty-plus" aria-label="Augmenter">+</button>
-            </div>
+            <datalist id="colors-__name__" class="item-color-datalist"></datalist>
         </div>
         <div class="item-field-subtotal">
             <span class="item-label">Sous-total</span>
             <span class="item-subtotal item-subtotal-value">0 MGA</span>
+        </div>
+        <div class="item-field-qty">
+            <span class="item-label">Quantité</span>
+            <div class="stepper item-qty-stepper">
+                <button type="button" class="item-qty-minus" aria-label="Diminuer">−</button>
+                {{ form_widget(item.quantity, {'attr': {'class': 'form-control item-qty-input', 'min': 1, 'aria-label': 'Quantité'}}) }}
+                <button type="button" class="item-qty-plus" aria-label="Augmenter">+</button>
+            </div>
         </div>
     </div>
 </div>

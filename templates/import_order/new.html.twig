@@ -5,636 +5,168 @@
 {% block stylesheets %}
     {{ parent() }}
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/driver.js@1.3.1/dist/driver.css" crossorigin="anonymous">
-    <style>
-        .import-products-section { margin-bottom: 1.5rem; }
-        .order-layout {
-            display: grid;
-            grid-template-columns: minmax(0, 1.85fr) minmax(260px, 0.75fr);
-            gap: 1.25rem;
-            align-items: start;
-        }
-        .order-products-panel,
-        .order-details-panel {
-            background: #ffffff;
-            border: 1px solid #e5e7eb;
-            border-radius: 10px;
-            padding: 1.25rem;
-        }
-        .order-panel-title {
-            font-size: 1.05rem;
-            font-weight: 700;
-            color: #1f2937;
-            margin: 0 0 1rem;
-        }
-        .order-customer-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 0.75rem;
-        }
-        .order-details-panel .form-label {
-            font-size: 0.875rem;
-            font-weight: 600;
-            color: #374151;
-            margin-bottom: 0.35rem;
-        }
-        .order-details-panel .form-control,
-        .order-details-panel .form-select {
-            border: 1px solid #d1d5db;
-            border-radius: 8px;
-            padding: 0.6rem 0.75rem;
-            font-size: 0.95rem;
-        }
-        .order-details-panel .form-control:focus,
-        .order-details-panel .form-select:focus {
-            border-color: #4A6FA5;
-            box-shadow: 0 0 0 3px rgba(74,111,165,0.12);
-        }
-        .order-details-divider {
-            border-color: #e5e7eb;
-            margin: 1.1rem 0;
-        }
-        .order-cgv-box {
-            border: 1px solid #e5e7eb;
-            border-radius: 8px;
-            padding: 0.75rem;
-            background: #fafafa;
-            margin-bottom: 0.85rem;
-        }
-        .order-submit-wrap .btn {
-            width: 100%;
-            padding: 0.75rem 1rem;
-            font-weight: 600;
-            border-radius: 8px;
-        }
-        .order-page-heading {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 0.75rem;
-            margin-bottom: 1.5rem;
-        }
-        .order-page-heading h1 { margin: 0; }
-        .order-page-tour-btn {
-            border-color: var(--primary-color, #2b4eff);
-            color: var(--primary-color, #2b4eff);
-            font-weight: 600;
-            border-radius: 8px;
-        }
-        .order-page-tour-btn:hover {
-            background: var(--primary-color, #2b4eff);
-            border-color: var(--primary-color, #2b4eff);
-            color: #fff;
-        }
-        /* Tutoriel Driver.js — aligné sur la charte (Poppins, bleu primaire #2b4eff) */
-        .driver-popover.driver-popover-duo {
-            font-family: 'Poppins', 'Poppins Fallback', sans-serif;
-            background: #fff;
-            border: 1px solid #e5e7eb;
-            border-radius: 8px;
-            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.1);
-            max-width: min(380px, calc(100vw - 32px));
-        }
-        .driver-popover.driver-popover-duo .driver-popover-title {
-            font-size: 1.05rem;
-            font-weight: 700;
-            color: #1a1a1a;
-            letter-spacing: -0.02em;
-        }
-        .driver-popover.driver-popover-duo .driver-popover-description {
-            font-size: 0.9375rem;
-            color: #444444;
-            line-height: 1.55;
-        }
-        /* Annule le style global `footer { background #1a1a1a; padding 80px }` (styles.css) qui s’appliquait au <footer> de Driver.js */
-        .driver-popover.driver-popover-duo footer.driver-popover-footer,
-        .driver-popover.driver-popover-duo .driver-popover-footer {
-            background: #fff !important;
-            color: #444444 !important;
-            padding: 0.75rem 0 0 !important;
-            margin-top: 0.75rem !important;
-            border-top: 1px solid #e5e7eb;
-            gap: 0.5rem;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-        }
-        .driver-popover.driver-popover-duo .driver-popover-progress-text {
-            font-size: 0.8125rem;
-            color: #6b7280;
-            font-weight: 500;
-        }
-        .driver-popover.driver-popover-duo .driver-popover-navigation-btns {
-            gap: 0.5rem;
-        }
-        .driver-popover.driver-popover-duo .driver-popover-next-btn {
-            background: var(--primary-color, #2b4eff) !important;
-            border: 1px solid var(--primary-color, #2b4eff) !important;
-            color: #fff !important;
-            font-weight: 600;
-            font-size: 0.875rem;
-            padding: 0.45rem 1rem;
-            border-radius: 8px;
-            text-shadow: none;
-        }
-        .driver-popover.driver-popover-duo .driver-popover-next-btn:hover {
-            background: var(--primary-dark, #1a3dff) !important;
-            border-color: var(--primary-dark, #1a3dff) !important;
-            color: #fff !important;
-        }
-        .driver-popover.driver-popover-duo .driver-popover-prev-btn {
-            background: #fff !important;
-            border: 1px solid #d1d5db !important;
-            color: #444444 !important;
-            font-weight: 500;
-            font-size: 0.875rem;
-            padding: 0.45rem 1rem;
-            border-radius: 8px;
-            text-shadow: none;
-        }
-        .driver-popover.driver-popover-duo .driver-popover-prev-btn:hover {
-            background: #f9fafb !important;
-            border-color: #9ca3af !important;
-            color: #1a1a1a !important;
-        }
-        .driver-popover.driver-popover-duo .driver-popover-close-btn {
-            color: #6b7280 !important;
-            border-radius: 6px;
-            opacity: 1;
-        }
-        .driver-popover.driver-popover-duo .driver-popover-close-btn:hover {
-            color: #1a1a1a !important;
-            background: #f3f4f6 !important;
-        }
-        .import-products-header {
-            display: flex; flex-wrap: wrap; align-items: flex-start;
-            justify-content: space-between; gap: 8px; margin-bottom: 6px;
-        }
-        .import-products-title {
-            font-size: 1.625rem; font-weight: 800; color: #1a1a1a;
-            letter-spacing: -0.02em; margin: 0;
-        }
-        .import-products-count { font-size: 0.8125rem; color: #6b7280; margin: 2px 0 0; }
-        .import-products-total { text-align: right; flex-shrink: 0; }
-        .import-products-total-label {
-            font-size: 0.625rem; font-weight: 600; letter-spacing: 0.08em;
-            text-transform: uppercase; color: #6b7280; margin: 0 0 2px;
-        }
-        .import-products-total-amount {
-            font-size: 1.625rem; font-weight: 800; color: #1a1a1a;
-            font-variant-numeric: tabular-nums; margin: 0;
-        }
-        .import-products-total-pieces { font-size: 0.8125rem; color: #6b7280; text-align: right; margin: 0 0 14px; }
-        .import-products-list { display: flex; flex-direction: column; gap: 14px; }
-        .import-products-footer { margin-top: 14px; }
-        .import-products-hint { font-size: 0.75rem; color: #9ca3af; margin-top: 12px; line-height: 1.5; }
-
-        .item-row {
-            background: #fff; border: 2px solid #4A6FA5;
-            border-radius: 12px; position: relative;
-            padding: 18px 20px;
-        }
-        .item-row.is-verified { padding: 0; overflow: visible; }
-        .item-badge {
-            position: absolute; top: 14px; left: 16px;
-            width: 26px; height: 26px; border-radius: 50%;
-            background: #f3f4f6; color: #4b5563;
-            font-size: 0.6875rem; font-weight: 700;
-            display: flex; align-items: center; justify-content: center;
-        }
-        .item-row.is-verified .item-badge { display: none; }
-        .item-row-inner { margin-left: 34px; }
-        .item-row:not(.is-verified) .item-row-inner { display: block; }
-        .item-row.is-verified .item-row-inner {
-            display: flex; margin-left: 0; min-height: 110px;
-        }
-        .item-row:not(.is-verified) .item-col-photo,
-        .item-row:not(.is-verified) .item-col-fields { display: none; }
-        .item-row.is-verified .item-col-photo {
-            display: flex; width: 110px; flex-shrink: 0;
-            background: #f3f4f6; border-right: 1px solid #eee;
-            align-items: center; justify-content: center;
-            border-top-left-radius: 10px;
-            border-bottom-left-radius: 10px;
-            overflow: hidden;
-        }
-        .item-row.is-verified .item-preview-photo {
-            width: 100%; align-self: stretch; border-radius: 0;
-            display: flex; align-items: center; justify-content: center;
-            background: #f3f4f6; overflow: hidden;
-        }
-        .item-row.is-verified .item-col-content {
-            flex: 1; padding: 16px 20px; padding-right: 48px;
-            display: grid;
-            grid-template-columns: minmax(130px, 1.2fr) minmax(100px, 1fr) auto 1fr;
-            gap: 20px; align-items: center;
-        }
-        .item-row.is-verified .item-col-fields { display: contents; }
-        .item-row.is-verified .item-code-wrap { display: none; }
-        .item-row.is-verified .item-col-code {
-            display: flex; flex-direction: column; justify-content: center;
-        }
-        .item-row .item-product-info { display: none; }
-        .item-row.is-verified .item-product-info { display: block; }
-        .item-row.is-verified .item-label-code { display: none; }
-        .item-label-product { display: none; }
-        .item-row.is-verified .item-label-product { display: block; }
-        .item-code-text {
-            display: none; font-size: 0.6875rem; font-weight: 600;
-            color: #9ca3af; letter-spacing: 0.04em; margin-bottom: 2px;
-        }
-        .item-row.is-verified .item-code-text { display: block; }
-        .item-product-info .item-name {
-            display: block; font-size: 0.9375rem; font-weight: 700; color: #1a1a1a;
-            line-height: 1.3;
-        }
-        .item-product-info .item-unit-price {
-            display: block; font-size: 0.8125rem; font-weight: 400; color: #6b7280;
-            font-variant-numeric: tabular-nums; margin-top: 2px;
-        }
-
-        .item-label {
-            font-size: 0.625rem; font-weight: 600;
-            letter-spacing: 0.08em; text-transform: uppercase;
-            color: #6b7280; margin-bottom: 6px; display: block;
-        }
-        .item-code-wrap {
-            display: flex; gap: 8px; align-items: center;
-        }
-        .item-code-wrap .form-control {
-            font-size: 0.875rem; font-weight: 500; padding: 8px 12px;
-            border: 1.5px solid #d1d5db; border-radius: 8px;
-            background: #fff; color: #1a1a1a; width: 100px; flex-shrink: 0;
-        }
-        .item-code-wrap .form-control:focus {
-            border-color: #4A6FA5; box-shadow: 0 0 0 3px rgba(74,111,165,0.1);
-        }
-        .item-row .btn-verify-product {
-            font-size: 0.75rem; font-weight: 600; padding: 5px 14px;
-            border-radius: 6px; border: 1.5px solid #d1d5db;
-            background: #f9fafb; color: #4b5563; white-space: nowrap;
-        }
-        .item-row .btn-verify-product:hover { background: #f3f4f6; }
-        .item-row .btn-verify-product.is-verified {
-            background: #22c55e; color: #fff; border-color: #22c55e; cursor: default;
-        }
-        .item-row .btn-verify-product.is-verified:hover { background: #22c55e; }
-        .item-row .btn-verify-product.is-loading { opacity: 0.7; cursor: wait; pointer-events: none; }
-
-        .item-preview-photo {
-            overflow: hidden; background: #f3f4f6;
-            display: flex; align-items: center; justify-content: center;
-        }
-        .item-preview-photo .item-photo {
-            width: 100%; height: 100%; display: block; object-fit: cover;
-        }
-        .item-preview-photo.no-image .item-photo { display: none !important; }
-        .item-preview-photo.no-image .item-no-photo-text {
-            display: block; text-align: center; color: #9ca3af;
-            font-size: 0.625rem; line-height: 1.3;
-        }
-        .item-preview-photo:not(.no-image) .item-no-photo-text { display: none; }
-        .item-preview-photo.is-loading-photo::after {
-            content: ''; width: 1.25rem; height: 1.25rem;
-            border: 2px solid #d1d5db; border-top-color: #4A6FA5;
-            border-radius: 50%; animation: import-photo-spin 0.65s linear infinite;
-        }
-        @keyframes import-photo-spin { to { transform: rotate(360deg); } }
-
-        .item-col-fields {
-            display: grid; grid-template-columns: 1fr auto auto;
-            gap: 18px; align-items: start;
-        }
-
-        .item-color-combo {
-            display: flex; align-items: center; gap: 8px;
-        }
-        .item-field-color { position: relative; }
-        .item-color-dot {
-            width: 24px; height: 24px; border-radius: 50%;
-            background: #ccc; border: 2px solid transparent;
-            flex-shrink: 0; transition: background 0.15s;
-        }
-        .item-color-dot.is-light { border-color: #d1d5db; }
-        .item-color-input {
-            font-size: 0.8125rem; padding: 7px 10px;
-            border: 1.5px solid #d1d5db; border-radius: 8px;
-            background: #fff; color: #1a1a1a; min-width: 0; flex: 1;
-        }
-        .item-color-input:focus { border-color: #4A6FA5; box-shadow: 0 0 0 3px rgba(74,111,165,0.1); }
-        .item-color-toggle {
-            width: 32px;
-            height: 32px;
-            border: 1.5px solid #d1d5db;
-            border-radius: 8px;
-            background: #fff;
-            color: #4b5563;
-            flex-shrink: 0;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.625rem;
-            cursor: pointer;
-            padding: 0;
-        }
-        .item-color-toggle:hover { background: #f9fafb; }
-        .item-color-menu {
-            position: absolute;
-            top: calc(100% + 6px);
-            left: 32px;
-            right: 0;
-            border: 1px solid #d1d5db;
-            border-radius: 8px;
-            background: #fff;
-            overflow: hidden;
-            max-height: 170px;
-            overflow-y: auto;
-            z-index: 20;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
-        }
-        .item-color-option {
-            width: 100%;
-            border: none;
-            background: #fff;
-            text-align: left;
-            padding: 8px 10px;
-            font-size: 0.8125rem;
-            color: #1a1a1a;
-            cursor: pointer;
-        }
-        .item-color-option:hover { background: #f3f4f6; }
-        .item-color-option.is-active {
-            background: #4A6FA5;
-            color: #fff;
-        }
-
-        .item-qty-stepper {
-            display: inline-flex; align-items: center;
-            border: 1.5px solid #d1d5db; border-radius: 8px; overflow: hidden;
-        }
-        .item-qty-stepper button {
-            width: 36px; height: 36px; border: none; background: #f9fafb;
-            color: #4b5563; font-size: 1.125rem; cursor: pointer;
-            display: flex; align-items: center; justify-content: center;
-        }
-        .item-qty-stepper button:hover { background: #f3f4f6; }
-        .item-qty-stepper .item-qty-input {
-            width: 44px; text-align: center; border: none;
-            border-left: 1.5px solid #d1d5db; border-right: 1.5px solid #d1d5db;
-            font-size: 1.0625rem; font-weight: 700; color: #1a1a1a;
-            font-variant-numeric: tabular-nums;
-            -moz-appearance: textfield;
-        }
-        .item-qty-stepper .item-qty-input::-webkit-outer-spin-button,
-        .item-qty-stepper .item-qty-input::-webkit-inner-spin-button {
-            -webkit-appearance: none; margin: 0;
-        }
-        .item-field-subtotal { text-align: right; }
-        .item-subtotal {
-            font-size: 1.125rem; font-weight: 800; color: #1a1a1a;
-            font-variant-numeric: tabular-nums; white-space: nowrap;
-        }
-
-        .btn-remove-item {
-            position: absolute; top: 10px; right: 10px;
-            background: transparent; border: none; color: #ef4444;
-            width: 32px; height: 32px; border-radius: 8px;
-            display: flex; align-items: center; justify-content: center;
-            padding: 0; cursor: pointer;
-            transition: background 0.15s;
-        }
-        .btn-remove-item:hover { background: #fef2f2; }
-
-        .btn-add-line {
-            display: flex; align-items: center; justify-content: center; gap: 6px;
-            width: 100%; padding: 18px;
-            border: 2px dashed #d1d5db; border-radius: 12px;
-            background: #fafafa; color: #6b7280;
-            font-size: 0.9375rem; font-weight: 600; cursor: pointer;
-        }
-        .btn-add-line:hover { border-color: #4A6FA5; color: #4A6FA5; background: #f8f9fa; }
-
-        @media (max-width: 820px) {
-            .order-layout {
-                grid-template-columns: 1fr;
-                gap: 1rem;
-            }
-            .order-customer-grid {
-                grid-template-columns: 1fr;
-            }
-            .item-row.is-verified .item-col-photo { width: 90px; }
-            .item-row.is-verified .item-col-content {
-                display: block; padding: 14px 16px; padding-right: 44px;
-            }
-            .item-row.is-verified .item-col-fields {
-                display: grid;
-                grid-template-columns: 1fr 1fr 1fr;
-                gap: 12px; margin-top: 12px; padding-top: 10px;
-                border-top: 1px solid #f0f1f3; align-items: start;
-            }
-        }
-        @media (max-width: 580px) {
-            .item-row { padding: 14px 12px; }
-            .item-badge { top: 8px; left: 10px; }
-            .import-products-title { font-size: 1.25rem; }
-            .import-products-total-amount { font-size: 1.25rem; }
-            .item-row.is-verified .item-row-inner { flex-direction: column; }
-            .item-row.is-verified .item-col-photo {
-                width: 100%; height: 160px;
-                border-right: none; border-bottom: 1px solid #eee;
-            }
-            .item-row.is-verified .item-col-content {
-                display: block; padding: 12px;
-            }
-            .item-row.is-verified .item-col-fields {
-                display: grid;
-                grid-template-columns: 1fr 1fr;
-                gap: 10px; margin-top: 12px;
-            }
-            .item-col-fields .item-field-subtotal {
-                grid-column: 1 / -1;
-                padding-top: 10px; border-top: 1px solid #f3f4f6;
-            }
-        }
-    </style>
 {% endblock %}
 
+{% block main_class %}v3{% endblock %}
+
+{% block end_cta %}{% endblock %}
+
 {% block body %}
+{% set hashPayload = hashPayload|default(null) %}
+<div class="head split"><div class="w">
+    <div>
+        <div class="crumb"><a href="{{ path('app_home') }}">Accueil</a><span>/</span>Commande</div>
+        <h1>Passer commande</h1>
+        {% if not app_quote_order_suspended %}
+        <p class="lead">Saisissez le code du produit, vérifiez-le, choisissez couleur et quantité.</p>
+        {% endif %}
+    </div>
+    {% if not app_quote_order_suspended %}
+    <button type="button" class="btn sm" id="orderPageTourBtn"><i data-lucide="circle-help" aria-hidden="true"></i>Guide du formulaire</button>
+    {% endif %}
+</div></div>
+
+{% set flashes = app.flashes(['error', 'warning', 'success']) %}
+{% if flashes %}
+<div class="w order-flashes">
+    {% for type, messages in flashes %}
+        {% for message in messages %}
+            <div class="note flash {{ {'error': 'ko', 'warning': 'wait', 'success': 'ok'}[type] }}" role="alert">{{ message }}</div>
+        {% endfor %}
+    {% endfor %}
+</div>
+{% endif %}
+
 {% if app_quote_order_suspended %}
-<section class="py-5">
-    <div class="container">
-        {% for message in app.flashes('error') %}
-            <div class="alert alert-danger">{{ message }}</div>
-        {% endfor %}
-        {% for message in app.flashes('warning') %}
-            <div class="alert alert-warning">{{ message }}</div>
-        {% endfor %}
-        {% for message in app.flashes('success') %}
-            <div class="alert alert-success">{{ message }}</div>
-        {% endfor %}
-        {% include '_service_suspended_notice.html.twig' %}
-    </div>
-</section>
+<div class="w order-suspended">
+    {% include '_service_suspended_notice.html.twig' %}
+</div>
 {% else %}
-<section class="py-5">
-    <div class="container">
-        <div class="order-page-heading">
-            <h1>Passer commande</h1>
-            <button type="button" class="btn btn-outline-primary btn-sm order-page-tour-btn" id="orderPageTourBtn">Guide du formulaire</button>
-        </div>
+{{ form_start(form, {'attr': {'id': 'importOrderForm', 'class': 'w work'}}) }}
+    <div class="stack">
+        {{ form_errors(form) }}
 
-        {% for message in app.flashes('error') %}
-            <div class="alert alert-danger">{{ message }}</div>
-        {% endfor %}
-        {% for message in app.flashes('warning') %}
-            <div class="alert alert-warning">{{ message }}</div>
-        {% endfor %}
-        {% for message in app.flashes('success') %}
-            <div class="alert alert-success">{{ message }}</div>
-        {% endfor %}
-
-        <div class="mb-4">
-            {{ form_start(form, {'attr': {'id': 'importOrderForm'}}) }}
-                <div class="order-layout">
-                    <section class="order-products-panel" id="tour-products-panel">
-                        <div class="import-products-section mb-0">
-                            <div class="import-products-header">
-                                <div>
-                                    <h2 class="import-products-title">Produits</h2>
-                                    <p class="import-products-count" id="products-count">0 article dans la commande</p>
+        <section class="panel" id="tour-products-panel">
+            <div class="ph"><h2>Produits</h2><span class="muted small" id="products-count">0 article dans la commande</span></div>
+            <div class="pb">
+                <div id="items-container">
+                    {% for item in form.items %}
+                        {% set fromHash = loop.first and hashPayload is not null %}
+                        {% set hashImg = fromHash and hashPayload.img is defined and hashPayload.img starts with 'http' %}
+                        <article
+                            class="item-row{{ fromHash ? ' is-verified' : '' }}"
+                            data-index="{{ item.vars.name }}"
+                            {% if fromHash and hashPayload.price is defined %}data-hash-price="{{ hashPayload.price }}"{% endif %}
+                            aria-label="Ligne produit"
+                        >
+                            <button type="button" class="btn-remove-item remove-item" aria-label="Retirer cette ligne"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5h11M5.5 4.5V3a1 1 0 011-1h3a1 1 0 011 1v1.5m1.5 0v8a1.5 1.5 0 01-1.5 1.5h-5A1.5 1.5 0 014 12.5v-8h8z"/><path d="M6.5 7v4M9.5 7v4"/></svg></button>
+                            <div class="item-row-inner">
+                                <div class="item-col-photo">
+                                    <div class="item-preview-photo{{ hashImg ? '' : ' no-image' }}">
+                                        <img class="item-photo" alt=""{% if hashImg %} src="{{ hashPayload.img }}"{% else %} style="display:none;"{% endif %}>
+                                        <span class="item-no-photo-text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg></span>
+                                    </div>
                                 </div>
-                                <div class="import-products-total">
-                                    <p class="import-products-total-label">Total estimé</p>
-                                    <p class="import-products-total-amount" id="products-total-amount">0 MGA</p>
-                                </div>
-                            </div>
-                            <p class="import-products-total-pieces" id="products-total-pieces">0 pièce</p>
-
-                            <div id="items-container" class="import-products-list">
-                                {% for item in form.items %}
-                                    {% set fromHash = loop.first and hashPayload is not null %}
-                                    {% set hashImg = fromHash and hashPayload.img is defined and hashPayload.img starts with 'http' %}
-                                    <article
-                                        class="item-row{{ fromHash ? ' is-verified' : '' }}"
-                                        data-index="{{ item.vars.name }}"
-                                        {% if fromHash and hashPayload.price is defined %}data-hash-price="{{ hashPayload.price }}"{% endif %}
-                                        aria-label="Ligne produit"
-                                    >
-                                        <span class="item-badge" aria-hidden="true">{{ '%02d'|format(loop.index) }}</span>
-                                        <button type="button" class="btn-remove-item remove-item" aria-label="Retirer cette ligne"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5h11M5.5 4.5V3a1 1 0 011-1h3a1 1 0 011 1v1.5m1.5 0v8a1.5 1.5 0 01-1.5 1.5h-5A1.5 1.5 0 014 12.5v-8h8z"/><path d="M6.5 7v4M9.5 7v4"/></svg></button>
-                                        <div class="item-row-inner">
-                                            <div class="item-col-photo">
-                                                <div class="item-preview-photo{{ hashImg ? '' : ' no-image' }}">
-                                                    <img class="item-photo" alt=""{% if hashImg %} src="{{ hashPayload.img }}"{% else %} style="display:none;"{% endif %}>
-                                                    <span class="item-no-photo-text">Pas de<br>photo</span>
-                                                </div>
-                                            </div>
-                                            <div class="item-col-content">
-                                                <div class="item-col-code">
-                                                    <label class="item-label item-label-code" for="item-{{ item.vars.name }}-code">Code Produit</label>
-                                                    <span class="item-label item-label-product">Produit</span>
-                                                    <div class="item-code-wrap">
-                                                        {{ form_widget(item.productCode, {'attr': {'class': 'form-control item-product-code', 'placeholder': 'Ex: C001', 'id': 'item-' ~ item.vars.name ~ '-code'}}) }}
-                                                        <button type="button" class="btn-verify-product{{ fromHash ? ' is-verified' : '' }}" aria-label="Vérifier le code produit">{{ fromHash ? 'Prérempli' : 'Vérifier' }}</button>
-                                                    </div>
-                                                    <div class="product-error small text-danger mt-1" style="display:none;" role="alert"></div>
-                                                    <span class="item-code-text">{{ fromHash ? 'Lien externe' : '' }}</span>
-                                                    <div class="item-product-info">
-                                                        <span class="item-name">{{ fromHash and hashPayload.name is defined ? hashPayload.name : '' }}</span>
-                                                        <span class="item-unit-price" data-unit-price=""></span>
-                                                    </div>
-                                                </div>
-                                                <div class="item-col-fields">
-                                                    <div class="item-field-color">
-                                                        <span class="item-label">Couleur</span>
-                                                        <div class="item-color-combo">
-                                                            <span class="item-color-dot"></span>
-                                                            {{ form_widget(item.color, {'attr': {'class': 'form-control item-color-input', 'placeholder': 'Choisir ou saisir', 'list': 'colors-' ~ item.vars.name, 'autocomplete': 'off'}}) }}
-                                                            <button type="button" class="item-color-toggle" aria-label="Afficher les couleurs">
-                                                                <span aria-hidden="true">▼</span>
-                                                            </button>
-                                                        </div>
-                                                        <div class="item-color-menu" style="display:none;"></div>
-                                                        <datalist id="colors-{{ item.vars.name }}" class="item-color-datalist"></datalist>
-                                                        {{ form_errors(item.color) }}
-                                                    </div>
-                                                    <div class="item-field-qty">
-                                                        <span class="item-label">Quantité</span>
-                                                        <div class="item-qty-stepper">
-                                                            <button type="button" class="item-qty-minus" aria-label="Diminuer">−</button>
-                                                            {{ form_widget(item.quantity, {'attr': {'class': 'form-control item-qty-input', 'min': 1}}) }}
-                                                            <button type="button" class="item-qty-plus" aria-label="Augmenter">+</button>
-                                                        </div>
-                                                        {{ form_errors(item.quantity) }}
-                                                    </div>
-                                                    <div class="item-field-subtotal">
-                                                        <span class="item-label">Sous-total</span>
-                                                        <span class="item-subtotal item-subtotal-value">0 MGA</span>
-                                                    </div>
-                                                </div>
-                                            </div>
+                                <div class="item-col-content">
+                                    <div class="item-col-code">
+                                        <label class="item-label" for="item-{{ item.vars.name }}-code">Code produit</label>
+                                        <div class="item-code-wrap">
+                                            {{ form_widget(item.productCode, {'attr': {'class': 'form-control item-product-code', 'placeholder': 'Ex : C001', 'id': 'item-' ~ item.vars.name ~ '-code'}}) }}
+                                            <button type="button" class="btn btn-verify-product{{ fromHash ? ' is-verified' : '' }}" aria-label="Vérifier le code produit">{{ fromHash ? 'Prérempli' : 'Vérifier' }}</button>
                                         </div>
-                                    </article>
-                                {% endfor %}
+                                        <div class="product-error" style="display:none;" role="alert"></div>
+                                        {{ form_errors(item.productCode) }}
+                                        <span class="item-code-text">{{ fromHash ? 'Lien externe' : '' }}</span>
+                                        <div class="item-product-info">
+                                            <span class="state ok">Produit vérifié</span>
+                                            <span class="item-name">{{ fromHash and hashPayload.name is defined ? hashPayload.name : '' }}</span>
+                                            <span class="item-unit-price" data-unit-price=""></span>
+                                        </div>
+                                    </div>
+                                    <div class="item-col-fields">
+                                        <div class="item-field-color">
+                                            <span class="item-label">Couleur</span>
+                                            <div class="item-color-combo">
+                                                <span class="item-color-dot"></span>
+                                                {{ form_widget(item.color, {'attr': {'class': 'form-control item-color-input', 'placeholder': 'Choisir ou saisir', 'list': 'colors-' ~ item.vars.name, 'autocomplete': 'off', 'aria-label': 'Couleur'}}) }}
+                                                <button type="button" class="item-color-toggle" aria-label="Afficher les couleurs"><span aria-hidden="true">▼</span></button>
+                                            </div>
+                                            <div class="item-color-menu" style="display:none;"></div>
+                                            <datalist id="colors-{{ item.vars.name }}" class="item-color-datalist"></datalist>
+                                            {{ form_errors(item.color) }}
+                                        </div>
+                                        <div class="item-field-subtotal">
+                                            <span class="item-label">Sous-total</span>
+                                            <span class="item-subtotal item-subtotal-value">0 MGA</span>
+                                        </div>
+                                        <div class="item-field-qty">
+                                            <span class="item-label">Quantité</span>
+                                            <div class="stepper item-qty-stepper">
+                                                <button type="button" class="item-qty-minus" aria-label="Diminuer">−</button>
+                                                {{ form_widget(item.quantity, {'attr': {'class': 'form-control item-qty-input', 'min': 1, 'aria-label': 'Quantité'}}) }}
+                                                <button type="button" class="item-qty-plus" aria-label="Augmenter">+</button>
+                                            </div>
+                                            {{ form_errors(item.quantity) }}
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
-                            <div class="import-products-footer">
-                                <button type="button" class="btn-add-line" id="add-item-btn">+ Ajouter un produit</button>
-                            </div>
-                            <p class="import-products-hint">Saisissez un code (C001, C002, C003) puis cliquez « Vérifier » pour charger les détails du produit.</p>
-                            {% if hashPayload is not null %}
-                            <p class="import-products-hint" style="word-break:break-all;">Payload reçu (h) : {{ app.request.query.get('h') }}</p>
-                            {% endif %}
-                        </div>
-                        {{ form_errors(form.items) }}
-
-                        <div id="item-prototype" data-prototype="{{ include('import_order/_item_prototype.html.twig', { 'item': form.items.vars.prototype })|e('html_attr') }}" style="display:none"></div>
-                    </section>
-
-                    <aside class="order-details-panel">
-                        <div id="tour-delivery-section">
-                        <h2 class="order-panel-title">Informations de livraison</h2>
-                        <div class="order-customer-grid">
-                            <div>
-                                {{ form_row(form.fullName, {'attr': {'class': 'form-control'}}) }}
-                            </div>
-                            <div>
-                                {{ form_row(form.phone, {'attr': {'class': 'form-control', 'id': 'phoneInput', 'placeholder': '020 22 123 45 ou 033 12 345 67', 'autocomplete': 'tel'}}) }}
-                            </div>
-                        </div>
-                        {{ form_row(form.email, {'attr': {'class': 'form-control'}}) }}
-                        {{ form_row(form.deliveryAddress, {'attr': {'class': 'form-control'}}) }}
-                        </div>
-
-                        <hr class="order-details-divider">
-
-                        <div id="tour-payment-section">
-                        <h2 class="order-panel-title">Paiement</h2>
-                        {{ form_row(form.paymentMethod, {'attr': {'class': 'form-select', 'id': 'paymentMethodSelect'}}) }}
-                        <p class="import-products-hint" id="paymentMethodHint" style="margin-top:-0.25rem;"></p>
-                        </div>
-
-                        <div id="tour-shipping-section" class="mb-3">
-                        {{ form_row(form.shippingType, {'attr': {'class': 'form-select', 'id': 'shippingTypeSelect'}}) }}
-                        </div>
-
-                        <div class="order-cgv-box" id="tour-cgv-box">
-                            {{ form_row(form.cgvAccepted, {
-                                label: 'J\'accepte les <a href="' ~ path('app_cgv') ~ '" target="_blank" rel="noopener">conditions générales de vente</a>',
-                                label_html: true,
-                                row_attr: { class: 'mb-0' }
-                            }) }}
-                        </div>
-
-                        <div class="order-submit-wrap" id="tour-submit-section">
-                            <button type="submit" class="btn btn-primary" id="tour-submit-btn">Valider la commande</button>
-                        </div>
-                    </aside>
+                        </article>
+                    {% endfor %}
                 </div>
-            {{ form_end(form) }}
-        </div>
+                {% if hashPayload is not null %}
+                <p class="small muted order-hash">Payload reçu (h) : {{ app.request.query.get('h') }}</p>
+                {% endif %}
+                {{ form_errors(form.items) }}
+                <div id="item-prototype" data-prototype="{{ include('import_order/_item_prototype.html.twig', { 'item': form.items.vars.prototype })|e('html_attr') }}" style="display:none"></div>
+            </div>
+            <div class="pf"><button type="button" class="btn sm" id="add-item-btn"><i data-lucide="plus" aria-hidden="true"></i>Ajouter un produit</button></div>
+        </section>
+
+        <section class="panel" id="tour-delivery-section">
+            <div class="ph"><h2>Livraison</h2></div>
+            <div class="pb fields">
+                {{ form_row(form.fullName, {'row_attr': {'class': 'f'}, 'attr': {'class': 'form-control', 'autocomplete': 'name'}}) }}
+                {{ form_row(form.phone, {'row_attr': {'class': 'f'}, 'attr': {'class': 'form-control', 'id': 'phoneInput', 'placeholder': '033 12 345 67', 'autocomplete': 'tel'}}) }}
+                {{ form_row(form.email, {'row_attr': {'class': 'f all'}, 'attr': {'class': 'form-control', 'autocomplete': 'email'}}) }}
+                {{ form_row(form.deliveryAddress, {'row_attr': {'class': 'f all'}, 'attr': {'class': 'form-control', 'rows': 2}}) }}
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="ph"><h2>Paiement et envoi</h2></div>
+            <div class="pb fields">
+                <div class="f all" id="tour-payment-section">
+                    {{ form_row(form.paymentMethod, {'row_attr': {'class': 'f'}, 'attr': {'class': 'form-select', 'id': 'paymentMethodSelect'}}) }}
+                    <p class="small muted order-pay-hint" id="paymentMethodHint"></p>
+                </div>
+                <div class="f all" id="tour-shipping-section">
+                    {{ form_row(form.shippingType, {'row_attr': {'class': 'f'}, 'attr': {'class': 'form-select', 'id': 'shippingTypeSelect'}}) }}
+                </div>
+            </div>
+        </section>
     </div>
-</section>
+
+    <aside class="panel">
+        <div class="ph"><h3>Total estimé</h3></div>
+        <div class="pb">
+            <ul class="sum">
+                <li class="sum-lines"><ul id="order-sum-lines"></ul></li>
+                <li class="total"><span id="products-total-pieces">0 pièce</span><span id="products-total-amount">0 MGA</span></li>
+            </ul>
+            <div class="order-cgv" id="tour-cgv-box">
+                {{ form_row(form.cgvAccepted, {
+                    label: 'J\'accepte les <a class="link" href="' ~ path('app_cgv') ~ '" target="_blank" rel="noopener">conditions générales de vente</a>',
+                    label_html: true,
+                    row_attr: { class: 'mb-0' }
+                }) }}
+            </div>
+            <div id="tour-submit-section">
+                <button type="submit" class="btn primary lg block" id="tour-submit-btn">Valider la commande</button>
+            </div>
+        </div>
+    </aside>
+{{ form_end(form) }}
 {% endif %}
 {% endblock %}
 
@@ -965,6 +497,8 @@
         function updateSubtotalsAndTotal() {
             if (!container) return;
             var total = 0, pieces = 0;
+            var lines = document.getElementById('order-sum-lines');
+            if (lines) lines.textContent = '';
             container.querySelectorAll('.item-row').forEach(function(row) {
                 var priceEl = row.querySelector('.item-unit-price');
                 var qtyInput = row.querySelector('.item-qty-input');
@@ -975,6 +509,15 @@
                 var sub = unitPrice * qty;
                 total += sub; pieces += qty;
                 subEl.textContent = fmtMga(sub) + ' MGA';
+                if (lines && row.classList.contains('is-verified')) {
+                    var codeInput = row.querySelector('.item-product-code');
+                    var li = document.createElement('li');
+                    var label = document.createElement('span');
+                    var amount = document.createElement('span');
+                    label.textContent = ((codeInput && codeInput.value.trim()) || 'Produit') + ' × ' + qty;
+                    amount.textContent = fmtMga(sub) + ' MGA';
+                    li.appendChild(label); li.appendChild(amount); lines.appendChild(li);
+                }
             });
             var countEl = document.getElementById('products-count');
             var totalEl = document.getElementById('products-total-amount');
@@ -985,12 +528,27 @@
             if (piecesEl) piecesEl.textContent = pieces + ' pièce' + (pieces > 1 ? 's' : '');
         }
 
-        function renumberBadges() {
-            if (!container) return;
-            container.querySelectorAll('.item-row').forEach(function(row, i) {
-                var badge = row.querySelector('.item-badge');
-                if (badge) badge.textContent = String(i + 1).padStart(2, '0');
-            });
+        // Modifier le code d'un produit déjà vérifié invalide la ligne
+        function resetRow(row) {
+            row.classList.remove('is-verified');
+            row.removeAttribute('data-hash-price');
+            var btn = row.querySelector('.btn-verify-product');
+            if (btn) { btn.classList.remove('is-verified'); btn.disabled = false; btn.textContent = 'Vérifier'; }
+            var priceEl = row.querySelector('.item-unit-price');
+            if (priceEl) { priceEl.dataset.unitPrice = ''; priceEl.textContent = ''; }
+            var nameEl = row.querySelector('.item-name');
+            if (nameEl) nameEl.textContent = '';
+            var photoImg = row.querySelector('.item-photo');
+            if (photoImg) {
+                photoImg.onload = photoImg.onerror = null;
+                photoImg.removeAttribute('src');
+                photoImg.style.display = 'none';
+                photoImg.closest('.item-preview-photo').classList.add('no-image');
+            }
+            var colorInput = row.querySelector('.item-color-input');
+            if (colorInput) colorInput.value = '';
+            buildColorOptions(row, []);
+            updateSubtotalsAndTotal();
         }
 
         function onVerifyProduct(ev) {
@@ -1096,7 +654,7 @@
             }
             if (ev.target.closest('.remove-item')) {
                 var row = ev.target.closest('.item-row');
-                if (row && container.querySelectorAll('.item-row').length > 1) { row.remove(); renumberBadges(); updateSubtotalsAndTotal(); }
+                if (row && container.querySelectorAll('.item-row').length > 1) { row.remove(); updateSubtotalsAndTotal(); }
             }
             if (ev.target.classList.contains('item-qty-minus')) {
                 var row = ev.target.closest('.item-row'), input = row && row.querySelector('.item-qty-input');
@@ -1117,6 +675,10 @@
                 }
             });
             container.addEventListener('input', function(ev) {
+                if (ev.target.classList.contains('item-product-code')) {
+                    var codeRow = ev.target.closest('.item-row');
+                    if (codeRow && codeRow.classList.contains('is-verified')) resetRow(codeRow);
+                }
                 if (ev.target.classList.contains('item-qty-input')) updateSubtotalsAndTotal();
                 if (ev.target.classList.contains('item-color-input')) {
                     var row = ev.target.closest('.item-row');
@@ -1133,7 +695,9 @@
 
         if (addBtn && prototypeEl) {
             addBtn.addEventListener('click', function() {
-                var count = container.querySelectorAll('.item-row').length;
+                var count = Array.prototype.reduce.call(container.querySelectorAll('.item-row'), function(next, r) {
+                    return Math.max(next, (parseInt(r.getAttribute('data-index'), 10) || 0) + 1);
+                }, 0);
                 var proto = prototypeEl.getAttribute('data-prototype');
                 if (!proto) return;
                 proto = proto.replace(/__name__/g, count);
@@ -1141,14 +705,19 @@
                 wrapper.className = 'item-row';
                 wrapper.setAttribute('data-index', count);
                 wrapper.setAttribute('aria-label', 'Ligne produit');
-                wrapper.innerHTML = '<span class="item-badge" aria-hidden="true">01</span><button type="button" class="btn-remove-item remove-item" aria-label="Retirer cette ligne"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5h11M5.5 4.5V3a1 1 0 011-1h3a1 1 0 011 1v1.5m1.5 0v8a1.5 1.5 0 01-1.5 1.5h-5A1.5 1.5 0 014 12.5v-8h8z"/><path d="M6.5 7v4M9.5 7v4"/></svg></button><div class="item-row-inner">' + proto + '</div>';
+                wrapper.innerHTML = '<button type="button" class="btn-remove-item remove-item" aria-label="Retirer cette ligne"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5h11M5.5 4.5V3a1 1 0 011-1h3a1 1 0 011 1v1.5m1.5 0v8a1.5 1.5 0 01-1.5 1.5h-5A1.5 1.5 0 014 12.5v-8h8z"/><path d="M6.5 7v4M9.5 7v4"/></svg></button><div class="item-row-inner">' + proto + '</div>';
                 container.appendChild(wrapper);
-                renumberBadges(); updateSubtotalsAndTotal();
+                updateSubtotalsAndTotal();
             });
         }
 
         initPrefilledRows();
-        renumberBadges(); updateSubtotalsAndTotal();
+        updateSubtotalsAndTotal();
+        // Retour après une erreur serveur : recharger le détail des codes déjà saisis
+        if (container) container.querySelectorAll('.item-row:not(.is-verified)').forEach(function(row) {
+            var code = row.querySelector('.item-product-code');
+            if (code && code.value.trim()) row.querySelector('.btn-verify-product').click();
+        });
         }
         if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', run); } else { run(); }
     })();
@@ -1192,7 +761,7 @@
                     popover: {
                         title: "Livraison",
                         description: "Renseignez vos coordonnées et l'adresse où vous souhaitez recevoir la marchandise.",
-                        side: "left"
+                        side: "top"
                     }
                 },
                 {
@@ -1200,7 +769,7 @@
                     popover: {
                         title: "Paiement",
                         description: "Choisissez votre mode de paiement. Pour MVola, Orange Money ou Airtel Money, vous serez redirigé vers une page sécurisée pour payer en ligne après validation.",
-                        side: "left"
+                        side: "top"
                     }
                 },
                 {
@@ -1208,7 +777,7 @@
                     popover: {
                         title: "Type d'envoi",
                         description: "Sélectionnez le mode d'expédition (maritime ou aérien) selon le délai qui vous convient.",
-                        side: "left"
+                        side: "top"
                     }
                 },
                 {
@@ -1244,7 +813,7 @@
                 smoothScroll: true,
                 allowClose: true,
                 overlayOpacity: 0.5,
-                overlayColor: "#1a1a1a",
+                overlayColor: "#17232e",
                 stageRadius: 8,
                 stagePadding: 8,
                 popoverClass: "driver-popover-duo",
