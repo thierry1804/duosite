@@ -64,6 +64,39 @@ class FacebookPost
         return $this;
     }
 
+    /** Première ligne utile du message, affichée comme titre sur l'accueil. */
+    public function getTitle(): string
+    {
+        return $this->lines()[0] ?? '';
+    }
+
+    public function getExcerpt(): string
+    {
+        return implode(' ', \array_slice($this->lines(), 1));
+    }
+
+    public function isVideo(): bool
+    {
+        return preg_match('~/(reel|videos)/~', $this->permalink) === 1;
+    }
+
+    /**
+     * NFKC ramène les « faux gras » Unicode à des lettres ordinaires (lisibles par les lecteurs d'écran).
+     * Les lignes de coordonnées, redondantes sur le site, sont écartées.
+     *
+     * @return string[]
+     */
+    private function lines(): array
+    {
+        $text = \Normalizer::normalize($this->message, \Normalizer::FORM_KC) ?: $this->message;
+        $lines = array_map('trim', preg_split('/\R/u', $text) ?: []);
+
+        return array_values(array_filter(
+            $lines,
+            static fn (string $line): bool => $line !== '' && !preg_match('/^\W*(whats\s?app|site web|contact)\s*:/iu', $line),
+        ));
+    }
+
     public function getPermalink(): string
     {
         return $this->permalink;

@@ -26,9 +26,9 @@
 
         {% block stylesheets %}{% endblock %}
 
-        <link rel="stylesheet" href="{{ asset('css/site.css') }}?v=20261213l">
+        <link rel="stylesheet" href="{{ asset('css/site.css') }}?v=20261213n">
         {% if not is_v3 %}
-            <link rel="stylesheet" href="{{ asset('css/site-legacy.css') }}?v=20261213l">
+            <link rel="stylesheet" href="{{ asset('css/site-legacy.css') }}?v=20261213n">
         {% endif %}
 
         <!-- Google tag (gtag.js) - chargé de manière asynchrone -->
@@ -187,9 +187,9 @@
         {% if not is_v3 %}
             <script src="{{ asset('js/parallax.min.js') }}" defer></script>
         {% else %}
-            <script src="{{ asset('js/site-illus.js') }}?v=20261213l" defer></script>
+            <script src="{{ asset('js/site-illus.js') }}?v=20261213n" defer></script>
         {% endif %}
-        <script src="{{ asset('js/site.js') }}?v=20261213l" defer></script>
+        <script src="{{ asset('js/site.js') }}?v=20261213n" defer></script>
         {% block javascripts %}{% endblock %}
 
         <script>

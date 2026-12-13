@@ -100,7 +100,7 @@ class FacebookSyncService
                 ++$result['updated'];
             }
 
-            $post->setMessage((string) ($item['message'] ?? $item['story'] ?? ''))
+            $post->setMessage((string) ($item['message'] ?? ''))
                 ->setPermalink((string) $item['permalink_url'])
                 ->setPublishedAt($publishedAt);
 
@@ -133,7 +133,7 @@ class FacebookSyncService
             $response = $this->httpClient->request('GET', self::API.'/'.rawurlencode($this->pageId).'/published_posts', [
                 'auth_bearer' => $this->token,
                 'query' => [
-                    'fields' => 'id,message,story,created_time,permalink_url,full_picture',
+                    'fields' => 'id,message,created_time,permalink_url,full_picture',
                     'limit' => self::LIMIT,
                 ],
                 'timeout' => 20,

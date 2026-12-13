@@ -96,16 +96,25 @@
 </div></section>
 
 {% if facebook_posts %}
+{% set months = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'] %}
 <section class="sec sunk"><div class="w">
-  <div class="eyeline"><h2>Actualités</h2><p>Nos dernières publications sur Facebook.</p></div>
-  <ul class="news">
+  <div class="eyeline news-h"><h2>Actualités</h2>
+    {% for link in site_contact.socialLinks|filter(l => l.network == 'facebook')|slice(0, 1) %}
+    <a class="btn" href="{{ link.url }}" target="_blank" rel="noopener">Suivre sur Facebook <i data-lucide="arrow-up-right"></i></a>
+    {% endfor %}
+  </div>
+  <ul class="news news-{{ min(facebook_posts|length, 2) }}" style="--news-rows:{{ max(facebook_posts|length - 1, 1) }}">
     {% for post in facebook_posts %}
-    <li><a href="{{ post.permalink }}" target="_blank" rel="noopener">
-      {% if post.imagePath %}<img src="{{ asset(post.imagePath) }}" alt="" loading="lazy">{% endif %}
+    <li{% if loop.first %} class="news-lead"{% endif %}><a href="{{ post.permalink }}" target="_blank" rel="noopener">
+      <span class="news-m">
+        {% if post.imagePath %}<img src="{{ asset(post.imagePath) }}" alt="" loading="lazy">{% else %}<i data-lucide="newspaper"></i>{% endif %}
+        {% if post.video %}<span class="news-play"><i data-lucide="play"></i></span>{% endif %}
+      </span>
       <span class="news-b">
-        <time datetime="{{ post.publishedAt|date('Y-m-d') }}">{{ post.publishedAt|date('d/m/Y') }}</time>
-        {% if post.message %}<span class="news-t">{{ post.message|slice(0, 400) }}</span>{% endif %}
-        <span class="link">Voir sur Facebook <i data-lucide="arrow-up-right"></i></span>
+        <time datetime="{{ post.publishedAt|date('Y-m-d') }}">{{ post.publishedAt|date('j') }} {{ months[post.publishedAt|date('n') - 1] }} {{ post.publishedAt|date('Y') }}</time>
+        {% if post.title %}<strong>{{ post.title }}</strong>{% endif %}
+        {% if post.excerpt %}<span class="news-t">{{ post.excerpt|slice(0, 400) }}</span>{% endif %}
+        <span class="link">{{ post.video ? 'Voir la vidéo' : 'Voir la publication' }} <i data-lucide="arrow-up-right"></i></span>
       </span>
     </a></li>
     {% endfor %}
