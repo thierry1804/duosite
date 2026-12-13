@@ -19,6 +19,8 @@
 {% endblock %}
 
 {% block body %}
+<div id="fb-alerts" aria-live="polite"></div>
+<div id="fb-page">
     <div class="page-toolbar">
         <h1>Publications Facebook</h1>
         <form method="post" action="{{ path('app_admin_facebook_sync') }}">
@@ -40,7 +42,7 @@
         </div>
     {% endif %}
 
-    <p class="text-muted small">
+    <p class="text-muted small" id="fb-summary">
         {{ visibleCount }} publication(s) affichée(s). L’accueil montre les {{ homeLimit }} plus récentes.
         {% if status and not status.error %}Dernière synchronisation le {{ status.at|date('d/m/Y H:i') }}.{% endif %}
     </p>
@@ -65,8 +67,10 @@
                             <form method="post" action="{{ path('app_admin_facebook_visibility', {id: post.id}) }}">
                                 <input type="hidden" name="_token" value="{{ csrf_token('facebook_visibility' ~ post.id) }}">
                                 <input type="hidden" name="visible" value="{{ post.visible ? 0 : 1 }}">
-                                <button type="submit" class="btn btn-sm {{ post.visible ? 'btn-outline-secondary' : 'btn-outline-primary' }}">
-                                    {{ post.visible ? 'Masquer' : 'Afficher' }}
+                                {% set action = post.visible ? 'Masquer' : 'Afficher' %}
+                                <button type="submit" class="btn btn-sm {{ post.visible ? 'btn-outline-secondary' : 'btn-outline-primary' }}"
+                                        title="{{ action }} sur le site" aria-label="{{ action }} sur le site">
+                                    <i data-lucide="{{ post.visible ? 'eye-off' : 'eye' }}" aria-hidden="true"></i>
                                 </button>
                             </form>
                         </div>
@@ -77,4 +81,58 @@
     {% else %}
         <div class="admin-card"><div class="admin-card-body text-muted">Aucune publication importée pour le moment.</div></div>
     {% endif %}
+</div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+    // Synchroniser et afficher/masquer sans rechargement. Sans JavaScript, les formulaires restent fonctionnels.
+    (() => {
+        const page = document.getElementById('fb-page');
+        const alerts = document.getElementById('fb-alerts');
+
+        page.addEventListener('submit', async event => {
+            event.preventDefault();
+            const form = event.target;
+            const button = form.querySelector('button');
+            const card = form.closest('.fb-card');
+            const content = button.innerHTML;
+            button.disabled = true;
+            button.innerHTML = '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span>'
+                + (card ? '' : ' Synchronisation…');
+
+            try {
+                const response = await fetch(form.action, {method: 'POST', body: new FormData(form)});
+                if (!response.ok) {
+                    throw new Error('HTTP ' + response.status);
+                }
+                const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+                if (!doc.getElementById('fb-page')) {
+                    window.location.reload(); // session expirée : on laisse la page de connexion s'afficher
+
+                    return;
+                }
+
+                document.querySelectorAll('.alert-dismissible').forEach(el => el.remove());
+                alerts.append(...doc.querySelectorAll('.alert-dismissible'));
+
+                if (card) {
+                    const fresh = doc.getElementById(card.id);
+                    card.replaceWith(fresh);
+                    document.getElementById('fb-summary').replaceWith(doc.getElementById('fb-summary'));
+                    window.lucide?.createIcons();
+                    fresh.querySelector('button').focus({preventScroll: true});
+                } else {
+                    page.innerHTML = doc.getElementById('fb-page').innerHTML;
+                    window.lucide?.createIcons();
+                }
+            } catch (error) {
+                button.disabled = false;
+                button.innerHTML = content;
+                alerts.innerHTML = '<div class="alert alert-danger" role="alert">L’action n’a pas abouti. Rechargez la page puis réessayez.</div>';
+            }
+        });
+    })();
+    </script>
 {% endblock %}

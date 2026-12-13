@@ -103,20 +103,25 @@
     <a class="btn" href="{{ link.url }}" target="_blank" rel="noopener">Suivre sur Facebook <i data-lucide="arrow-up-right"></i></a>
     {% endfor %}
   </div>
-  <ul class="news news-{{ min(facebook_posts|length, 2) }}" style="--news-rows:{{ max(facebook_posts|length - 1, 1) }}">
+  <ul class="news">
     {% for post in facebook_posts %}
-    <li{% if loop.first %} class="news-lead"{% endif %}><a href="{{ post.permalink }}" target="_blank" rel="noopener">
-      <span class="news-m">
-        {% if post.imagePath %}<img src="{{ asset(post.imagePath) }}" alt="" loading="lazy">{% else %}<i data-lucide="newspaper"></i>{% endif %}
-        {% if post.video %}<span class="news-play"><i data-lucide="play"></i></span>{% endif %}
-      </span>
-      <span class="news-b">
-        <time datetime="{{ post.publishedAt|date('Y-m-d') }}">{{ post.publishedAt|date('j') }} {{ months[post.publishedAt|date('n') - 1] }} {{ post.publishedAt|date('Y') }}</time>
-        {% if post.title %}<strong>{{ post.title }}</strong>{% endif %}
-        {% if post.excerpt %}<span class="news-t">{{ post.excerpt|slice(0, 400) }}</span>{% endif %}
-        <span class="link">{{ post.video ? 'Voir la vidéo' : 'Voir la publication' }} <i data-lucide="arrow-up-right"></i></span>
-      </span>
-    </a></li>
+    <li tabindex="-1"><div class="news-flip">
+      <div class="news-face news-front">
+        <span class="news-m"{% if post.imagePath %} style="--img:url('{{ asset(post.imagePath) }}')"{% endif %}>
+          {% if post.imagePath %}<img src="{{ asset(post.imagePath) }}" alt="" loading="lazy">{% else %}<i data-lucide="newspaper"></i>{% endif %}
+          {% if post.video %}<span class="news-play"><i data-lucide="play"></i></span>{% endif %}
+        </span>
+        <span class="news-b">
+          <span class="news-d"><time datetime="{{ post.publishedAt|date('Y-m-d') }}">{{ post.publishedAt|date('j') }} {{ months[post.publishedAt|date('n') - 1] }} {{ post.publishedAt|date('Y') }}</time>{% if post.video %} · Vidéo{% endif %}</span>
+          <strong>{{ post.title ?: 'Publication Facebook' }}</strong>
+          {% if post.excerpt %}<span class="news-t">{{ post.excerpt|slice(0, 200) }}</span>{% endif %}
+        </span>
+      </div>
+      <a class="news-face news-back" href="{{ post.permalink }}" target="_blank" rel="noopener" aria-label="{{ post.video ? 'Voir la vidéo' : 'Voir la publication' }} : {{ post.title ?: 'Publication Facebook' }}">
+        <strong>{{ post.title ?: 'Publication Facebook' }}</strong>
+        <span>{{ post.video ? 'Voir la vidéo' : 'Voir la publication' }} <i data-lucide="arrow-up-right"></i></span>
+      </a>
+    </div></li>
     {% endfor %}
   </ul>
 </div></section>
