@@ -39,7 +39,7 @@
                     <span class="meta">{{ order.email }}</span>
                 </td>
                 <td class="m-hide">{{ r.gauge(order_route(order)) }}</td>
-                <td>{{ order.shippingTypeShortLabel }}</td>
+                <td>{{ shipping_mode_name(order.shippingType) }}</td>
                 <td class="m-sub goods">
                     {% if order.items|length > 0 %}
                         {% for item in order.items %}

@@ -47,6 +47,7 @@
             ]},
             {group: 'Réglages', items: [
                 {label: 'Devis', icon: 'sliders-horizontal', title: 'Paramètres des devis', url: path('app_admin_quote_settings'), on: route == 'app_admin_quote_settings'},
+                {label: 'Modes d’envoi', icon: 'truck', url: path('app_admin_shipping_modes'), on: route starts with 'app_admin_shipping_mode'},
                 {label: 'Coordonnées', icon: 'contact', url: path('app_admin_site_contact'), on: route == 'app_admin_site_contact'},
                 {label: 'Pages légales', icon: 'scale', url: path('app_admin_legal_pages'), on: route == 'app_admin_legal_pages'},
                 {label: 'Administrateurs', icon: 'users', url: path('app_admin_admin_users_index'), on: route starts with 'app_admin_admin_users_'},

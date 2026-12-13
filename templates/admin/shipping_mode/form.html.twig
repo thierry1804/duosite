@@ -1,0 +1,42 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}{{ mode.id ? mode.name : 'Nouveau mode d’envoi' }} - Administration{% endblock %}
+
+{% block breadcrumb %}
+    <li><a class="dropdown-item" href="{{ path('app_admin_shipping_modes') }}">Modes d’envoi</a></li>
+    <li><span class="dropdown-item disabled" aria-current="page">{{ mode.id ? mode.name : 'Nouveau' }}</span></li>
+{% endblock %}
+
+{% block body %}
+    {{ form_start(form) }}
+    <div class="page-toolbar">
+        <h1>{{ mode.id ? mode.name : 'Nouveau mode d’envoi' }}</h1>
+        <button type="submit" class="btn btn-primary"><i data-lucide="save" width="16" height="16"></i> Enregistrer</button>
+    </div>
+
+    <div class="admin-card">
+        <div class="admin-card-body">
+            {{ form_errors(form) }}
+            <div class="row">
+                <div class="col-md-6">{{ form_row(form.name) }}</div>
+                <div class="col-md-3">{{ form_row(form.icon) }}</div>
+                <div class="col-md-3">{{ form_row(form.position) }}</div>
+            </div>
+            {{ form_row(form.active) }}
+            <div class="row">
+                <div class="col-md-3">{{ form_row(form.minDays) }}</div>
+                <div class="col-md-3">{{ form_row(form.maxDays) }}</div>
+                <div class="col-md-3">{{ form_row(form.billingUnit) }}</div>
+                <div class="col-md-3">{{ form_row(form.currency) }}</div>
+            </div>
+            <div class="row">
+                <div class="col-md-3">{{ form_row(form.price) }}</div>
+                <div class="col-md-3">{{ form_row(form.minQuantity) }}</div>
+                <div class="col-md-3">{{ form_row(form.reducedPrice) }}</div>
+                <div class="col-md-3">{{ form_row(form.reducedFrom) }}</div>
+            </div>
+            {{ form_row(form.description) }}
+        </div>
+    </div>
+    {{ form_end(form) }}
+{% endblock %}

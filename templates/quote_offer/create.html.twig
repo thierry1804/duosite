@@ -152,7 +152,7 @@
                             </button>
                         </div>
                         {% include 'quote_offer/_shipping_client_banner.html.twig' %}
-                        <div class="shipping-options-container" data-prototype="{{ include('quote_offer/_shipping_option_prototype.html.twig', { shippingOptionForm: form.shippingOptions.vars.prototype })|e('html_attr') }}" data-index="{{ form.shippingOptions|length }}">
+                        <div class="shipping-options-container" data-max="{{ shipping_modes()|length }}" data-prototype="{{ include('quote_offer/_shipping_option_prototype.html.twig', { shippingOptionForm: form.shippingOptions.vars.prototype })|e('html_attr') }}" data-index="{{ form.shippingOptions|length }}">
                             {% if form.shippingOptions|length > 0 %}
                                 {% for shippingOptionForm in form.shippingOptions %}
                                     <div class="shipping-option-item">
@@ -502,7 +502,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         document.getElementById('add-shipping-option').addEventListener('click', function (e) {
             e.preventDefault();
-            if (shippingContainer.querySelectorAll('.shipping-option-item').length >= 3) {
+            if (shippingContainer.querySelectorAll('.shipping-option-item').length >= +shippingContainer.dataset.max) {
                 return;
             }
             let prototype = shippingContainer.dataset.prototype;

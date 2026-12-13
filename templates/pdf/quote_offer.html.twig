@@ -328,18 +328,17 @@
                 </thead>
                 <tbody>
                     {% for option in offer.shippingOptions %}
-                    {% set optNameLower = (option.name ?? '')|lower %}
                     <tr>
                         <td>{{ option.name }}</td>
                         <td>{{ (option.description ?: 'Aucune description')|nl2br }}</td>
                         <td>{{ option.estimatedDeliveryDays ? option.estimatedDeliveryDays ~ ' jours' : 'Non défini' }}</td>
-                        <td style="white-space: nowrap;">{{ option.price|number_format(2, ',', ' ') }} {% if 'maritime' in optNameLower %}USD{% else %}Ar{% endif %}</td>
+                        <td style="white-space: nowrap;">{{ option.price|number_format(2, ',', ' ') }} {{ option.effectiveCurrency == 'USD' ? 'USD' : 'Ar' }}</td>
                     </tr>
                     {% endfor %}
                 </tbody>
             </table>
             <p style="font-size: 10px; color: #444; margin: 8px 0 0 0; line-height: 1.35;">
-                * Si le nom de l’option contient « maritime », le tarif est exprimé en dollars (USD) ; sinon en ariary (Ar), comme sur le formulaire de l’offre.
+                * Chaque tarif est exprimé dans la devise du mode : dollars (USD) ou ariary (Ar).
             </p>
             {% else %}
             <p>Aucune option d'expédition pour cette offre.</p>

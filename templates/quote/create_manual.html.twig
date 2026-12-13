@@ -398,11 +398,11 @@
                     </div>
                 </div>
                 <div class="admin-card-body">
-                    <div class="shipping-options-container"
+                    <div class="shipping-options-container" data-max="{{ shipping_modes()|length }}"
                          data-prototype="{{ include('quote_offer/_shipping_option_prototype.html.twig', { shippingOptionForm: form.shippingOptions.vars.prototype })|e('html_attr') }}"
                          data-index="{{ form.shippingOptions|length }}">
                         {% if form.shippingOptions|length == 0 %}
-                            <div class="alert alert-info shipping-empty-alert mb-0">Ajoutez au moins un mode de transit (maritime, aérien…).</div>
+                            <div class="alert alert-info shipping-empty-alert mb-0">Ajoutez au moins un mode de transit.</div>
                         {% endif %}
                         {% for shippingOptionForm in form.shippingOptions %}
                             {% include 'quote_offer/_shipping_option_prototype.html.twig' with { shippingOptionForm: shippingOptionForm } %}
@@ -1201,7 +1201,7 @@
     // Shipping
     document.getElementById('add-shipping-option').addEventListener('click', function (e) {
         e.preventDefault();
-        if (shippingContainer.querySelectorAll('.shipping-option-item').length >= 3) return;
+        if (shippingContainer.querySelectorAll('.shipping-option-item').length >= +shippingContainer.dataset.max) return;
         var prototype = shippingContainer.dataset.prototype.replace(/__name__/g, shippingIndex);
         var empty = shippingContainer.querySelector('.shipping-empty-alert');
         if (empty) empty.remove();

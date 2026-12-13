@@ -580,6 +580,8 @@ html{scroll-padding-top:140px}
 .v3 .opts button:nth-child(1){--o:#f08a6e}
 .v3 .opts button:nth-child(2){--o:#f2b441}
 .v3 .opts button:nth-child(3){--o:#77aee6}
+.v3 .opts button:nth-child(4){--o:#7fcf9b}
+.v3 .opts button:nth-child(n+5){--o:#c7a2e8}
 .v3 .opts button svg.lucide{color:var(--o);background:color-mix(in srgb,var(--o) 18%,transparent)}
 .v3 .opts button .bar i{background:var(--o)}
 .v3 .opts button[aria-pressed=true]{border-color:var(--o);background:color-mix(in srgb,var(--o) 13%,transparent)}
@@ -587,6 +589,8 @@ html{scroll-padding-top:140px}
 .v3 .modes>.s1{--bgc:var(--c1-bg);--fg:var(--c1)}
 .v3 .modes>.s2{--bgc:var(--c2-bg);--fg:var(--c2)}
 .v3 .modes>.s4{--bgc:var(--c4-bg);--fg:var(--c4)}
+.v3 .modes>.s3{--bgc:var(--c3-bg);--fg:var(--c3)}
+.v3 .modes>.s5{--bgc:var(--c5-bg);--fg:var(--c5)}
 .v3 .cats .tile:nth-child(1){background:var(--c1-bg)}
 .v3 .cats .tile:nth-child(2){background:var(--c3-bg)}
 .v3 .cats .tile:nth-child(3){background:var(--c4-bg)}

@@ -32,6 +32,9 @@ class ShippingOption
     #[Assert\PositiveOrZero(message: 'Le prix doit être positif ou nul')]
     private ?string $price = null;
 
+    #[ORM\Column(length: 3, nullable: true)]
+    private ?string $currency = null;
+
     #[ORM\Column(nullable: true)]
     private ?int $estimatedDeliveryDays = null;
 
@@ -75,6 +78,10 @@ class ShippingOption
 
     public function setName(string $name): self
     {
+        // Changer de mode change la devise : elle sera relue depuis le mode choisi.
+        if ($this->name !== null && $this->name !== $name) {
+            $this->currency = null;
+        }
         $this->name = $name;
         return $this;
     }
@@ -99,6 +106,24 @@ class ShippingOption
     {
         $this->price = $price;
         return $this;
+    }
+
+    public function getCurrency(): ?string
+    {
+        return $this->currency;
+    }
+
+    public function setCurrency(?string $currency): self
+    {
+        $this->currency = $currency;
+
+        return $this;
+    }
+
+    /** Devise à afficher. Les options enregistrées sans devise la déduisent du nom. */
+    public function getEffectiveCurrency(): string
+    {
+        return $this->currency ?? (str_contains(mb_strtolower((string) $this->name), 'maritime') ? 'USD' : 'MGA');
     }
 
     public function getEstimatedDeliveryDays(): ?int

@@ -51,13 +51,13 @@ final class SupplyChain
         self::HANDED_OVER => true,
     ];
 
-    public const MODES = [
-        'maritime' => 'Maritime',
-        'aerien_express' => 'Aérien express',
-        'aerien_normal' => 'Aérien normal',
-        'air_express' => 'Aérien express',
-        'air_normal' => 'Aérien normal',
-    ];
+    /** @var (\Closure(?string): string)|null Nom d'un mode à partir de son code, fourni par l'application. */
+    private static ?\Closure $modeName = null;
+
+    public static function setModeNameResolver(?\Closure $resolver): void
+    {
+        self::$modeName = $resolver;
+    }
 
     /**
      * @param array<string, mixed> $case
@@ -136,7 +136,7 @@ final class SupplyChain
 
         $errors = [];
         $mode = $data['shippingMode'] ?? null;
-        if (!is_string($mode) || !isset(self::MODES[$mode])) {
+        if (!is_string($mode) || trim($mode) === '') {
             $errors[] = 'Indiquez le mode d\'envoi.';
         }
         if (self::positiveNumber($data['weightKg'] ?? null) === null) {
@@ -252,7 +252,7 @@ final class SupplyChain
             return null;
         }
 
-        return self::MODES[$mode] ?? $mode;
+        return self::$modeName ? (self::$modeName)($mode) : $mode;
     }
 
     /**

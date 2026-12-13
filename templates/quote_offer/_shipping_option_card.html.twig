@@ -1,24 +1,15 @@
 {# Carte une option d'expédition — création / édition d'offre #}
 {% set nameVal = shippingOptionForm.name.vars.value ?? '' %}
-{% set nameLower = nameVal|lower %}
-{% set shippingTariffUsd = 'maritime' in nameLower %}
-{% if 'express' in nameLower %}
-    {% set badgeClass = 'shipping-option-badge shipping-option-badge--express' %}
-    {% set badgeText = 'Express' %}
-{% elseif 'standard' in nameLower or 'normal' in nameLower %}
-    {% set badgeClass = 'shipping-option-badge shipping-option-badge--standard' %}
-    {% set badgeText = 'Standard' %}
-{% elseif 'maritime' in nameLower %}
-    {% set badgeClass = 'shipping-option-badge shipping-option-badge--neutral' %}
-    {% set badgeText = 'Maritime' %}
-{% else %}
-    {% set badgeClass = 'shipping-option-badge shipping-option-badge--neutral' %}
-    {% set badgeText = '—' %}
-{% endif %}
+{% set option = shippingOptionForm.vars.value %}
+{% set mode = null %}
+{% for candidate in shipping_modes() %}
+    {% if candidate.name == nameVal %}{% set mode = candidate %}{% endif %}
+{% endfor %}
+{% set currency = option and option.name ? option.effectiveCurrency : (mode ? mode.currency : 'MGA') %}
 <div class="shipping-option-card border rounded bg-white mb-3">
     <div class="shipping-option-card__head d-flex align-items-start justify-content-between gap-2">
         <div class="d-flex align-items-center gap-2 flex-wrap flex-grow-1 min-w-0">
-            <span class="{{ badgeClass }}{% if not nameVal %} d-none{% endif %}" data-shipping-badge>{{ badgeText }}</span>
+            <span class="shipping-option-badge shipping-option-badge--{{ mode and mode.icon == 'zap' ? 'express' : 'neutral' }}{% if not mode %} d-none{% endif %}" data-shipping-badge>{{ mode ? mode.delayRange('–') ~ ' j' }}</span>
             <div class="flex-grow-1 min-w-0">
                 {{ form_label(shippingOptionForm.name, null, { label_attr: { class: 'form-label small text-muted mb-1' } }) }}
                 {{ form_widget(shippingOptionForm.name, { attr: { class: 'form-select shipping-option-name-input' } }) }}
@@ -44,7 +35,7 @@
         <div class="col-12 col-md-6">
             {{ form_label(shippingOptionForm.price) }}
             <div class="input-group">
-                <span class="input-group-text shipping-option-price-prefix">{{ shippingTariffUsd ? 'USD' : 'MGA' }}</span>
+                <span class="input-group-text shipping-option-price-prefix">{{ currency }}</span>
                 {{ form_widget(shippingOptionForm.price) }}
             </div>
             {{ form_errors(shippingOptionForm.price) }}

@@ -68,7 +68,7 @@
             <div class="pb">
                 <ul class="sum">
                     <li><span>Paiement</span><span>{{ order.paymentMethod == 'cash' ? 'En espèces, au local' : order.paymentMethodLabel }}</span></li>
-                    <li><span>Envoi</span><span>{{ order.shippingTypeLabel }}</span></li>
+                    <li><span>Envoi</span><span>{{ shipping_mode_label(order.shippingType) }}</span></li>
                     <li class="total"><span>Total articles</span><span>{{ (order.items|length ? order.totalAmount : order.productPrice|default(0))|number_format(0, ',', ' ') }} MGA</span></li>
                 </ul>
             </div>

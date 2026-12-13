@@ -8,9 +8,13 @@
     <label class="form-label" for="shippingMode-{{ key }}">Mode</label>
     <select class="form-select" name="shippingMode" id="shippingMode-{{ key }}" required>
         <option value="">Choisir</option>
-        <option value="maritime" {{ selected == 'maritime' ? 'selected' : '' }}>Maritime</option>
-        <option value="aerien_express" {{ selected in ['aerien_express', 'air_express'] ? 'selected' : '' }}>Aérien express</option>
-        <option value="aerien_normal" {{ selected in ['aerien_normal', 'air_normal'] ? 'selected' : '' }}>Aérien normal</option>
+        {% set current = shipping_mode_code(selected) %}
+        {% for mode in shipping_modes() %}
+            <option value="{{ mode.code }}" {{ current == mode.code ? 'selected' : '' }}>{{ mode.name }}</option>
+        {% endfor %}
+        {% if current and (shipping_mode(current) is null or not shipping_mode(current).active) %}
+            <option value="{{ current }}" selected>{{ shipping_mode_name(current) }}</option>
+        {% endif %}
     </select>
 {% endmacro %}
 {% import _self as form %}

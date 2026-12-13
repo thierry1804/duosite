@@ -2,6 +2,7 @@
 
 namespace App\Form;
 
+use App\Shipping\ShippingCatalog;
 use App\Entity\ImportOrder;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
@@ -16,8 +17,17 @@ use Symfony\Component\Validator\Constraints\IsTrue;
 
 class ImportOrderType extends AbstractType
 {
+    public function __construct(private readonly ShippingCatalog $catalog)
+    {
+    }
+
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
+        $shippingChoices = [];
+        foreach ($this->catalog->active() as $mode) {
+            $shippingChoices[$mode->getFullLabel()] = $mode->getCode();
+        }
+
         $builder
             ->add('fullName', TextType::class, [
                 'label' => 'Nom complet',
@@ -55,11 +65,7 @@ class ImportOrderType extends AbstractType
             ])
             ->add('shippingType', ChoiceType::class, [
                 'label' => 'Type d\'envoi',
-                'choices' => [
-                    'Envoi maritime (délai estimé : 50-70 jours)' => 'maritime',
-                    'Envoi aérien express (délai estimé : 3-5 jours)' => 'air_express',
-                    'Envoi aérien normal (délai estimé : 10-20 jours)' => 'air_normal',
-                ],
+                'choices' => $shippingChoices,
                 'attr' => ['class' => 'form-control form-select'],
             ])
             ->add('cgvAccepted', CheckboxType::class, [

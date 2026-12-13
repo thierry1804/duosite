@@ -2,6 +2,7 @@
 
 namespace App\Service;
 
+use App\Shipping\ShippingCatalog;
 use App\Entity\FulfillmentCase;
 use App\Entity\FulfillmentLine;
 use App\Entity\FulfillmentShipment;
@@ -23,6 +24,7 @@ use Twig\Environment;
 class FulfillmentService
 {
     public function __construct(
+        private readonly ShippingCatalog $shipping,
         private EntityManagerInterface $entityManager,
         private FulfillmentCaseRepository $cases,
         private QuoteStatusHistoryRepository $quoteHistory,
@@ -674,12 +676,7 @@ class FulfillmentService
 
     private function normalizeMode(?string $mode): ?string
     {
-        return match ($mode) {
-            'air_express' => 'aerien_express',
-            'air_normal' => 'aerien_normal',
-            'maritime', 'aerien_express', 'aerien_normal' => $mode,
-            default => null,
-        };
+        return $this->shipping->get($mode)?->getCode();
     }
 
     private function blankToNull(?string $value): ?string

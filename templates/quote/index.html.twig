@@ -730,18 +730,10 @@
                             <label class="radio-card">
                                 {{ form_widget(choice, {'attr': {'class': 'radio-card-input'}, 'label': false}) }}
                                 <span class="radio-card-content">
-                                    <i class="fas shipping-icon
-                                        {%- if choice.vars.value == 'maritime' %} fa-ship
-                                        {%- elseif choice.vars.value == 'aerien_express' %} fa-plane-departure
-                                        {%- elseif choice.vars.value == 'aerien_normal' %} fa-plane
-                                        {%- endif %}"></i>
+                                    {% set mode = shipping_mode(choice.vars.value) %}
+                                    <i class="fas shipping-icon {{ mode.fontAwesomeIcon }}"></i>
                                     <span class="radio-card-label">{{ choice.vars.label }}</span>
-                                    <span class="quote-shipping-delay">
-                                        {%- if choice.vars.value == 'maritime' %}50–70 j
-                                        {%- elseif choice.vars.value == 'aerien_express' %}3–5 j
-                                        {%- elseif choice.vars.value == 'aerien_normal' %}10–20 j
-                                        {%- endif %}
-                                    </span>
+                                    <span class="quote-shipping-delay">{{ mode.delayRange('–') }} j</span>
                                 </span>
                             </label>
                         {% endfor %}
@@ -851,7 +843,7 @@
                 element: "#tour-quote-shipping",
                 popover: {
                     title: "Choix de l'envoi",
-                    description: "Sélectionnez un ou plusieurs modes d'expédition (maritime ou aérien). Les délais indiqués sont donnés à titre indicatif.",
+                    description: "Sélectionnez un ou plusieurs modes d'expédition. Les délais indiqués sont donnés à titre indicatif.",
                     side: "left"
                 }
             },

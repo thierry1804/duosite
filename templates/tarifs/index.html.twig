@@ -13,15 +13,15 @@
   </div>
   <div class="head-art" data-art="scale"></div>
 </div></div>
-<div class="w"><ol class="paywhen"><li><span class="ico"><i data-lucide="file-plus-2"></i></span><p>À la demande</p><h2>Frais de devis</h2><small>Gratuit pour 2 articles, puis 2 500 MGA par article</small></li><li><span class="ico"><i data-lucide="shopping-bag"></i></span><p>À la validation</p><h2>Articles et commission</h2><small>En une fois. Aucun achat sans ce paiement</small></li><li><span class="ico"><i data-lucide="package-check"></i></span><p>À la réception</p><h2>Transport</h2><small>Selon le poids ou le volume de votre colis</small></li></ol></div>
+<div class="w"><ol class="paywhen"><li><span class="ico"><i data-lucide="file-plus-2"></i></span><p>À la demande</p><h2>Frais de devis</h2><small>Gratuit pour {{ free_items }} articles, puis {{ item_price|number_format(0, ',', ' ') }} MGA par article</small></li><li><span class="ico"><i data-lucide="shopping-bag"></i></span><p>À la validation</p><h2>Articles et commission</h2><small>En une fois. Aucun achat sans ce paiement</small></li><li><span class="ico"><i data-lucide="package-check"></i></span><p>À la réception</p><h2>Transport</h2><small>Selon le poids ou le volume de votre colis</small></li></ol></div>
 <nav class="subnav tf-nav"><div class="w"><a href="#devis">1. Devis</a><a href="#commission">2. Commission</a><a href="#article">3. Articles</a><a href="#transport">4. Transport</a><a href="#estimer">Estimer ma commande</a></div></nav>
 
 <section class="sec" id="devis"><div class="w duo">
   <header><h2>Demande de devis</h2><p>Payée par Mobile Money. Un devis payé n'est pas remboursable.</p></header>
   <div class="stack">
     <div class="slots">
-      <div class="free"><p>Vos 2 premiers articles</p><strong>Gratuit</strong><div><span><i data-lucide="gift"></i>1</span><span><i data-lucide="gift"></i>2</span></div></div>
-      <div class="paid"><p>Chaque article suivant</p><strong>2 500 MGA</strong><div><span>3</span><span>4</span><span>5</span><span>+</span></div></div>
+      <div class="free"><p>Vos {{ free_items }} premiers articles</p><strong>Gratuit</strong><div><span><i data-lucide="gift"></i>1</span><span><i data-lucide="gift"></i>2</span></div></div>
+      <div class="paid"><p>Chaque article suivant</p><strong>{{ item_price|number_format(0, ',', ' ') }} MGA</strong><div><span>3</span><span>4</span><span>5</span><span>+</span></div></div>
     </div>
     <p class="small muted">Comptés sur le compte, même répartis sur plusieurs devis. Réponse sous 24 à 72 h selon le nombre d'articles.</p>
     <div class="custom">
@@ -60,18 +60,26 @@
 <section class="sec sunk" id="transport"><div class="w duo">
   <header><h2>Transport Chine → Madagascar</h2><p>Délais comptés à partir du départ. Ajoutez 3 à 7 jours pour la livraison à notre entrepôt.</p></header>
   <div class="stack">
+    {% import '_shipping_macros.html.twig' as ship %}
+    {% set modes = shipping_modes() %}
+    {% set longest = 1 %}
+    {% set usd = [] %}
+    {% for mode in modes %}
+      {% set longest = max(longest, mode.maxDays) %}
+      {% if mode.currency == 'USD' %}{% set usd = usd|merge([mode.name]) %}{% endif %}
+    {% endfor %}
     <div class="modes">
-      <div class="s1"><h3><i data-lucide="zap"></i>Aérien express</h3><strong>3 à 5 j</strong><div class="bar"><i style="--v:7%"></i></div><p class="small">{{ tarifs.airExpressPricePerKg|number_format(0, ',', ' ') }} MGA / kg</p></div>
-      <div class="s2"><h3><i data-lucide="plane"></i>Aérien normal</h3><strong>10 à 20 j</strong><div class="bar"><i style="--v:29%"></i></div><p class="small">{{ tarifs.airNormalPricePerKg|number_format(0, ',', ' ') }} MGA / kg</p></div>
-      <div class="s4"><h3><i data-lucide="ship"></i>Maritime</h3><strong>50 à 70 j</strong><div class="bar"><i style="--v:100%"></i></div><p class="small">{{ tarifs.seaPricePerCbm|number_format(0, ',', ' ') }} $ / m³{% if tarifs.seaReducedPricePerCbm != tarifs.seaPricePerCbm %}, {{ tarifs.seaReducedPricePerCbm|number_format(0, ',', ' ') }} $ dès {{ tarifs.seaReducedFromCbm|number_format(2, ',', ' ') }} m³{% endif %}</p></div>
+      {% for mode in modes %}
+      <div class="{{ cycle(['s1', 's2', 's4', 's3', 's5'], loop.index0) }}"><h3><i data-lucide="{{ mode.icon }}"></i>{{ mode.name }}</h3><strong>{{ mode.delayRange }} j</strong><div class="bar"><i style="--v:{{ (mode.maxDays / longest * 100)|round }}%"></i></div><p class="small">{{ ship.detail(mode) }}</p>{% if mode.minQuantityLabel %}<p class="small muted">Forfait {{ mode.minQuantityLabel }} minimum</p>{% endif %}</div>
+      {% endfor %}
     </div>
-    <p class="small muted">Barres à l'échelle du délai. Aérien au poids, forfait {{ tarifs.airMinWeightGrams|number_format(0, ',', ' ') }} g minimum. Maritime au cubage du colis.</p>
-    <div class="note wait"><i data-lucide="triangle-alert"></i><p>Le maritime est en dollars, converti au taux du jour d'arrivée. Tarifs non négociables et susceptibles de changer : validez votre devis rapidement.</p></div>
+    <p class="small muted">Barres à l'échelle du délai.</p>
+    <div class="note wait"><i data-lucide="triangle-alert"></i><p>{% if usd %}Les tarifs en dollars ({{ usd|join(', ') }}) sont convertis au taux du jour d'arrivée. {% endif %}Tarifs non négociables et susceptibles de changer : validez votre devis rapidement.</p></div>
     <div class="acts"><a class="btn primary" href="{{ path('app_quote') }}">Demander un devis</a><a class="btn" href="{{ path('app_cgv') }}"><i data-lucide="scroll-text"></i>Lire les CGV</a></div>
   </div>
 </div></section>
 <section class="sec" id="estimer"><div class="w duo">
-  <header><h2>Estimez votre commande</h2><p>Estimation indicative, hors transport, avec vos 2 articles gratuits encore disponibles. Le montant définitif figure dans votre devis.</p></header>
+  <header><h2>Estimez votre commande</h2><p>Estimation indicative, hors transport, avec vos {{ free_items }} articles gratuits encore disponibles. Le montant définitif figure dans votre devis.</p></header>
   <form class="calc" onsubmit="return false">
     <div class="in">
       <label class="f"><span>Prix total des articles (MGA)</span><input id="price" inputmode="numeric" value="500 000" autocomplete="off"></label>
@@ -100,7 +108,7 @@
   const $ = id => document.getElementById(id), num = v => +String(v).replace(/\D/g, '') || 0, mga = n => n.toLocaleString('fr-FR') + ' MGA';
   let rate = 20;
   const calc = () => {
-    const price = num($('price').value), n = num($('count').value), fee = Math.max(0, n - 2) * 2500;
+    const price = num($('price').value), n = num($('count').value), fee = Math.max(0, n - {{ free_items }}) * {{ item_price }};
     const com = Math.round(price * rate / 100), off = Math.min(com, fee / 2);
     $('fee').textContent = fee ? mga(fee) : 'Gratuit'; $('art').textContent = mga(price);
     $('com').textContent = mga(com); $('off').textContent = '− ' + mga(off);

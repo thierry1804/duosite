@@ -15,7 +15,7 @@ use App\Repository\QuoteSettingsRepository;
 use App\Repository\UserRepository;
 use App\Entity\ProductProposal;
 use App\Entity\ShippingOption;
-use App\Shipping\ShippingOptionChoices;
+use App\Shipping\ShippingCatalog;
 use App\Service\ExchangeRateService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -50,6 +50,10 @@ use Psr\Log\LoggerInterface;
 
 class QuoteController extends AbstractController
 {
+    public function __construct(private readonly ShippingCatalog $shipping)
+    {
+    }
+
     #[Route('/quote', name: 'app_quote', methods: ['GET', 'POST'])]
     public function index(
         Request $request,
@@ -789,20 +793,14 @@ class QuoteController extends AbstractController
      */
     private function shippingMethodCodesFromOffer(QuoteOffer $offer): array
     {
-        $map = [
-            ShippingOptionChoices::MARITIME => 'maritime',
-            ShippingOptionChoices::AIR_EXPRESS => 'aerien_express',
-            ShippingOptionChoices::AIR_STANDARD => 'aerien_normal',
-        ];
         $codes = [];
         foreach ($offer->getShippingOptions() as $option) {
-            $name = $option->getName();
-            if ($name !== null && isset($map[$name])) {
-                $codes[] = $map[$name];
+            if ($mode = $this->shipping->findByName($option->getName())) {
+                $codes[] = $mode->getCode();
             }
         }
 
-        return $codes !== [] ? array_values(array_unique($codes)) : ['maritime'];
+        return array_values(array_unique($codes));
     }
 
     /**
@@ -843,27 +841,10 @@ class QuoteController extends AbstractController
 
     private function addDefaultShippingOptionsFromQuote(QuoteOffer $offer, Quote $quote): void
     {
-        $shippingNames = [
-            'maritime' => ShippingOptionChoices::MARITIME,
-            'aerien_express' => ShippingOptionChoices::AIR_EXPRESS,
-            'aerien_normal' => ShippingOptionChoices::AIR_STANDARD,
-        ];
-        $defaultsByName = ShippingOptionChoices::defaultsByName();
-
         foreach ($quote->getShippingMethod() as $methodCode) {
-            if (!isset($shippingNames[$methodCode])) {
-                continue;
+            if ($shippingOption = $this->shipping->createOption($methodCode)) {
+                $offer->addShippingOption($shippingOption);
             }
-            $name = $shippingNames[$methodCode];
-            $defaults = $defaultsByName[$name] ?? null;
-            $shippingOption = new ShippingOption();
-            $shippingOption->setName($name);
-            $shippingOption->setDescription($defaults['description'] ?? 'Option d\'expédition choisie par le client');
-            $shippingOption->setPrice(0);
-            if ($defaults !== null) {
-                $shippingOption->setEstimatedDeliveryDays($defaults['estimatedDeliveryDays']);
-            }
-            $offer->addShippingOption($shippingOption);
         }
     }
 

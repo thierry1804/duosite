@@ -43,15 +43,7 @@
                     </div>
                 </div>
 
-                <h2 class="h5 mt-4 mb-1">Tarifs de transport</h2>
-                <p class="form-text mt-0 mb-3">Affichés sur la page d'accueil (simulateur) et sur la page Tarifs.</p>
-                <div class="row">
-                    {% for name in ['airExpressPricePerKg', 'airNormalPricePerKg', 'airMinWeightGrams', 'seaPricePerCbm', 'seaReducedPricePerCbm', 'seaReducedFromCbm'] %}
-                        <div class="col-md-4">
-                            {{ form_row(attribute(form, name)) }}
-                        </div>
-                    {% endfor %}
-                </div>
+                <p class="form-text mb-0">Les tarifs et délais de transport se règlent dans <a href="{{ path('app_admin_shipping_modes') }}">Modes d’envoi</a>.</p>
 
             {{ form_end(form) }}
         </div>

@@ -263,25 +263,12 @@
                                     <ul class="list-group list-group-flush">
                                         {% for method in quote.shippingMethod %}
                                             <li class="list-group-item bg-transparent px-0 d-flex align-items-center">
-                                                {% if method == 'maritime' %}
-                                                    <i class="fas fa-ship text-primary me-2"></i>
-                                                    <div>
-                                                        <div class="fw-medium">Transport maritime</div>
-                                                        <small class="text-muted">Délai estimé: 50-70 jours</small>
-                                                    </div>
-                                                {% elseif method == 'aerien_express' %}
-                                                    <i class="fas fa-plane-departure text-primary me-2"></i>
-                                                    <div>
-                                                        <div class="fw-medium">Transport aérien express</div>
-                                                        <small class="text-muted">Délai estimé: 3-5 jours</small>
-                                                    </div>
-                                                {% elseif method == 'aerien_normal' %}
-                                                    <i class="fas fa-plane text-primary me-2"></i>
-                                                    <div>
-                                                        <div class="fw-medium">Transport aérien standard</div>
-                                                        <small class="text-muted">Délai estimé: 10-20 jours</small>
-                                                    </div>
-                                                {% endif %}
+                                                {% set mode = shipping_mode(method) %}
+                                                <i class="fas {{ mode ? mode.fontAwesomeIcon : 'fa-box' }} text-primary me-2"></i>
+                                                <div>
+                                                    <div class="fw-medium">{{ shipping_mode_name(method) }}</div>
+                                                    {% if mode %}<small class="text-muted">Délai estimé: {{ mode.delayRange('-') }} jours</small>{% endif %}
+                                                </div>
                                             </li>
                                         {% endfor %}
                                     </ul>

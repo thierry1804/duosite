@@ -17,7 +17,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\HttpFoundation\File\Exception\FileException;
 use Symfony\Component\String\Slugger\SluggerInterface;
-use App\Shipping\ShippingOptionChoices;
+use App\Shipping\ShippingCatalog;
 use App\Service\ExchangeRateService;
 use App\Service\PdfGenerator;
 use App\Service\QuoteOfferClientPdfMailService;
@@ -31,7 +31,8 @@ class QuoteOfferController extends AbstractController
         Quote $quote,
         EntityManagerInterface $entityManager,
         SluggerInterface $slugger,
-        ExchangeRateService $exchangeRateService
+        ExchangeRateService $exchangeRateService,
+        ShippingCatalog $shipping
     ): Response
     {
         // Vérifier les permissions
@@ -56,28 +57,10 @@ class QuoteOfferController extends AbstractController
         
         // Ajouter automatiquement les options d'expédition basées sur les choix d'envoi du client
         if (!empty($quote->getShippingMethod())) {
-            $shippingMethods = $quote->getShippingMethod();
-            $shippingNames = [
-                'maritime' => ShippingOptionChoices::MARITIME,
-                'aerien_express' => ShippingOptionChoices::AIR_EXPRESS,
-                'aerien_normal' => ShippingOptionChoices::AIR_STANDARD,
-            ];
-            $defaultsByName = ShippingOptionChoices::defaultsByName();
-
-            foreach ($shippingMethods as $methodCode) {
-                if (!isset($shippingNames[$methodCode])) {
-                    continue;
+            foreach ($quote->getShippingMethod() as $methodCode) {
+                if ($shippingOption = $shipping->createOption($methodCode)) {
+                    $offer->addShippingOption($shippingOption);
                 }
-                $name = $shippingNames[$methodCode];
-                $defaults = $defaultsByName[$name] ?? null;
-                $shippingOption = new ShippingOption();
-                $shippingOption->setName($name);
-                $shippingOption->setDescription($defaults['description'] ?? 'Option d\'expédition choisie par le client');
-                $shippingOption->setPrice(0); // Prix à définir par l'administrateur
-                if ($defaults !== null) {
-                    $shippingOption->setEstimatedDeliveryDays($defaults['estimatedDeliveryDays']);
-                }
-                $offer->addShippingOption($shippingOption);
             }
         }
         

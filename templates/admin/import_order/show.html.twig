@@ -76,7 +76,7 @@
                         <div><dt>Téléphone</dt><dd><a href="tel:{{ order.phone }}">{{ order.phone }}</a></dd></div>
                         <div><dt>Paiement</dt><dd>{{ order.paymentMethodLabel }}</dd></div>
                         <div><dt>Référence</dt><dd class="num">{{ order.paymentReference ?? 'Non renseignée' }}</dd></div>
-                        <div><dt>Envoi</dt><dd>{{ order.shippingTypeLabel }}</dd></div>
+                        <div><dt>Envoi</dt><dd>{{ shipping_mode_label(order.shippingType) }}</dd></div>
                         <div><dt>Date</dt><dd>{{ order.createdAt|date('d/m/Y H:i') }}</dd></div>
                         <div><dt>Adresse</dt><dd>{{ order.deliveryAddress|nl2br }}</dd></div>
                         <div><dt>Suivi</dt><dd><a href="{{ trackingUrl }}" target="_blank" rel="noopener">Ouvrir</a></dd></div>

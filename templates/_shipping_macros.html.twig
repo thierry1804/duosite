@@ -1,0 +1,21 @@
+{# Affichage des tarifs d'un mode d'envoi (table shipping_mode). #}
+{% macro number(value) %}{{ value|number_format(value == value|round ? 0 : 2, ',', ' ') }}{% endmacro %}
+
+{# « 80 000 MGA par kg », « 400 à 420 $ par m³ » #}
+{% macro summary(mode) %}
+    {%- import _self as s -%}
+    {%- if mode.reducedPrice and mode.reducedPrice != mode.price -%}
+        {{ s.number(min(mode.price, mode.reducedPrice)) }} à {{ s.number(max(mode.price, mode.reducedPrice)) }}
+    {%- else -%}
+        {{ s.number(mode.price) }}
+    {%- endif %} {{ mode.currencySymbol }} par {{ mode.unitLabel -}}
+{% endmacro %}
+
+{# « 420 $ / m³, 400 $ dès 0,30 m³ » #}
+{% macro detail(mode) %}
+    {%- import _self as s -%}
+    {{ s.number(mode.price) }} {{ mode.currencySymbol }} / {{ mode.unitLabel }}
+    {%- if mode.reducedPrice and mode.reducedPrice != mode.price -%}
+        , {{ s.number(mode.reducedPrice) }} {{ mode.currencySymbol }} dès {{ s.number(mode.reducedFrom) }} {{ mode.unitLabel }}
+    {%- endif -%}
+{% endmacro %}

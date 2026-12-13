@@ -281,27 +281,6 @@ class ImportOrder
         return $this;
     }
 
-    public function getShippingTypeLabel(): string
-    {
-        return match ($this->shippingType) {
-            'maritime' => 'Envoi maritime (délai estimé : 50-70 jours)',
-            'air_express' => 'Envoi aérien express (délai estimé : 3-5 jours)',
-            'air_normal' => 'Envoi aérien normal (délai estimé : 10-20 jours)',
-            default => $this->shippingType,
-        };
-    }
-
-    /** Libellé court pour les tableaux (ex. liste admin). */
-    public function getShippingTypeShortLabel(): string
-    {
-        return match ($this->shippingType) {
-            'maritime' => 'Maritime (50-70 j.)',
-            'air_express' => 'Aérien express (3-5 j.)',
-            'air_normal' => 'Aérien normal (10-20 j.)',
-            default => $this->shippingType,
-        };
-    }
-
     public function getPaymentReference(): ?string
     {
         return $this->paymentReference;
