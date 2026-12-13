@@ -49,13 +49,13 @@
   <div class="eyeline"><h2>Combien coûte le transport ?</h2><p>Choisissez le mode, indiquez la taille du colis. Hors prix des articles.</p></div>
   <div class="sim">
     <div class="opts" id="opts">
-      <button type="button" data-m="x" aria-pressed="false"><i data-lucide="zap"></i><span><b>Aérien express</b><small>95 000 MGA par kg</small></span><span>3 à 5 j</span><span class="bar"><i style="--v:7%;display:block"></i></span></button>
-      <button type="button" data-m="a" aria-pressed="true"><i data-lucide="plane"></i><span><b>Aérien normal</b><small>80 000 MGA par kg</small></span><span>10 à 20 j</span><span class="bar"><i style="--v:29%;display:block"></i></span></button>
-      <button type="button" data-m="s" aria-pressed="false"><i data-lucide="ship"></i><span><b>Maritime</b><small>400 à 420 $ par m³</small></span><span>50 à 70 j</span><span class="bar"><i style="--v:100%;display:block"></i></span></button>
+      <button type="button" data-m="x" aria-pressed="false"><i data-lucide="zap"></i><span><b>Aérien express</b><small>{{ tarifs.airExpressPricePerKg|number_format(0, ',', ' ') }} MGA par kg</small></span><span>3 à 5 j</span><span class="bar"><i style="--v:7%;display:block"></i></span></button>
+      <button type="button" data-m="a" aria-pressed="true"><i data-lucide="plane"></i><span><b>Aérien normal</b><small>{{ tarifs.airNormalPricePerKg|number_format(0, ',', ' ') }} MGA par kg</small></span><span>10 à 20 j</span><span class="bar"><i style="--v:29%;display:block"></i></span></button>
+      <button type="button" data-m="s" aria-pressed="false"><i data-lucide="ship"></i><span><b>Maritime</b><small>{% if tarifs.seaReducedPricePerCbm != tarifs.seaPricePerCbm %}{{ min(tarifs.seaPricePerCbm, tarifs.seaReducedPricePerCbm)|number_format(0, ',', ' ') }} à {% endif %}{{ max(tarifs.seaPricePerCbm, tarifs.seaReducedPricePerCbm)|number_format(0, ',', ' ') }} $ par m³</small></span><span>50 à 70 j</span><span class="bar"><i style="--v:100%;display:block"></i></span></button>
     </div>
     <div class="result">
       <label class="f"><span id="ql">Poids du colis : 2 kg</span><input id="q" type="range" min="0.2" max="30" step="0.1" value="2"></label>
-      <div aria-live="polite"><span class="muted small">Transport estimé</span><strong id="r">160 000 MGA</strong><span class="muted small" id="d"></span></div>
+      <div aria-live="polite"><span class="muted small">Transport estimé</span><strong id="r">{{ (2 * tarifs.airNormalPricePerKg)|number_format(0, ',', ' ') }} MGA</strong><span class="muted small" id="d"></span></div>
       <div class="acts"><a class="btn primary" href="{{ path('app_quote') }}">Obtenir un devis précis</a><a class="btn" href="{{ path('app_tarifs') }}">Tous les tarifs</a></div>
     </div>
   </div>
@@ -102,9 +102,13 @@
   /* Simulateur */
   const q = document.getElementById('q'), out = document.getElementById('r'), opts = document.getElementById('opts');
   const fmt = n => Math.round(n).toLocaleString('fr-FR'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let m = 'a', shown = 160000, raf;
+  const T = {{ {
+    x: tarifs.airExpressPricePerKg, a: tarifs.airNormalPricePerKg, minKg: tarifs.airMinWeightGrams / 1000,
+    s: tarifs.seaPricePerCbm, sr: tarifs.seaReducedPricePerCbm, from: tarifs.seaReducedFromCbm
+  }|json_encode|raw }};
+  let m = 'a', shown = 2 * T.a, raf;
   const calc = () => {
-    const v = +q.value, sea = m === 's', to = sea ? v * (v < .3 ? 420 : 400) : v * (m === 'x' ? 95000 : 80000), unit = sea ? ' $' : ' MGA';
+    const v = +q.value, sea = m === 's', to = sea ? v * (v < T.from ? T.s : T.sr) : Math.max(v, T.minKg) * (m === 'x' ? T.x : T.a), unit = sea ? ' $' : ' MGA';
     q.style.setProperty('--f', (v - q.min) / (q.max - q.min) * 100 + '%');
     document.getElementById('ql').textContent = sea ? 'Volume du colis : ' + v.toLocaleString('fr-FR') + ' m³' : 'Poids du colis : ' + v.toLocaleString('fr-FR') + ' kg';
     document.getElementById('d').textContent = 'Arrivée ' + { x: '3 à 5', a: '10 à 20', s: '50 à 70' }[m] + ' jours après le départ.';

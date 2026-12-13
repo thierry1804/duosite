@@ -61,11 +61,11 @@
   <header><h2>Transport Chine → Madagascar</h2><p>Délais comptés à partir du départ. Ajoutez 3 à 7 jours pour la livraison à notre entrepôt.</p></header>
   <div class="stack">
     <div class="modes">
-      <div class="s1"><h3><i data-lucide="zap"></i>Aérien express</h3><strong>3 à 5 j</strong><div class="bar"><i style="--v:7%"></i></div><p class="small">95 000 MGA / kg</p></div>
-      <div class="s2"><h3><i data-lucide="plane"></i>Aérien normal</h3><strong>10 à 20 j</strong><div class="bar"><i style="--v:29%"></i></div><p class="small">80 000 MGA / kg</p></div>
-      <div class="s4"><h3><i data-lucide="ship"></i>Maritime</h3><strong>50 à 70 j</strong><div class="bar"><i style="--v:100%"></i></div><p class="small">420 $ / m³, 400 $ dès 0,30 m³</p></div>
+      <div class="s1"><h3><i data-lucide="zap"></i>Aérien express</h3><strong>3 à 5 j</strong><div class="bar"><i style="--v:7%"></i></div><p class="small">{{ tarifs.airExpressPricePerKg|number_format(0, ',', ' ') }} MGA / kg</p></div>
+      <div class="s2"><h3><i data-lucide="plane"></i>Aérien normal</h3><strong>10 à 20 j</strong><div class="bar"><i style="--v:29%"></i></div><p class="small">{{ tarifs.airNormalPricePerKg|number_format(0, ',', ' ') }} MGA / kg</p></div>
+      <div class="s4"><h3><i data-lucide="ship"></i>Maritime</h3><strong>50 à 70 j</strong><div class="bar"><i style="--v:100%"></i></div><p class="small">{{ tarifs.seaPricePerCbm|number_format(0, ',', ' ') }} $ / m³{% if tarifs.seaReducedPricePerCbm != tarifs.seaPricePerCbm %}, {{ tarifs.seaReducedPricePerCbm|number_format(0, ',', ' ') }} $ dès {{ tarifs.seaReducedFromCbm|number_format(2, ',', ' ') }} m³{% endif %}</p></div>
     </div>
-    <p class="small muted">Barres à l'échelle du délai. Aérien au poids, forfait 200 g minimum. Maritime au cubage du colis.</p>
+    <p class="small muted">Barres à l'échelle du délai. Aérien au poids, forfait {{ tarifs.airMinWeightGrams|number_format(0, ',', ' ') }} g minimum. Maritime au cubage du colis.</p>
     <div class="note wait"><i data-lucide="triangle-alert"></i><p>Le maritime est en dollars, converti au taux du jour d'arrivée. Tarifs non négociables et susceptibles de changer : validez votre devis rapidement.</p></div>
     <div class="acts"><a class="btn primary" href="{{ path('app_quote') }}">Demander un devis</a><a class="btn" href="{{ path('app_cgv') }}"><i data-lucide="scroll-text"></i>Lire les CGV</a></div>
   </div>
