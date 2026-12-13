@@ -28,7 +28,7 @@
 
         {% block stylesheets %}{% endblock %}
 
-        <link rel="stylesheet" href="{{ asset('css/site.css') }}?v=20261213logo">
+        <link rel="stylesheet" href="{{ asset('css/site.css') }}?v=20261213logo2">
         {% if not is_v3 %}
             <link rel="stylesheet" href="{{ asset('css/site-legacy.css') }}?v=20261213p">
         {% endif %}
@@ -127,7 +127,7 @@
             <footer class="foot"><div class="w">
                 <div>
                     <a class="foot-brand" href="{{ path('app_home') }}">
-                        <img src="{{ asset('images/logo-full-dark.webp') }}?v=di" alt="Duo Import MDG" width="220" height="50">
+                        <img src="{{ asset('logos/05-logo-fond-sombre.png') }}" alt="Duo Import MDG" width="280" height="64">
                     </a>
                     <p>Importation depuis la Chine pour les particuliers, revendeurs et entreprises à Madagascar. Depuis 2018.</p>
                     {% if site_contact.socialLinks|length %}

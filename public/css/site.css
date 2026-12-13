@@ -496,8 +496,8 @@ html{scroll-padding-top:140px}
 .v3 .foot{background:var(--night)}
 .v3 .foot .w{padding-top:80px;gap:48px}
 .v3 .foot h3{font-size:14px;margin-bottom:16px}
-.v3 .foot-brand{display:inline-block;margin:0 0 14px}
-.v3 .foot-brand img{width:220px;height:auto;max-width:100%;border-radius:8px}
+.v3 .foot-brand{display:block;margin:0 0 16px;max-width:280px}
+.v3 .foot-brand img{display:block;width:100%;height:auto;max-width:280px;border-radius:0}
 .v3 .foot li{padding:5px 0}
 .v3 .foot a{transition:color .2s}
 .v3 .foot .legal{padding-top:28px;margin-top:16px;border-color:rgba(255,255,255,.08)}
