@@ -1,3 +1,6 @@
+{# Les pages déjà passées à la nouvelle maquette déclarent {% block main_class %}v3{% endblock %}. #}
+{% set is_v3 = block('main_class') is defined and block('main_class')|trim == 'v3' %}
+{% set route = app.request.get('_route') %}
 <!DOCTYPE html>
 <html lang="fr">
     <head>
@@ -8,277 +11,27 @@
         <meta name="keywords" content="{% block meta_keywords %}importation, Chine, Madagascar, sourcing, logistique, fournisseurs, contrôle qualité{% endblock %}">
         <meta name="author" content="Duo Import MDG">
         <title>{% block title %}Duo Import MDG{% endblock %}</title>
-        <link rel="icon" href="favicon.ico">
-        
-        <!-- Script d'optimisation du LCP -->
-        <script>
-            // Fonction pour précharger l'image hero
-            (function() {
-                var heroImage = new Image();
-                heroImage.src = "{{ asset('images/hero-image-300.webp') }}";
-                heroImage.fetchPriority = "high";
-                heroImage.onload = function() {
-                    var heroImages = document.querySelectorAll('.hero-image img');
-                    if (heroImages.length > 0) {
-                        heroImages.forEach(function(img) {
-                            img.classList.add('loaded');
-                        });
-                    }
-                };
-            })();
-        </script>
-        
-        <!-- Préchargement des polices pour éviter les décalages de mise en page -->
-        <link rel="preload" href="{{ asset('css/fonts.min.css') }}" as="style">
-        <link rel="preload" href="https://fonts.gstatic.com/s/poppins/v20/pxiEyp8kv8JHgFVrJJfecg.woff2" as="font" type="font/woff2" crossorigin>
-        <link rel="preload" href="https://fonts.gstatic.com/s/poppins/v20/pxiByp8kv8JHgFVrLGT9Z1xlFQ.woff2" as="font" type="font/woff2" crossorigin>
-        <link rel="preload" href="https://fonts.gstatic.com/s/poppins/v20/pxiByp8kv8JHgFVrLEj6Z1xlFQ.woff2" as="font" type="font/woff2" crossorigin>
-        <link rel="preload" href="https://fonts.gstatic.com/s/poppins/v20/pxiByp8kv8JHgFVrLCz7Z1xlFQ.woff2" as="font" type="font/woff2" crossorigin>
-        
-        <!-- Préchargement des ressources critiques avec dimensions explicites -->
-        <link rel="preload" href="{{ asset('images/logo.webp') }}" as="image" fetchpriority="high" imagesizes="40px" imagesrcset="{{ asset('images/logo.webp') }} 40w">
-        <link rel="preload" href="{{ asset('images/hero-image-300.webp') }}" as="image" fetchpriority="high" imagesizes="300px" imagesrcset="{{ asset('images/hero-image-300.webp') }} 300w">
-        
-        <!-- Chargement des polices avec font-display: swap -->
-        <link rel="stylesheet" href="{{ asset('css/fonts.min.css') }}">
-        
-        <!-- CSS critique en ligne pour un rendu rapide -->
-        <style>
-            /* Styles critiques pour le rendu initial */
-            :root {
-                --primary-color: #2b4eff;
-                --primary-dark: #1a3dff;
-                --secondary-color: #6c757d;
-                --text-color: #444444;
-                --navbar-height: 80px;
-            }
+        <link rel="icon" href="{{ asset('favicon.ico') }}">
 
-            body {
-                font-family: 'Poppins', 'Poppins Fallback', sans-serif;
-                color: var(--text-color);
-                line-height: 1.7;
-                margin: 0;
-                overflow-x: hidden;
-            }
-
-            /* Réserver l'espace pour les éléments qui vont charger */
-            .navbar {
-                padding: 0;
-                background: #fff !important;
-                box-shadow: 0 2px 15px rgba(0, 0, 0, 0.05);
-                height: var(--navbar-height);
-                display: flex;
-                align-items: center;
-            }
-
-            .navbar-brand {
-                font-weight: 700;
-                font-size: 1.5rem;
-                display: flex;
-                align-items: center;
-                height: var(--navbar-height);
-            }
-
-            .navbar-brand img {
-                margin-right: 10px;
-                width: 40px;
-                height: 40px;
-            }
-
-            .user-icon-active {
-                color: #0d6efd;
-            }
-
-            .user-icon-inactive {
-                color: #6c757d;
-            }
-
-            /* Styles minimaux pour le contenu principal */
-            main {
-                min-height: 300px;
-            }
-
-            /* Styles minimaux pour le footer */
-            .footer-area {
-                background: #1a1a1a;
-                color: #fff;
-                padding: 80px 0 30px;
-            }
-            
-            /* Styles minimaux pour la section hero */
-            .hero-section {
-                background: linear-gradient(45deg, #2b4eff, #1a3dff);
-                padding: 100px 0;
-                position: relative;
-                overflow: hidden;
-                min-height: 500px;
-            }
-
-            .hero-section--image {
-                background-color: #0a1628;
-                background-image:
-                    linear-gradient(115deg, rgba(8, 18, 40, 0.86) 0%, rgba(18, 38, 90, 0.68) 45%, rgba(12, 30, 70, 0.62) 100%),
-                    url('{{ asset('images/hero-port-bg.webp') }}');
-                background-size: cover;
-                background-position: center 40%;
-                background-repeat: no-repeat;
-            }
-            
-            .hero-section h1 {
-                color: #fff;
-                font-weight: 700;
-            }
-            
-            .hero-section p {
-                color: rgba(255, 255, 255, 0.9);
-            }
-            
-            /* Réserver l'espace pour l'image hero */
-            .hero-image {
-                aspect-ratio: 3/2;
-                width: 100%;
-                max-width: 600px;
-                max-height: 400px;
-                margin: 0 auto;
-                position: relative;
-                overflow: hidden;
-                border-radius: 0.5rem;
-            }
-            
-            .hero-image img {
-                width: 100%;
-                height: auto;
-                max-width: 600px;
-                max-height: 400px;
-                object-fit: cover;
-                opacity: 0;
-                transition: opacity 0.3s ease;
-            }
-            
-            .hero-image img.loaded {
-                opacity: 1;
-            }
-            
-            /* Optimisation pour le LCP */
-            @media (max-width: 768px) {
-                .hero-section {
-                    padding: 60px 0;
-                    min-height: auto;
-                }
-                
-                .hero-image {
-                    max-width: 100%;
-                    max-height: 300px;
-                }
-            }
-            
-            /* Styles pour éviter les décalages de mise en page */
-            h1, h2, h3, h4, h5, h6 {
-                font-weight: 700;
-            }
-            
-            .display-4 {
-                font-size: 2.5rem;
-                line-height: 1.2;
-            }
-            
-            .lead {
-                font-size: 1.25rem;
-                font-weight: 400;
-            }
-            
-            /* Styles pour les boutons */
-            .btn {
-                font-weight: 500;
-                padding: 0.5rem 1.5rem;
-            }
-            
-            /* Styles pour la navigation */
-            .navbar-nav {
-                margin-left: auto;
-                height: 100%;
-            }
-            
-            .nav-link {
-                padding: 0.5rem 1rem;
-                font-weight: 500;
-                height: 100%;
-                display: flex;
-                align-items: center;
-            }
-            
-            /* Navbar toggle button */
-            .navbar-toggler {
-                border: none;
-                padding: 0.5rem;
-                width: 44px;
-                height: 44px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-            }
-
-            .navbar-toggler-bars {
-                position: relative;
-                display: block;
-                width: 22px;
-                height: 14px;
-            }
-
-            .navbar-toggler-bars span {
-                position: absolute;
-                left: 0;
-                display: block;
-                width: 100%;
-                height: 2px;
-                background: #222;
-                border-radius: 1px;
-            }
-
-            .navbar-toggler-bars span:nth-child(1) { top: 0; }
-            .navbar-toggler-bars span:nth-child(2) { top: 6px; }
-            .navbar-toggler-bars span:nth-child(3) { top: 12px; }
-            
-            /* Navbar collapse */
-            #navbarNav {
-                transition: height 0.3s ease;
-            }
-            
-            /* Menu mobile : réservé au CSS principal */
-            
-            /* Styles pour éviter les décalages dans le footer */
-            .footer-widget h5 {
-                font-size: 1.25rem;
-                margin-bottom: 1.5rem;
-                color: #fff;
-            }
-            
-            .footer-links {
-                padding-left: 0;
-            }
-            
-            .footer-links li {
-                margin-bottom: 0.5rem;
-            }
-        </style>
-        
-        <!-- Chargement asynchrone des styles non critiques -->
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" media="print" onload="this.media='all'">
-        <link rel="stylesheet" href="{{ asset('css/styles.min.css') }}" media="print" onload="this.media='all'">
-        <link rel="stylesheet" href="{{ asset('css/parallax.min.css') }}" media="print" onload="this.media='all'">
-        
-        <!-- Chargement de Lucide icons -->
-        <script src="https://unpkg.com/lucide@latest"></script>
-        
-        <noscript>
-            <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link rel="preconnect" href="https://api.fontshare.com">
+        <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700&display=swap">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+        {% if not is_v3 %}
             <link rel="stylesheet" href="{{ asset('css/styles.min.css') }}">
             <link rel="stylesheet" href="{{ asset('css/parallax.min.css') }}">
-        </noscript>
-        
+        {% endif %}
+
+        <!-- Chargement de Lucide icons -->
+        <script src="https://unpkg.com/lucide@0.468.0"></script>
+
         {% block stylesheets %}{% endblock %}
-        
-        <!-- Google tag (gtag.js) - déplacé en bas et chargé de manière asynchrone -->
+
+        <link rel="stylesheet" href="{{ asset('css/site.css') }}?v=20261213k">
+        {% if not is_v3 %}
+            <link rel="stylesheet" href="{{ asset('css/site-legacy.css') }}?v=20261213k">
+        {% endif %}
+
+        <!-- Google tag (gtag.js) - chargé de manière asynchrone -->
         <script async defer src="https://www.googletagmanager.com/gtag/js?id=G-5WQD09147M"></script>
         <script>
             window.addEventListener('load', function() {
@@ -290,219 +43,138 @@
         </script>
     </head>
     <body>
-        <!-- Header -->
-        <header class="header-area">
-            <nav class="navbar navbar-expand-lg navbar-light">
-                <div class="container">
-                    <a class="navbar-brand" href="{{ path('app_home') }}">
-                        <img src="{{ asset('images/logo.webp') }}" alt="Logo" height="40" width="40" class="d-inline-block align-text-top" fetchpriority="high">
-                        <span class="navbar-brand-text">Duo Import MDG</span>
-                    </a>
-                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Ouvrir le menu">
-                        <span class="navbar-toggler-bars" aria-hidden="true">
-                            <span></span>
-                            <span></span>
-                            <span></span>
-                        </span>
-                    </button>
-                    <div class="collapse navbar-collapse" id="navbarNav">
-                        <div class="mobile-menu-shell">
-                            <div class="mobile-menu-panel">
-                                <div class="mobile-menu-panel-top">
-                                    <a class="mobile-menu-brand" href="{{ path('app_home') }}">
-                                        <img src="{{ asset('images/logo.webp') }}" alt="" width="40" height="40">
-                                        <span>Duo Import MDG</span>
-                                    </a>
-                                    <button type="button" class="mobile-menu-close mobile-menu-close--panel" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-label="Fermer le menu">
-                                        Fermer <span aria-hidden="true">&times;</span>
-                                    </button>
-                                </div>
-                                <ul class="navbar-nav ms-auto">
-                                    <li class="nav-item">
-                                        <a class="nav-link {% if app.request.get('_route') == 'app_home' %}active{% endif %}" href="{{ path('app_home') }}">Accueil</a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a class="nav-link {% if app.request.get('_route') == 'app_services' %}active{% endif %}" href="{{ path('app_services') }}">Nos Services</a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a class="nav-link {% if app.request.get('_route') == 'app_tarifs' %}active{% endif %}" href="{{ path('app_tarifs') }}">Tarifs</a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a class="nav-link {% if app.request.get('_route') == 'app_about' %}active{% endif %}" href="{{ path('app_about') }}">Qui sommes-nous</a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a class="nav-link {% if app.request.get('_route') == 'app_contact' %}active{% endif %}" href="{{ path('app_contact') }}">Contact</a>
-                                    </li>
-                                    <li class="nav-item nav-item-cta d-none d-lg-flex">
-                                        <a class="btn btn-primary {% if app.request.get('_route') == 'app_import_order_new' %}active{% endif %}" href="{{ path('app_import_order_new') }}">Passer commande</a>
-                                    </li>
-                                    {% if app.user %}
-                                        <li class="nav-item nav-item-account dropdown d-none d-lg-flex">
-                                            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                                <i data-lucide="user" class="user-icon-active me-1"></i> {{ app.user.firstName }}
-                                            </a>
-                                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
-                                                <li><a class="dropdown-item" href="{{ path('app_user_profile') }}">Mon profil</a></li>
-                                                <li><a class="dropdown-item" href="{{ path('app_user_quotes') }}">Mes devis</a></li>
-                                                {% if is_granted('ROLE_ADMIN') %}
-                                                    <li><hr class="dropdown-divider"></li>
-                                                    <li><a class="dropdown-item" href="{{ path('app_admin_dashboard') }}">Tableau de bord admin</a></li>
-                                                {% endif %}
-                                                <li><hr class="dropdown-divider"></li>
-                                                <li><a class="dropdown-item" href="{{ path('app_logout') }}">Déconnexion</a></li>
-                                            </ul>
-                                        </li>
-                                    {% else %}
-                                        <li class="nav-item nav-item-account d-none d-lg-flex">
-                                            <a class="nav-link navbar-login-link" href="{{ path('app_login') }}" id="navbarUserIcon" aria-label="Connexion à votre compte">
-                                                <i data-lucide="user" class="user-icon-inactive" aria-hidden="true"></i>
-                                                <span class="navbar-login-label">Connexion</span>
-                                            </a>
-                                        </li>
-                                    {% endif %}
-                                </ul>
-                                <div class="mobile-menu-actions d-lg-none">
-                                    <a class="btn btn-primary mobile-menu-cta {% if app.request.get('_route') == 'app_import_order_new' %}active{% endif %}" href="{{ path('app_import_order_new') }}">
-                                        Passer commande <span class="mobile-menu-cta-arrow" aria-hidden="true">→</span>
-                                    </a>
-                                    {% if app.user %}
-                                        <div class="dropdown mobile-menu-account">
-                                            <a class="nav-link dropdown-toggle navbar-login-link" href="#" id="navbarDropdownMobile" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                                <i data-lucide="user" class="user-icon-active me-1"></i> {{ app.user.firstName }}
-                                            </a>
-                                            <ul class="dropdown-menu" aria-labelledby="navbarDropdownMobile">
-                                                <li><a class="dropdown-item" href="{{ path('app_user_profile') }}">Mon profil</a></li>
-                                                <li><a class="dropdown-item" href="{{ path('app_user_quotes') }}">Mes devis</a></li>
-                                                {% if is_granted('ROLE_ADMIN') %}
-                                                    <li><hr class="dropdown-divider"></li>
-                                                    <li><a class="dropdown-item" href="{{ path('app_admin_dashboard') }}">Tableau de bord admin</a></li>
-                                                {% endif %}
-                                                <li><hr class="dropdown-divider"></li>
-                                                <li><a class="dropdown-item" href="{{ path('app_logout') }}">Déconnexion</a></li>
-                                            </ul>
-                                        </div>
-                                    {% else %}
-                                        <a class="navbar-login-link" href="{{ path('app_login') }}" aria-label="Connexion à votre compte">
-                                            <span class="navbar-login-label">Connexion</span>
-                                        </a>
-                                    {% endif %}
-                                </div>
-                            </div>
-                            <aside class="mobile-menu-visual">
-                                <button type="button" class="mobile-menu-close mobile-menu-close--visual" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-label="Fermer le menu">
-                                    Fermer <span aria-hidden="true">&times;</span>
-                                </button>
-                                <img src="{{ asset('images/hero-image.webp') }}" alt="" width="800" height="1200" loading="lazy">
-                                <a class="mobile-menu-discover" href="{{ path('app_about') }}">Découvrir Duo Import</a>
-                            </aside>
+        <div class="v3 v3c">
+            <header class="top"><div class="w">
+                <a class="brand" href="{{ path('app_home') }}">
+                    <img src="{{ asset('images/logo.webp') }}" alt="" width="32" height="32">
+                    <span>Duo <b>Import</b> MDG</span>
+                </a>
+                <nav class="nav" id="siteNav" aria-label="Principale">
+                    {% for item in [
+                        { route: 'app_services', label: 'Services' },
+                        { route: 'app_tarifs', label: 'Tarifs' },
+                        { route: 'app_about', label: 'Qui sommes-nous' },
+                        { route: 'app_tracking_search', label: 'Suivre un devis' },
+                        { route: 'app_contact', label: 'Contact' }
+                    ] %}
+                        <a href="{{ path(item.route) }}"{% if route == item.route %} aria-current="page"{% endif %}>{{ item.label }}</a>
+                    {% endfor %}
+                    <a class="only-menu" href="{{ path('app_import_order_new') }}">Passer commande</a>
+                    {% if app.user %}
+                        <a class="only-menu" href="{{ path('app_user_profile') }}">Mon profil</a>
+                        <a class="only-menu" href="{{ path('app_user_quotes') }}">Mes devis</a>
+                        {% if is_granted('ROLE_ADMIN') %}
+                            <a class="only-menu" href="{{ path('app_admin_dashboard') }}">Tableau de bord admin</a>
+                        {% endif %}
+                        <a class="only-menu" href="{{ path('app_logout') }}">Déconnexion</a>
+                    {% else %}
+                        <a class="only-menu" href="{{ path('app_login') }}">Connexion</a>
+                    {% endif %}
+                </nav>
+                <div class="acts">
+                    {% if app.user %}
+                        <div class="dropdown account">
+                            <a class="btn sm login dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i data-lucide="user" aria-hidden="true"></i>{{ app.user.firstName }}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="{{ path('app_user_profile') }}">Mon profil</a></li>
+                                <li><a class="dropdown-item" href="{{ path('app_user_quotes') }}">Mes devis</a></li>
+                                {% if is_granted('ROLE_ADMIN') %}
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item" href="{{ path('app_admin_dashboard') }}">Tableau de bord admin</a></li>
+                                {% endif %}
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="{{ path('app_logout') }}">Déconnexion</a></li>
+                            </ul>
                         </div>
-                    </div>
+                    {% else %}
+                        <a class="btn sm login icon" href="{{ path('app_login') }}" aria-label="Connexion à votre compte"><i data-lucide="user" aria-hidden="true"></i></a>
+                    {% endif %}
+                    <a class="btn sm order" href="{{ path('app_import_order_new') }}"><i data-lucide="shopping-bag" aria-hidden="true"></i>Passer commande</a>
+                    <a class="btn sm primary" href="{{ path('app_quote') }}"><i data-lucide="file-plus-2" aria-hidden="true"></i><span><span class="long">Demander un </span><span class="cap">devis</span></span></a>
+                    <button type="button" class="btn sm burger" aria-label="Menu" aria-controls="siteNav" aria-expanded="false"><i data-lucide="menu" aria-hidden="true"></i></button>
                 </div>
-            </nav>
-        </header>
+            </div></header>
+        </div>
 
         <!-- Main Content -->
-        <main>
+        <main class="{% block main_class %}{% endblock %}">
             {% block body %}{% endblock %}
         </main>
 
-        <!-- Footer -->
-        <footer class="footer-area">
-            <div class="container">
-                <div class="row">
-                    <div class="col-lg-4 col-md-6 mb-4 mb-md-0">
-                        <div class="footer-widget">
-                            <h5>À propos de nous</h5>
-                            <p>Duo Import MDG est votre partenaire de confiance pour l'importation de produits depuis la Chine. Nous vous accompagnons dans toutes les étapes de votre projet d'importation.</p>
-                            <div class="social-icons mt-4">
-                                {% for link in site_contact.socialLinks %}
-                                    <a href="{{ link.url }}" target="_blank" rel="noopener noreferrer" aria-label="Suivez-nous sur {{ link.network }}">
-                                        <i class="fab fa-{{ site_contact.socialIconClass(link.network) }}" aria-hidden="true"></i>
-                                        <span class="visually-hidden">{{ link.network }}</span>
-                                    </a>
-                                {% endfor %}
+        <div class="v3 v3c">
+            {% block end_cta %}
+                {% if is_v3 %}
+                    <section class="end"><div class="w"><div class="box">
+                        <div>
+                            <h2>Vous avez un article en tête ?</h2>
+                            <p class="muted">Devis sous 24 à 72 h. Les 2 premiers articles sont gratuits.</p>
+                            <div class="acts">
+                                <a class="btn primary lg" href="{{ path('app_quote') }}">Demander un devis <i data-lucide="arrow-right"></i></a>
+                                {% if site_contact.whatsappUrl %}
+                                    <a class="btn lg" href="{{ site_contact.whatsappUrl }}" target="_blank" rel="noopener noreferrer"><i data-lucide="message-circle"></i>Écrire sur WhatsApp</a>
+                                {% endif %}
                             </div>
                         </div>
-                    </div>
-                    <div class="col-lg-4 col-md-6 mb-4 mb-md-0">
-                        <div class="footer-widget">
-                            <h5>Liens rapides</h5>
-                            <ul class="footer-links list-unstyled">
-                                <li><a href="{{ path('app_home') }}">Accueil</a></li>
-                                <li><a href="{{ path('app_services') }}">Nos Services</a></li>
-                                <li><a href="{{ path('app_tarifs') }}">Tarifs</a></li>
-                                <li><a href="{{ path('app_about') }}">Qui sommes-nous</a></li>
-                                <li><a href="{{ path('app_contact') }}">Contact</a></li>
-                                <li><a href="{{ path('app_import_order_new') }}">Passer commande</a></li>
-                                <li><a href="{{ path('app_quote') }}">Demander un devis</a></li>
-                                {% if not app.user %}
-                                    <li><a href="{{ path('app_login') }}">Connexion</a></li>
-                                    <li><a href="{{ path('app_user_register') }}">Créer un compte</a></li>
-                                {% else %}
-                                    <li><a href="{{ path('app_user_profile') }}">Mon profil</a></li>
-                                    <li><a href="{{ path('app_user_quotes') }}">Mes devis</a></li>
-                                {% endif %}
-                            </ul>
-                        </div>
-                    </div>
-                    <div class="col-lg-4 col-md-6">
-                        <div class="footer-widget">
-                            <h5>Contactez-nous</h5>
-                            <ul class="footer-contact list-unstyled">
-                                <li>
-                                    <i data-lucide="map-pin" class="me-2"></i>
-                                    {{ site_contact.addressLinesList|join('<br>')|raw }}
-                                </li>
-                                {% for phone in site_contact.phones %}
-                                    <li>
-                                        <i data-lucide="phone" class="me-2"></i>
-                                        <a href="{{ site_contact.toTelHref(phone.number) }}">{{ phone.number }}</a>
-                                    </li>
-                                {% endfor %}
-                                <li>
-                                    <i data-lucide="mail" class="me-2"></i>
-                                    <a href="mailto:{{ site_contact.settings.email }}">{{ site_contact.settings.email }}</a>
-                                </li>
-                                {% for line in site_contact.formatFooterHoursLines() %}
-                                    <li>
-                                        <i data-lucide="clock" class="me-2{% if not loop.first %} invisible{% endif %}" aria-hidden="true"></i>
-                                        {{ line }}
-                                    </li>
-                                {% endfor %}
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-                <hr class="mt-5">
-                <div class="row align-items-center">
-                    <div class="col-md-6">
-                        <p class="mb-0">&copy; {{ "now"|date("Y") }} Duo Import MDG. Tous droits réservés.</p>
-                    </div>
-                    <div class="col-md-6 text-md-end">
-                        <p class="mb-0">
-                            <a href="{{ path('app_cgv') }}" class="me-3">CGV</a>
-                            <a href="{{ path('app_privacy_policy') }}">Politique de confidentialité</a>
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </footer>
+                        <div data-art="pinroute"></div>
+                    </div></div></section>
+                {% endif %}
+            {% endblock %}
 
-        <!-- Back to Top -->
-        <a href="#" class="back-to-top d-flex align-items-center justify-content-center" aria-label="Retour en haut de la page">
-            <i data-lucide="chevron-up" aria-hidden="true"></i>
-            <span class="visually-hidden">Retour en haut</span>
-        </a>
+            <footer class="foot"><div class="w">
+                <div>
+                    <h3>Duo Import MDG</h3>
+                    <p>Importation depuis la Chine pour les particuliers, revendeurs et entreprises à Madagascar. Depuis 2018.</p>
+                    {% if site_contact.socialLinks|length %}
+                        <div class="social">
+                            {% for link in site_contact.socialLinks %}
+                                <a href="{{ link.url }}" target="_blank" rel="noopener noreferrer" aria-label="Suivez-nous sur {{ link.network }}"><i class="fab fa-{{ site_contact.socialIconClass(link.network) }}" aria-hidden="true"></i></a>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                <div>
+                    <h3>Importer</h3>
+                    <ul>
+                        <li><a href="{{ path('app_quote') }}">Demander un devis</a></li>
+                        <li><a href="{{ path('app_import_order_new') }}">Passer commande</a></li>
+                        <li><a href="{{ path('app_tarifs') }}">Tarifs et délais</a></li>
+                        <li><a href="{{ path('app_tracking_search') }}">Suivre un devis</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>La société</h3>
+                    <ul>
+                        <li><a href="{{ path('app_services') }}">Services</a></li>
+                        <li><a href="{{ path('app_about') }}">Qui sommes-nous</a></li>
+                        <li><a href="{{ path('app_contact') }}">Contact</a></li>
+                        {% if app.user %}
+                            <li><a href="{{ path('app_user_quotes') }}">Mes devis</a></li>
+                        {% else %}
+                            <li><a href="{{ path('app_login') }}">Connexion</a></li>
+                            <li><a href="{{ path('app_user_register') }}">Créer un compte</a></li>
+                        {% endif %}
+                    </ul>
+                </div>
+                <div>
+                    <h3>Nous joindre</h3>
+                    <ul class="contact">
+                        <li><i data-lucide="map-pin" aria-hidden="true"></i><span>{{ site_contact.addressLinesList|join('<br>')|raw }}</span></li>
+                        {% for phone in site_contact.phones %}
+                            <li><i data-lucide="phone" aria-hidden="true"></i><a href="{{ site_contact.toTelHref(phone.number) }}">{{ phone.number }}</a></li>
+                        {% endfor %}
+                        <li><i data-lucide="mail" aria-hidden="true"></i><a href="mailto:{{ site_contact.settings.email }}">{{ site_contact.settings.email }}</a></li>
+                        <li><i data-lucide="clock" aria-hidden="true"></i><span>{{ site_contact.formatFooterHoursLines()|join('<br>')|raw }}</span></li>
+                    </ul>
+                </div>
+                <div class="legal">© {{ "now"|date("Y") }} Duo Import MDG · <a href="{{ path('app_cgv') }}">CGV</a> · <a href="{{ path('app_privacy_policy') }}">Politique de confidentialité</a></div>
+            </div></footer>
 
-        <!-- WhatsApp Button -->
-        {% set waUrl = site_contact.whatsappUrl %}
-        {% if waUrl %}
-        <div class="whatsapp-button">
-            <a href="{{ waUrl }}" target="_blank" rel="noopener noreferrer">
-                <i data-lucide="message-circle" aria-hidden="true"></i>
-            </a>
+            {% if site_contact.whatsappUrl %}
+                <a class="wa" href="{{ site_contact.whatsappUrl }}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><i data-lucide="message-circle" aria-hidden="true"></i></a>
+            {% endif %}
         </div>
-        {% endif %}
 
         <!-- Chargement différé des ressources non critiques -->
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" media="print" onload="this.media='all'">
@@ -512,29 +184,22 @@
         <script src="{{ asset('js/image-optimizer.min.js') }}" defer></script>
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" defer></script>
         <script src="{{ asset('js/scripts.min.js') }}" defer></script>
-        <script src="{{ asset('js/parallax.min.js') }}" defer></script>
+        {% if not is_v3 %}
+            <script src="{{ asset('js/parallax.min.js') }}" defer></script>
+        {% else %}
+            <script src="{{ asset('js/site-illus.js') }}?v=20261213k" defer></script>
+        {% endif %}
+        <script src="{{ asset('js/site.js') }}?v=20261213k" defer></script>
         {% block javascripts %}{% endblock %}
-        
+
         <script>
             // Initialiser les icônes Lucide
             document.addEventListener('DOMContentLoaded', function() {
                 lucide.createIcons();
-                
-                // Back to top button
-                const backToTop = document.querySelector('.back-to-top');
-                if (backToTop) {
-                    window.addEventListener('scroll', () => {
-                        if (window.pageYOffset > 100) {
-                            backToTop.classList.add('active');
-                        } else {
-                            backToTop.classList.remove('active');
-                        }
-                    });
-                }
 
                 // Animation on scroll
                 const fadeElements = document.querySelectorAll('.fade-up');
-                
+
                 if (fadeElements.length > 0) {
                     const observer = new IntersectionObserver((entries) => {
                         entries.forEach(entry => {
@@ -552,4 +217,4 @@
         </script>
         {{ render(controller('web_profiler.controller.profiler::toolbarAction')) }}
     </body>
-</html> 
+</html>

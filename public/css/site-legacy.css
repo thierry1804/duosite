@@ -1,0 +1,76 @@
+/* Habillage des pages pas encore réécrites (formulaires, suivi, compte) :
+   mêmes couleurs et typographie que la nouvelle maquette, sans toucher à leur structure. */
+:root {
+    --primary-color: #17656c;
+    --primary-dark: #115056;
+    --text-color: #3b4a57;
+    --bs-primary: #17656c;
+    --bs-primary-rgb: 23, 101, 108;
+    --bs-link-color: #17656c;
+    --bs-link-color-rgb: 23, 101, 108;
+    --bs-link-hover-color: #115056;
+    --bs-link-hover-color-rgb: 17, 80, 86;
+    --bs-body-font-family: "Switzer", system-ui, sans-serif;
+    --bs-body-color: #3b4a57;
+    --bs-border-color: #e2e8e9;
+    --bs-focus-ring-color: rgba(23, 101, 108, .25);
+}
+
+body { font-family: var(--bs-body-font-family); color: var(--bs-body-color); background: #fdfefe; }
+main:not(.v3) { min-height: 60vh; }
+main:not(.v3) :is(h1, h2, h3, h4, h5, h6) { color: #17232e; letter-spacing: -.015em; }
+
+/* Bandeaux de titre : ardoise du logo */
+main:not(.v3) :is(.page-header, .search-header, .tracking-header, .quote-header, .hero-section) {
+    background: #17232e !important;
+}
+main:not(.v3) :is(.page-header, .search-header, .tracking-header, .quote-header, .hero-section) :is(h1, h2, h3, p, i) { color: #fff; }
+
+/* Boutons */
+main:not(.v3) .btn { border-radius: 10px; font-weight: 600; }
+main:not(.v3) .btn-primary,
+main:not(.v3) .btn-search {
+    --bs-btn-bg: #17656c;
+    --bs-btn-border-color: #17656c;
+    --bs-btn-hover-bg: #115056;
+    --bs-btn-hover-border-color: #115056;
+    --bs-btn-active-bg: #115056;
+    --bs-btn-active-border-color: #115056;
+    --bs-btn-disabled-bg: #17656c;
+    --bs-btn-disabled-border-color: #17656c;
+    background: #17656c;
+    border-color: #17656c;
+    color: #fff;
+}
+main:not(.v3) .btn-primary:hover,
+main:not(.v3) .btn-search:hover { background: #115056; border-color: #115056; color: #fff; }
+main:not(.v3) .btn-outline-primary {
+    --bs-btn-color: #17656c;
+    --bs-btn-border-color: #17656c;
+    --bs-btn-hover-bg: #17656c;
+    --bs-btn-hover-border-color: #17656c;
+    --bs-btn-active-bg: #115056;
+    --bs-btn-active-border-color: #115056;
+    color: #17656c;
+    border-color: #17656c;
+}
+main:not(.v3) .btn-outline-primary:hover { background: #17656c; border-color: #17656c; color: #fff; }
+main:not(.v3) :is(.text-primary) { color: #17656c !important; }
+main:not(.v3) .bg-primary { background-color: #17656c !important; }
+main:not(.v3) .border-primary { border-color: #17656c !important; }
+
+/* Cartes et champs */
+main:not(.v3) .card { border-radius: 16px; border-color: #e2e8e9; }
+main:not(.v3) .card > .card-header { border-radius: 15px 15px 0 0; }
+main:not(.v3) :is(.form-control, .form-select) { border-radius: 10px; border-color: #cbd5d7; }
+main:not(.v3) :is(.form-control, .form-select, .form-check-input):focus {
+    border-color: #17656c;
+    box-shadow: 0 0 0 .2rem rgba(23, 101, 108, .2);
+}
+main:not(.v3) .form-check-input:checked { background-color: #17656c; border-color: #17656c; }
+main:not(.v3) .page-link { color: #17656c; }
+main:not(.v3) .active > .page-link { background: #17656c; border-color: #17656c; color: #fff; }
+
+/* Titres posés sur un fond coloré : ils gardent la couleur du fond */
+main:not(.v3) :is(.card-header, .bg-primary, .bg-dark, .bg-secondary) :is(h1, h2, h3, h4, h5, h6) { color: inherit; }
+main:not(.v3) :is(.card-header.bg-primary, .card-header.bg-dark, .profile-card-header) { color: #fff; }
