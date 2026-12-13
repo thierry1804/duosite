@@ -554,6 +554,247 @@
         color: #6c757d;
         text-align: center;
     }
+    .quote-items-wrapper.quote-items-direct {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .quote-items-direct .quote-item-direct {
+        max-width: 100%;
+    }
+
+    .quote-direct-top {
+        display: grid;
+        grid-template-columns: minmax(140px, 168px) 1fr;
+        gap: 12px;
+        padding: 12px 12px 0;
+        align-items: stretch;
+    }
+
+    .quote-items-direct .quote-item-direct .photo-upload-container {
+        aspect-ratio: 1;
+        min-height: 0;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .quote-items-direct .quote-item-direct .photo-upload-container .upload-label span {
+        font-size: 11px;
+    }
+
+    .quote-direct-link-col {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+        padding-top: 2px;
+    }
+
+    .quote-items-direct .quote-item-direct .remove-item {
+        top: 6px;
+        right: 6px;
+    }
+
+    .quote-items-direct .quote-item-direct .quote-item-tag {
+        top: 6px;
+        left: 6px;
+    }
+
+    .quote-items-direct .quote-item-direct .quote-item-body {
+        padding-top: 10px;
+    }
+
+    @media (max-width: 520px) {
+        .quote-direct-top {
+            grid-template-columns: 1fr;
+        }
+
+        .quote-items-direct .quote-item-direct .photo-upload-container {
+            aspect-ratio: 16 / 9;
+            max-height: 140px;
+        }
+    }
+
+    .quote-items-direct .quote-item-add {
+        min-height: 0;
+        padding: 16px 20px;
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        border-radius: 12px;
+        border-width: 1px;
+        gap: 10px;
+    }
+
+    .quote-items-direct .quote-item-add-icon {
+        font-size: 20px;
+    }
+
+    .quote-direct-item-title {
+        font-size: 13px;
+        font-weight: 700;
+        color: #6c757d;
+        text-transform: uppercase;
+        letter-spacing: .06em;
+    }
+
+    .quote-direct-field-label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 4px;
+    }
+
+    .quote-direct-field-hint {
+        margin: 6px 0 0;
+        font-size: 12px;
+        color: #6c757d;
+        line-height: 1.4;
+    }
+
+    .quote-direct-variant-head,
+    .quote-variant-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr 72px 36px;
+        gap: 8px;
+        align-items: center;
+    }
+
+    .quote-direct-variant-head {
+        font-size: 11px;
+        font-weight: 600;
+        color: #6c757d;
+        margin-bottom: 4px;
+    }
+
+    .quote-direct-choices {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 8px;
+    }
+
+    .quote-direct-choices .form-check {
+        display: flex;
+        min-height: 0;
+        margin: 0;
+        padding: 0;
+        position: relative;
+    }
+
+    .quote-direct-choices .form-check-input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .quote-direct-choices .form-check-label {
+        flex: 1 1 auto;
+        width: 100%;
+        margin: 0;
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding: 8px 12px;
+        border: 1px solid #dee2e6;
+        border-radius: 10px;
+        background: #fff;
+        font-size: 13.5px;
+        font-weight: 500;
+        text-align: center;
+        cursor: pointer;
+        transition: border-color .15s, background-color .15s, color .15s;
+    }
+
+    .quote-direct-choices .form-check-label:hover {
+        border-color: #17656c;
+    }
+
+    .quote-direct-choices .form-check-input:checked + .form-check-label {
+        border-color: #17656c;
+        background: #17656c;
+        color: #fff;
+    }
+
+    .quote-direct-choices .form-check-input:focus-visible + .form-check-label {
+        outline: 2px solid #17656c;
+        outline-offset: 2px;
+    }
+
+    .quote-variant-row + .quote-variant-row {
+        margin-top: 8px;
+    }
+
+    .quote-variant-row .form-control::placeholder {
+        color: #adb5bd;
+        font-size: 13px;
+    }
+
+    .quote-direct-variant-head span:last-child {
+        visibility: hidden;
+    }
+
+    .quote-variant-remove {
+        width: 36px;
+        height: 36px;
+        border: 1px solid #dee2e6;
+        border-radius: 10px;
+        background: #fff;
+        color: #6c757d;
+        cursor: pointer;
+        font-size: 18px;
+        line-height: 1;
+        padding: 0;
+    }
+
+    .quote-variant-remove:hover {
+        border-color: #dc3545;
+        color: #dc3545;
+    }
+
+    .quote-direct-add-variant {
+        margin-top: 8px;
+        border: none;
+        background: transparent;
+        color: var(--primary-color, #2b4eff);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        padding: 0;
+    }
+
+    .quote-direct-add-variant:hover {
+        text-decoration: underline;
+    }
+
+    .quote-direct-estimate {
+        padding-top: 12px;
+        margin-top: 4px;
+        border-top: 1px solid #eef0ee;
+    }
+
+    @media (max-width: 560px) {
+        .quote-direct-variant-head,
+        .quote-variant-row {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .quote-direct-variant-head span:nth-child(3),
+        .quote-direct-variant-head span:nth-child(4) {
+            display: none;
+        }
+
+        .quote-variant-row > div:nth-child(3) {
+            grid-column: 1;
+        }
+
+        .quote-variant-row > .quote-variant-remove {
+            grid-column: 2;
+            justify-self: end;
+        }
+    }
 </style>
 {% endblock %}
 
@@ -564,14 +805,16 @@
 {% set itemCount = form.items|length %}
 {% set extraCount = itemCount > freeLimit ? (itemCount - freeLimit) : 0 %}
 {% set totalAr = extraCount * priceAr %}
+{% set requestMode = requestMode|default('search') %}
+{% set isDirect = requestMode == 'direct' %}
 <div class="v3">
     <div class="head split"><div class="w">
         <div>
-            <div class="crumb"><a href="{{ path('app_home') }}">Accueil</a><span>/</span>Devis</div>
-            <h1>Demande de devis</h1>
-            <p class="lead">Veuillez remplir ce formulaire avec les détails de votre projet.</p>
+            <div class="crumb"><a href="{{ path('app_home') }}">Accueil</a><span>/</span><a href="{{ path('app_quote') }}">Devis</a><span>/</span>{{ isDirect ? 'Commande directe' : 'Recherche' }}</div>
+            <h1>{{ isDirect ? 'Commande directe' : 'Demande de devis' }}</h1>
+            <p class="lead">{{ isDirect ? 'Indiquez le lien produit, les variantes et vos préférences. Un seul devis final après vérification.' : 'Veuillez remplir ce formulaire avec les détails de votre projet.' }}</p>
         </div>
-        {% if not quotesSuspended %}
+        {% if not quotesSuspended and not isDirect %}
         <button type="button" class="btn sm" id="quotePageTourBtn"><i data-lucide="circle-help" aria-hidden="true"></i>Guide du formulaire</button>
         {% endif %}
     </div></div>
@@ -597,12 +840,21 @@
 
     {% if form.vars.submitted and not form.vars.valid %}
     <div class="alert alert-warning mb-4">
-        <p class="mb-2"><strong>Champs obligatoires pour chaque produit :</strong></p>
-        <ul class="mb-0">
-            <li>Le type de produit</li>
-            <li>La description du produit</li>
-            <li>La quantité</li>
-        </ul>
+        {% if isDirect %}
+            <p class="mb-2"><strong>Champs obligatoires pour chaque article :</strong></p>
+            <ul class="mb-0">
+                <li>Le lien du produit</li>
+                <li>Au moins une variante (quantité)</li>
+                <li>Capture d’écran si lien court ou code partagé</li>
+            </ul>
+        {% else %}
+            <p class="mb-2"><strong>Champs obligatoires pour chaque produit :</strong></p>
+            <ul class="mb-0">
+                <li>Le type de produit</li>
+                <li>La description du produit</li>
+                <li>La quantité</li>
+            </ul>
+        {% endif %}
     </div>
     {% endif %}
 
@@ -612,6 +864,8 @@
         <p class="loader-text">Envoi de votre demande en cours...</p>
     </div>
 
+    <p class="mb-3"><a href="{{ path('app_quote') }}">← Changer de parcours</a></p>
+
     {{ form_start(form, {'attr': {
         'class': 'needs-validation',
         'id': 'quoteForm',
@@ -620,18 +874,22 @@
         'data-account-free-limit': accountFreeLimit,
         'data-slots-locked': (slotsLocked|default(false) ? '1' : '0'),
         'data-free-slots-url': path('app_quote_free_slots'),
-        'data-item-price': priceAr
+        'data-item-price': priceAr,
+        'data-request-mode': requestMode,
+        'data-rate-url': isDirect ? path('app_quote_exchange_rate_api') : ''
     }}) }}
+        <input type="hidden" name="request_mode" value="{{ requestMode }}">
         {{ form_errors(form) }}
 
         <div class="quote-cart-layout">
             <div class="quote-cart-main">
                 <div id="tour-quote-products-block" class="d-flex flex-column gap-3">
                     <div>
-                        <h2 class="quote-cart-main-title">Qu'est-ce qu'on vous importe ?</h2>
-                        <p class="quote-cart-main-sub" id="quoteFreeHint">{% if freeLimit > 0 %}Les 2 premiers articles de votre compte sont gratuits. Il vous en reste {{ freeLimit }}.{% else %}Les 2 articles gratuits de votre compte sont déjà utilisés. Chaque article de cette demande est facturé.{% endif %}</p>
+                        <h2 class="quote-cart-main-title">{{ isDirect ? 'Vos articles' : 'Qu\'est-ce qu\'on vous importe ?' }}</h2>
+                        <p class="quote-cart-main-sub" id="quoteFreeHint">{% if freeLimit > 0 %}Les 2 premiers articles de votre compte sont gratuits (par lien produit). Il vous en reste {{ freeLimit }}.{% else %}Les 2 articles gratuits de votre compte sont déjà utilisés. Chaque article de cette demande est facturé.{% endif %}</p>
                     </div>
 
+                    {% if not isDirect %}
                     <div class="alert quote-tip mb-0">
                         <p class="mb-1">
                             <i class="fas fa-info-circle me-1"></i>
@@ -645,13 +903,21 @@
                             Une fois vos produits repérés, collez simplement leurs liens dans la description de chaque article ci-dessous.
                         </p>
                     </div>
+                    {% else %}
+                    <div class="alert quote-tip mb-0">
+                        <p class="mb-0">Le prix n’est garanti qu’au paiement. Ajoutez une capture si vous utilisez un lien court ou un code partagé.</p>
+                    </div>
+                    {% endif %}
 
-                    <div class="quote-items-wrapper"
+                    <div class="quote-items-wrapper {{ isDirect ? 'quote-items-direct' : '' }}"
                          data-prototype="{{ form_widget(form.items.vars.prototype)|e('html_attr') }}"
                          data-index="{{ form.items|length > 0 ? form.items|last.vars.name + 1 : 0 }}">
 
                         {% for itemForm in form.items %}
                             {% set idx = loop.index0 %}
+                            {% if isDirect %}
+                                {% include 'quote/_direct_item.html.twig' with { itemForm: itemForm, idx: idx, freeLimit: freeLimit, priceAr: priceAr } %}
+                            {% else %}
                             <div class="quote-item">
                                 <div class="photo-upload-container">
                                     <span class="quote-item-tag {{ idx < freeLimit ? '' : 'is-paid' }}">{{ idx < freeLimit ? 'Gratuit' : ('+' ~ priceAr|number_format(0, ',', ' ') ~ ' Ar') }}</span>
@@ -684,6 +950,7 @@
                                     {{ form_errors(itemForm.description) }}
                                 </div>
                             </div>
+                            {% endif %}
                         {% endfor %}
 
                         <button
@@ -706,10 +973,16 @@
                     <div id="quoteRecapLines" class="d-flex flex-column gap-2">
                         {% for itemForm in form.items %}
                             {% set idx = loop.index0 %}
-                            {% set typeVal = itemForm.productType.vars.value %}
-                            {% set qtyVal = itemForm.quantity.vars.value %}
+                            {% if isDirect %}
+                                {% set typeVal = itemForm.productUrl.vars.value %}
+                                {% set label = typeVal ?: ('Article ' ~ loop.index ~ ' : à compléter') %}
+                            {% else %}
+                                {% set typeVal = itemForm.productType.vars.value %}
+                                {% set qtyVal = itemForm.quantity.vars.value %}
+                                {% set label = (typeVal ?: ('Article ' ~ loop.index ~ ' : à compléter')) ~ (qtyVal ? ' × ' ~ qtyVal : '') %}
+                            {% endif %}
                             <div class="quote-recap-line">
-                                <span class="quote-recap-line-label">{{ loop.index }}. {{ typeVal ?: 'Article sans type' }}{{ qtyVal ? ' × ' ~ qtyVal : '' }}</span>
+                                <span class="quote-recap-line-label">{{ loop.index }}. {{ label }}</span>
                                 <span class="quote-recap-line-price {{ idx < freeLimit ? 'is-free' : '' }}">{{ idx < freeLimit ? 'gratuit' : (priceAr|number_format(0, ',', ' ') ~ ' Ar') }}</span>
                             </div>
                         {% endfor %}
@@ -718,6 +991,14 @@
                         <span>Frais de demande</span>
                         <span id="quoteRecapTotal">{{ totalAr > 0 ? (totalAr|number_format(0, ',', ' ') ~ ' Ar') : 'Gratuit' }}</span>
                     </div>
+                    {% if isDirect %}
+                    <div class="quote-direct-estimate mt-3" id="quoteDirectEstimate" data-initial-rate="{{ exchangeRateInfo.rate|default('') }}">
+                        <div class="quote-cart-recap-eyebrow">Estimation indicative</div>
+                        <p class="mb-1 small text-muted">Sans engagement. Prix garanti au paiement seulement.</p>
+                        <p class="mb-0"><strong id="quoteEstimateMga">—</strong></p>
+                        <p class="small text-muted mb-0" id="quoteEstimateMeta">Commission et transport à valider sur le devis final.</p>
+                    </div>
+                    {% endif %}
                 </div>
 
                 <div class="quote-cart-block" id="tour-quote-shipping">
@@ -731,9 +1012,15 @@
                                 {{ form_widget(choice, {'attr': {'class': 'radio-card-input'}, 'label': false}) }}
                                 <span class="radio-card-content">
                                     {% set mode = shipping_mode(choice.vars.value) %}
-                                    <i class="fas shipping-icon {{ mode.fontAwesomeIcon }}"></i>
-                                    <span class="radio-card-label">{{ choice.vars.label }}</span>
-                                    <span class="quote-shipping-delay">{{ mode.delayRange('–') }} j</span>
+                                    {% if mode %}
+                                        <i class="fas shipping-icon {{ mode.fontAwesomeIcon }}"></i>
+                                        <span class="radio-card-label">{{ choice.vars.label }}</span>
+                                        <span class="quote-shipping-delay">{{ mode.delayRange('–') }} j</span>
+                                    {% else %}
+                                        <i class="fas shipping-icon fa-comments"></i>
+                                        <span class="radio-card-label">{{ choice.vars.label }}</span>
+                                        <span class="quote-shipping-delay">conseil</span>
+                                    {% endif %}
                                 </span>
                             </label>
                         {% endfor %}
@@ -763,9 +1050,9 @@
                         {{ form_errors(form.additionalInfo) }}
                     </div>
 
-                    <div class="quote-cart-payment {{ extraCount > 0 ? '' : 'd-none' }}" id="quoteInlinePayment">
+                    <div class="quote-cart-payment {{ extraCount > 0 and totalAr > 0 ? '' : 'd-none' }}" id="quoteInlinePayment">
                         <div class="quote-cart-payment-box">
-                            <p class="mb-0">Des frais de <strong id="quoteInlinePaymentTotal">{{ totalAr|number_format(0, ',', ' ') }} Ar</strong> s'appliquent aux articles au-delà des 2 gratuits de votre compte. Après validation, vous serez redirigé vers une page de paiement sécurisée (MVola, Orange Money ou Airtel Money) pour les régler en ligne.</p>
+                            <p class="mb-0" id="quoteInlinePaymentText">Des frais de <strong id="quoteInlinePaymentTotal">{{ totalAr|number_format(0, ',', ' ') }} Ar</strong> s'appliquent aux articles au-delà des 2 gratuits de votre compte. Après validation, vous serez redirigé vers une page de paiement sécurisée (MVola, Orange Money ou Airtel Money) pour les régler en ligne.</p>
                         </div>
                     </div>
 
@@ -805,6 +1092,9 @@
 {% if not quotesSuspended %}
 <script src="https://cdn.jsdelivr.net/npm/driver.js@1.3.1/dist/driver.js.iife.js" crossorigin="anonymous"></script>
 <script src="{{ asset('js/quote.js') }}" defer></script>
+{% if requestMode|default('search') == 'direct' %}
+<script src="{{ asset('js/quote-direct.js') }}" defer></script>
+{% endif %}
 <script>
 (function() {
     function getDriverFactory() {
@@ -914,7 +1204,7 @@
             });
         }
         try {
-            if (!localStorage.getItem("duoimport_quote_tour_seen")) {
+            if ({{ requestMode|default('search') == 'direct' ? 'false' : 'true' }} && !localStorage.getItem("duoimport_quote_tour_seen")) {
                 setTimeout(function() {
                     if (!localStorage.getItem("duoimport_quote_tour_seen")) {
                         startQuoteTour();

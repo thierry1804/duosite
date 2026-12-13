@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\QuoteItemRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\HttpFoundation\File\File;
@@ -15,6 +17,10 @@ class QuoteItem
     /** Longueur minimale de la description (formulaire + validation). */
     public const DESCRIPTION_MIN_LENGTH = 10;
 
+    public const IF_UNAVAILABLE_REPLACE = 'replace';
+    public const IF_UNAVAILABLE_CANCEL = 'cancel_line';
+    public const IF_UNAVAILABLE_CONTACT = 'contact';
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -24,20 +30,20 @@ class QuoteItem
     #[ORM\JoinColumn(nullable: false)]
     private ?Quote $quote = null;
 
-    #[ORM\Column(length: 50)]
-    #[Assert\NotBlank(message: 'Le type de produit est obligatoire')]
+    #[ORM\Column(length: 50, nullable: true)]
+    #[Assert\NotBlank(message: 'Le type de produit est obligatoire', groups: ['search'])]
     private ?string $productType = null;
 
     #[ORM\Column(length: 100, nullable: true)]
     private ?string $otherProductType = null;
 
-    #[ORM\Column(type: 'text')]
-    #[Assert\NotBlank(message: 'La description du produit est obligatoire')]
-    #[Assert\Length(min: self::DESCRIPTION_MIN_LENGTH, minMessage: 'La description doit contenir au moins {{ limit }} caractères')]
+    #[ORM\Column(type: 'text', nullable: true)]
+    #[Assert\NotBlank(message: 'La description du produit est obligatoire', groups: ['search'])]
+    #[Assert\Length(min: self::DESCRIPTION_MIN_LENGTH, minMessage: 'La description doit contenir au moins {{ limit }} caractères', groups: ['search'])]
     private ?string $description = null;
 
     #[ORM\Column(nullable: true)]
-    #[Assert\Positive(message: 'La quantité doit être positive')]
+    #[Assert\Positive(message: 'La quantité doit être positive', groups: ['search', 'Default'])]
     private ?int $quantity = null;
 
     #[ORM\Column(nullable: true)]
@@ -46,6 +52,30 @@ class QuoteItem
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $photoFilename = null;
+
+    #[ORM\Column(length: 1000, nullable: true)]
+    #[Assert\NotBlank(message: 'Le lien du produit est obligatoire', groups: ['direct'])]
+    private ?string $productUrl = null;
+
+    #[ORM\Column(type: 'decimal', precision: 12, scale: 2, nullable: true)]
+    private ?string $priceCnyClient = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $variantName = null;
+
+    #[ORM\Column(length: 20, nullable: true, options: ['default' => self::IF_UNAVAILABLE_CONTACT])]
+    private ?string $ifUnavailable = self::IF_UNAVAILABLE_CONTACT;
+
+    #[ORM\Column(type: 'text', nullable: true)]
+    private ?string $note = null;
+
+    /**
+     * @var Collection<int, QuoteItemVariant>
+     */
+    #[ORM\OneToMany(mappedBy: 'quoteItem', targetEntity: QuoteItemVariant::class, orphanRemoval: true, cascade: ['persist'])]
+    #[Assert\Valid]
+    #[Assert\Count(min: 1, minMessage: 'Ajoutez au moins une variante', groups: ['direct'])]
+    private Collection $variants;
 
     /**
      * @var File|null
@@ -58,6 +88,8 @@ class QuoteItem
     public function __construct()
     {
         $this->createdAt = new \DateTimeImmutable();
+        $this->variants = new ArrayCollection();
+        $this->ifUnavailable = self::IF_UNAVAILABLE_CONTACT;
     }
 
     public function getId(): ?int
@@ -82,7 +114,7 @@ class QuoteItem
         return $this->productType;
     }
 
-    public function setProductType(string $productType): self
+    public function setProductType(?string $productType): self
     {
         $this->productType = $productType;
 
@@ -106,11 +138,109 @@ class QuoteItem
         return $this->description;
     }
 
-    public function setDescription(string $description): self
+    public function setDescription(?string $description): self
     {
         $this->description = $description;
 
         return $this;
+    }
+
+    public function getProductUrl(): ?string
+    {
+        return $this->productUrl;
+    }
+
+    public function setProductUrl(?string $productUrl): self
+    {
+        $this->productUrl = $productUrl;
+
+        return $this;
+    }
+
+    public function getPriceCnyClient(): ?string
+    {
+        return $this->priceCnyClient;
+    }
+
+    public function setPriceCnyClient(string|float|null $priceCnyClient): self
+    {
+        $this->priceCnyClient = $priceCnyClient === null ? null : (string) $priceCnyClient;
+
+        return $this;
+    }
+
+    public function getVariantName(): ?string
+    {
+        return $this->variantName;
+    }
+
+    public function setVariantName(?string $variantName): self
+    {
+        $this->variantName = $variantName;
+
+        return $this;
+    }
+
+    public function getIfUnavailable(): ?string
+    {
+        return $this->ifUnavailable;
+    }
+
+    public function setIfUnavailable(?string $ifUnavailable): self
+    {
+        $this->ifUnavailable = $ifUnavailable;
+
+        return $this;
+    }
+
+    public function getNote(): ?string
+    {
+        return $this->note;
+    }
+
+    public function setNote(?string $note): self
+    {
+        $this->note = $note;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, QuoteItemVariant>
+     */
+    public function getVariants(): Collection
+    {
+        return $this->variants;
+    }
+
+    public function addVariant(QuoteItemVariant $variant): self
+    {
+        if (!$this->variants->contains($variant)) {
+            $this->variants->add($variant);
+            $variant->setQuoteItem($this);
+        }
+
+        return $this;
+    }
+
+    public function removeVariant(QuoteItemVariant $variant): self
+    {
+        if ($this->variants->removeElement($variant)) {
+            if ($variant->getQuoteItem() === $this) {
+                $variant->setQuoteItem(null);
+            }
+        }
+
+        return $this;
+    }
+
+    public function syncQuantityFromVariants(): void
+    {
+        $total = 0;
+        foreach ($this->variants as $variant) {
+            $total += max(0, (int) $variant->getQuantity());
+        }
+        $this->quantity = $total > 0 ? $total : null;
     }
 
     public function getQuantity(): ?int

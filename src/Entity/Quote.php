@@ -79,6 +79,12 @@ class Quote
     #[ORM\Column(length: 50)]
     private ?string $status = 'pending';
 
+    public const REQUEST_TYPE_SEARCH = 'search';
+    public const REQUEST_TYPE_DIRECT = 'direct';
+
+    #[ORM\Column(length: 20, options: ['default' => self::REQUEST_TYPE_SEARCH])]
+    private string $requestType = self::REQUEST_TYPE_SEARCH;
+
     #[ORM\OneToMany(mappedBy: 'quote', targetEntity: QuoteItem::class, orphanRemoval: true, cascade: ['persist'])]
     private Collection $items;
 
@@ -307,6 +313,23 @@ class Quote
     {
         $this->user = $user;
         return $this;
+    }
+
+    public function getRequestType(): string
+    {
+        return $this->requestType;
+    }
+
+    public function setRequestType(string $requestType): self
+    {
+        $this->requestType = $requestType;
+
+        return $this;
+    }
+
+    public function isDirectRequest(): bool
+    {
+        return $this->requestType === self::REQUEST_TYPE_DIRECT;
     }
 
     public function getStatus(): ?string

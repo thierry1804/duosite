@@ -241,6 +241,9 @@
                                     <b>{{ offer.title }}</b>
                                     {% if offer.description %}<p>{{ offer.description|slice(0, 100) }}{% if offer.description|length > 100 %}…{% endif %}</p>{% endif %}
                                     <small>Créée le {{ offer.createdAt|date('d/m/Y à H:i') }}</small>
+                                    {% if offer.validUntil %}
+                                        <small>Valable jusqu’au {{ offer.validUntil|date('d/m/Y') }}{% if offer.expired %} (expirée){% endif %}</small>
+                                    {% endif %}
                                     {% if offerIdsWithPdf[offer.id]|default(false) %}
                                         <a class="link small" href="{{ path('app_tracking_offer_pdf', { token: trackingToken, offerId: offer.id }) }}"><i data-lucide="download"></i>Télécharger le PDF</a>
                                     {% endif %}

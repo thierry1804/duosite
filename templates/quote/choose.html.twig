@@ -1,0 +1,98 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Demande de devis - Duo Import MDG{% endblock %}
+
+{% block stylesheets %}
+{{ parent() }}
+<style>
+.quote-choose-wrap { max-width: 880px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+.quote-choose-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+}
+@media (min-width: 768px) {
+    .quote-choose-grid { grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+}
+.quote-choose-card {
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+    padding: 1.5rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: #fff;
+    text-decoration: none;
+    color: inherit;
+    min-height: 180px;
+    transition: border-color .15s ease, background .15s ease;
+}
+.quote-choose-card:hover {
+    border-color: var(--primary-color, #2b4eff);
+    background: #f8faff;
+    color: inherit;
+    text-decoration: none;
+}
+.quote-choose-card h2 {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+.quote-choose-card p {
+    margin: 0;
+    color: #6c757d;
+    font-size: .95rem;
+    line-height: 1.45;
+    flex: 1;
+}
+.quote-choose-card .cta {
+    font-weight: 600;
+    color: var(--primary-color, #2b4eff);
+    font-size: .9rem;
+}
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="v3">
+    <div class="head split"><div class="w">
+        <div>
+            <div class="crumb"><a href="{{ path('app_home') }}">Accueil</a><span>/</span>Devis</div>
+            <h1>Demande de devis</h1>
+            <p class="lead">Choisissez le parcours qui correspond à votre besoin.</p>
+        </div>
+    </div></div>
+</div>
+
+<div class="quote-choose-wrap">
+    {% if quotesSuspended %}
+        <div class="alert alert-warning mb-4" role="alert">
+            <strong>Demandes de devis temporairement indisponibles.</strong>
+            L’envoi de nouvelles demandes est bloqué pour le moment. Merci de contacter le service commercial.
+        </div>
+    {% endif %}
+
+    {% for label, messages in app.flashes %}
+        {% if label == 'success' or label == 'error' or label == 'warning' %}
+            {% for message in messages %}
+                <div class="alert alert-{{ label == 'error' ? 'danger' : label }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endfor %}
+
+    <div class="quote-choose-grid">
+        <a class="quote-choose-card" href="{{ path('app_quote', {mode: 'search'}) }}">
+            <h2>Je cherche un produit, aidez-moi</h2>
+            <p>Vous n’avez pas encore choisi le modèle exact. Notre équipe recherche les options (tailles, couleurs, poids) et vous envoie un premier devis.</p>
+            <span class="cta">Continuer →</span>
+        </a>
+        <a class="quote-choose-card" href="{{ path('app_quote', {mode: 'direct'}) }}">
+            <h2>J’ai déjà trouvé mon article</h2>
+            <p>Vous avez le lien 1688, Taobao ou Pinduoduo, avec la couleur et la taille. Un seul devis final après vérification.</p>
+            <span class="cta">Continuer →</span>
+        </a>
+    </div>
+</div>
+{% endblock %}

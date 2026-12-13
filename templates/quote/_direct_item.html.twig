@@ -1,0 +1,66 @@
+<div class="quote-item quote-item-direct">
+    <div class="quote-direct-top">
+        <div class="photo-upload-container quote-direct-screenshot-box">
+            <span class="quote-item-tag {{ idx < freeLimit ? '' : 'is-paid' }}">{{ idx < freeLimit ? 'Gratuit' : ('+' ~ priceAr|number_format(0, ',', ' ') ~ ' Ar') }}</span>
+            <label for="{{ itemForm.photoFile.vars.id }}" class="upload-label">
+                <div class="photo-upload-icon"><i class="fas fa-camera"></i></div>
+                <span>Capture<br><small class="quote-screenshot-req-label">(recommandée)</small></span>
+            </label>
+            {{ form_widget(itemForm.photoFile, {'attr': itemForm.photoFile.vars.attr|merge({'class': 'form-control-file d-none'})}) }}
+            <img src="#" class="product-photo-preview" alt="Aperçu de la capture">
+            <button type="button" class="remove-item" aria-label="Retirer l'article"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="quote-direct-link-col">
+            <div class="quote-direct-item-title">Article {{ idx + 1 }}</div>
+            <label class="quote-direct-field-label" for="{{ itemForm.productUrl.vars.id }}">Lien du produit</label>
+            {{ form_widget(itemForm.productUrl) }}
+            {{ form_errors(itemForm.productUrl) }}
+            <p class="quote-direct-url-hint quote-direct-field-hint" hidden>Lien hors 1688 / Taobao / Pinduoduo : accepté. Une capture est recommandée.</p>
+            {{ form_errors(itemForm.photoFile) }}
+        </div>
+    </div>
+
+    <div class="quote-item-body">
+        <div class="quote-item-row2">
+            <div>
+                <label class="quote-direct-field-label" for="{{ itemForm.variantName.vars.id }}">Nom de la variante</label>
+                {{ form_widget(itemForm.variantName) }}
+            </div>
+            <div>
+                <label class="quote-direct-field-label" for="{{ itemForm.priceCnyClient.vars.id }}">Prix unitaire (¥)</label>
+                {{ form_widget(itemForm.priceCnyClient) }}
+            </div>
+        </div>
+
+        <div>
+            <div class="quote-direct-field-label">Si indisponible</div>
+            {{ form_widget(itemForm.ifUnavailable) }}
+        </div>
+
+        <div>
+            <label class="quote-direct-field-label" for="{{ itemForm.note.vars.id }}">Note pour l’équipe</label>
+            {{ form_widget(itemForm.note) }}
+        </div>
+
+        <div class="quote-direct-variants-block"
+             data-prototype="{{ form_widget(itemForm.variants.vars.prototype)|e('html_attr') }}"
+             data-index="{{ itemForm.variants|length > 0 ? itemForm.variants|last.vars.name + 1 : 0 }}">
+            <div class="quote-direct-field-label">Variantes <span class="quote-direct-field-hint">(couleur et taille telles qu'affichées sur l'application)</span></div>
+            <div class="quote-direct-variant-head" aria-hidden="true">
+                <span>Couleur</span>
+                <span>Taille</span>
+                <span>Qté</span>
+                <span></span>
+            </div>
+            {% for variantForm in itemForm.variants %}
+                <div class="quote-variant-row">
+                    <div>{{ form_widget(variantForm.color) }}</div>
+                    <div>{{ form_widget(variantForm.size) }}</div>
+                    <div>{{ form_widget(variantForm.quantity) }}</div>
+                    <button type="button" class="quote-variant-remove remove-variant" aria-label="Supprimer la variante">&times;</button>
+                </div>
+            {% endfor %}
+            <button type="button" class="quote-direct-add-variant add-variant">+ Ajouter une variante</button>
+        </div>
+    </div>
+</div>

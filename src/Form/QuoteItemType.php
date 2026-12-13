@@ -48,7 +48,8 @@ class QuoteItemType extends AbstractType
                 'placeholder' => 'Sélectionnez un type de produit',
                 'constraints' => [
                     new NotBlank([
-                        'message' => 'Le type de produit est obligatoire'
+                        'message' => 'Le type de produit est obligatoire',
+                        'groups' => ['search'],
                     ])
                 ],
                 'attr' => [
@@ -59,11 +60,13 @@ class QuoteItemType extends AbstractType
                 'label' => 'Description du produit',
                 'constraints' => [
                     new NotBlank([
-                        'message' => 'La description du produit est obligatoire'
+                        'message' => 'La description du produit est obligatoire',
+                        'groups' => ['search'],
                     ]),
                     new Length([
                         'min' => QuoteItem::DESCRIPTION_MIN_LENGTH,
-                        'minMessage' => 'La description doit contenir au moins {{ limit }} caractères'
+                        'minMessage' => 'La description doit contenir au moins {{ limit }} caractères',
+                        'groups' => ['search'],
                     ])
                 ],
                 'attr' => [
@@ -79,10 +82,12 @@ class QuoteItemType extends AbstractType
                 'required' => false,
                 'constraints' => [
                     new NotBlank([
-                        'message' => 'La quantité est obligatoire'
+                        'message' => 'La quantité est obligatoire',
+                        'groups' => ['search'],
                     ]),
                     new Positive([
-                        'message' => 'La quantité doit être positive'
+                        'message' => 'La quantité doit être positive',
+                        'groups' => ['search', 'Default'],
                     ])
                 ],
                 'attr' => [
@@ -104,7 +109,8 @@ class QuoteItemType extends AbstractType
                 'mapped' => false,
                 'constraints' => [
                     new NotBlank([
-                        'message' => 'La photo du produit est obligatoire'
+                        'message' => 'La photo du produit est obligatoire',
+                        'groups' => ['search'],
                     ]),
                     new File([
                         'maxSize' => '5M',
@@ -115,6 +121,7 @@ class QuoteItemType extends AbstractType
                             'image/webp'
                         ],
                         'mimeTypesMessage' => 'Veuillez télécharger une image valide (JPEG, PNG, GIF, WEBP)',
+                        'groups' => ['search'],
                     ])
                 ],
                 'attr' => [
@@ -127,6 +134,7 @@ class QuoteItemType extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => QuoteItem::class,
+            'validation_groups' => ['search'],
         ]);
     }
 } 

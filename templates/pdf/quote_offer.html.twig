@@ -167,6 +167,12 @@
                             <span class="label">Date de création:</span>
                             <span>{{ offer.createdAt|date('d/m/Y') }}</span>
                         </div>
+                        {% if offer.validUntil %}
+                        <div class="info-row">
+                            <span class="label">Valable jusqu'au:</span>
+                            <span>{{ offer.validUntil|date('d/m/Y') }}</span>
+                        </div>
+                        {% endif %}
                         <div class="info-row">
                             <span class="label">Statut:</span>
                             <span class="badge badge-{{ offer.status == 'draft' ? 'secondary' : (offer.status == 'sent' ? 'info' : (offer.status == 'accepted' ? 'success' : (offer.status == 'pending' ? 'warning' : 'danger'))) }}">

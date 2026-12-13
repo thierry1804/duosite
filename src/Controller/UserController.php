@@ -194,6 +194,20 @@ class UserController extends AbstractController
             throw $this->createAccessDeniedException('Aucune offre disponible.');
         }
 
+        if ($offer->isExpired()) {
+            if ($quoteTrackerService->isTransitionAllowed($quote->getStatus(), 'expired')) {
+                $quoteTrackerService->changeStatus(
+                    $quote,
+                    'expired',
+                    'Offre expirée (validité 7 jours dépassée)',
+                    'system'
+                );
+            }
+            $this->addFlash('error', 'Ce devis a expiré. Demandez une nouvelle vérification à l\'équipe.');
+
+            return $this->redirectToRoute('app_user_quote_show', ['id' => $quote->getId()]);
+        }
+
         try {
             // Mettre à jour le statut de l'offre
             $offer->setStatus('accepted');

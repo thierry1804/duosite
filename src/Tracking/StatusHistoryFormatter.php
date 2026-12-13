@@ -213,6 +213,7 @@ final class StatusHistoryFormatter
             'delivered' => 'Livrée',
             'canceled' => 'Annulée',
             'rejected' => 'Demande refusée',
+            'expired' => 'Offre expirée',
             default => 'Mise à jour',
         };
     }

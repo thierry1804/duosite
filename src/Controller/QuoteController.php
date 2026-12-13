@@ -37,6 +37,8 @@ use App\Service\UserIdentityTracker;
 use App\Service\FulfillmentService;
 use App\Service\QuoteTrackerService;
 use App\Service\PapiPaymentService;
+use App\Service\ProductLinkHelper;
+use App\Entity\QuoteItemVariant;
 use App\Event\QuoteCreatedEvent;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -73,10 +75,34 @@ class QuoteController extends AbstractController
         EventDispatcherInterface $eventDispatcher,
         SiteContactProvider $siteContactProvider,
         PapiPaymentService $papiPaymentService,
-        LoggerInterface $logger
+        LoggerInterface $logger,
+        ProductLinkHelper $productLinkHelper,
+        ExchangeRateService $exchangeRateService
     ): Response
     {
+        $mode = (string) $request->query->get('mode', '');
+        if ($request->isMethod('POST')) {
+            $postedMode = (string) $request->request->get('request_mode', '');
+            if (in_array($postedMode, [Quote::REQUEST_TYPE_SEARCH, Quote::REQUEST_TYPE_DIRECT], true)) {
+                $mode = $postedMode;
+            }
+        }
+        if (!in_array($mode, [Quote::REQUEST_TYPE_SEARCH, Quote::REQUEST_TYPE_DIRECT], true)) {
+            $mode = '';
+        }
+
+        $quoteSettings = $quoteSettingsRepository->getSettings();
+        $quotesSuspended = $quoteAndOrderSuspended || !$quoteSettings->isQuotesEnabled();
+        $itemPrice = $quoteSettings->getItemPrice();
+
+        if ($mode === '') {
+            return $this->render('quote/choose.html.twig', [
+                'quotesSuspended' => $quotesSuspended,
+            ]);
+        }
+
         $quote = new Quote();
+        $quote->setRequestType($mode);
         
         // Pré-sélectionner automatiquement les deux services
         $quote->setServices(['Sourcing et négociation', 'Transport et logistique']);
@@ -94,37 +120,66 @@ class QuoteController extends AbstractController
         
         // Ajouter un item par défaut
         $item = new QuoteItem();
+        if ($mode === Quote::REQUEST_TYPE_DIRECT) {
+            $item->addVariant((new QuoteItemVariant())->setQuantity(1));
+        }
         $quote->addItem($item);
-        
-        $quoteSettings = $quoteSettingsRepository->getSettings();
-        $quotesSuspended = $quoteAndOrderSuspended || !$quoteSettings->isQuotesEnabled();
 
-        $form = $this->createForm(QuoteType::class, $quote);
+        $form = $this->createForm(QuoteType::class, $quote, [
+            'request_mode' => $mode,
+        ]);
         if ($request->isMethod('POST') && $quotesSuspended) {
             $this->addFlash(
                 'warning',
                 'L\'envoi de demandes de devis est momentanément indisponible. Merci de contacter le service commercial.'
             );
 
-            return $this->redirectToRoute('app_quote');
+            return $this->redirectToRoute('app_quote', ['mode' => $mode]);
         }
         $form->handleRequest($request);
-
-        $itemPrice = $quoteSettings->getItemPrice();
 
         if ($form->isSubmitted()) {
             // Vérifier que chaque item a les champs obligatoires remplis
             $itemsValid = true;
-            foreach ($quote->getItems() as $item) {
-                if (empty($item->getProductType()) || empty($item->getDescription()) || empty($item->getQuantity())) {
-                    $itemsValid = false;
-                    break;
-                }
-                
-                // Vérifier si le type est "Autre" et que le champ otherProductType est rempli
-                if ($item->getProductType() === 'Autre' && empty($item->getOtherProductType())) {
-                    $itemsValid = false;
-                    break;
+            $directScreenshotMissing = false;
+            foreach ($quote->getItems() as $itemIndex => $item) {
+                if ($mode === Quote::REQUEST_TYPE_DIRECT) {
+                    if (empty($item->getProductUrl()) || $item->getVariants()->isEmpty()) {
+                        $itemsValid = false;
+                        break;
+                    }
+                    $item->syncQuantityFromVariants();
+                    if (empty($item->getQuantity())) {
+                        $itemsValid = false;
+                        break;
+                    }
+                    if ($productLinkHelper->requiresScreenshot($item->getProductUrl())) {
+                        $filesBag = $request->files->get('quote');
+                        $hasFile = isset($filesBag['items'][$itemIndex]['photoFile'])
+                            && $filesBag['items'][$itemIndex]['photoFile'];
+                        if (!$hasFile && !$item->getPhotoFilename()) {
+                            $directScreenshotMissing = true;
+                            $itemsValid = false;
+                            break;
+                        }
+                    }
+                    if (!$item->getProductType()) {
+                        $item->setProductType('Commande directe');
+                    }
+                    if (!$item->getDescription()) {
+                        $item->setDescription('Commande directe : '.$item->getProductUrl());
+                    }
+                } else {
+                    if (empty($item->getProductType()) || empty($item->getDescription()) || empty($item->getQuantity())) {
+                        $itemsValid = false;
+                        break;
+                    }
+
+                    // Vérifier si le type est "Autre" et que le champ otherProductType est rempli
+                    if ($item->getProductType() === 'Autre' && empty($item->getOtherProductType())) {
+                        $itemsValid = false;
+                        break;
+                    }
                 }
             }
 
@@ -132,6 +187,7 @@ class QuoteController extends AbstractController
                 try {
                     // Définir le statut initial
                     $quote->setStatus('pending');
+                    $quote->setRequestType($mode);
                     
                     // Si l'utilisateur n'est pas connecté, vérifier s'il existe déjà ou en créer un nouveau
                     if (!$user) {
@@ -249,12 +305,14 @@ class QuoteController extends AbstractController
                     // Créer l'historique initial du devis
                     $quoteTrackerService->createInitialHistory($quote, $this->getUser()?->getEmail() ?? 'system');
                     
+                    $requestLabel = $quote->isDirectRequest() ? 'Commande directe' : 'Demande de devis';
+
                     // Création de l'email pour l'administrateur
                     $emailAdmin = (new Email())
                         ->from(new Address('commercial@duoimport.mg', 'Duo Import MDG - Système de gestion des devis'))
                         ->replyTo(new Address($quote->getEmail(), $quote->getFirstName() . ' ' . $quote->getLastName()))
                         ->to('commercial@duoimport.mg')
-                        ->subject('Nouvelle demande de devis - ' . $quote->getQuoteNumber())
+                        ->subject($requestLabel.' - ' . $quote->getQuoteNumber())
                         ->html($this->renderView(
                             'emails/quote.html.twig',
                             [
@@ -277,7 +335,7 @@ class QuoteController extends AbstractController
                     $emailClient = (new Email())
                         ->from(new Address('commercial@duoimport.mg', 'Duo Import MDG - Système de gestion des devis'))
                         ->to($quote->getEmail())
-                        ->subject('Confirmation de votre demande de devis - ' . $quote->getQuoteNumber())
+                        ->subject('Confirmation de votre '.$requestLabel.' - ' . $quote->getQuoteNumber())
                         ->html($this->renderView(
                             'emails/quote_confirmation.html.twig',
                             [
@@ -296,7 +354,7 @@ class QuoteController extends AbstractController
                         error_log('Trace: ' . $e->getTraceAsString());
                     }
                     
-                    $this->addFlash('success', 'Votre demande de devis a été envoyée avec succès !');
+                    $this->addFlash('success', 'Votre demande a été envoyée avec succès !');
 
                     // Si des frais sont dus (quota gratuit du compte dépassé), rediriger vers le paiement en ligne
                     // Papi (MVola/Orange Money/Airtel Money) au lieu de demander une référence déclarée.
@@ -314,7 +372,7 @@ class QuoteController extends AbstractController
                         return $this->redirectToRoute('app_user_quotes');
                     }
                     
-                    return $this->redirectToRoute('app_quote');
+                    return $this->redirectToRoute('app_quote', ['mode' => $mode]);
                 } catch (\Exception $e) {
                     $this->addFlash('error', 'Une erreur est survenue lors de l\'enregistrement de votre demande. Veuillez réessayer ultérieurement.' . $e->getMessage());
                     error_log('Erreur lors de l\'enregistrement du devis: ' . $e->getMessage());
@@ -322,7 +380,13 @@ class QuoteController extends AbstractController
                 }
             } else {
                 if (!$itemsValid) {
-                    $this->addFlash('error', 'Veuillez remplir tous les champs obligatoires pour chaque produit (type, description et quantité).');
+                    if ($directScreenshotMissing) {
+                        $this->addFlash('error', 'Une capture d\'écran est obligatoire pour les liens courts ou codes partagés.');
+                    } elseif ($mode === Quote::REQUEST_TYPE_DIRECT) {
+                        $this->addFlash('error', 'Veuillez renseigner le lien et au moins une variante (couleur/taille/quantité) pour chaque article.');
+                    } else {
+                        $this->addFlash('error', 'Veuillez remplir tous les champs obligatoires pour chaque produit (type, description et quantité).');
+                    }
                 }
             }
         }
@@ -350,6 +414,22 @@ class QuoteController extends AbstractController
             'itemPrice' => $itemPrice,
             'primaryContactPhone' => $siteContactProvider->getPrimaryPhone()?->getNumber() ?? '',
             'quotesSuspended' => $quotesSuspended,
+            'requestMode' => $mode,
+            'exchangeRateInfo' => $mode === Quote::REQUEST_TYPE_DIRECT
+                ? $exchangeRateService->getExchangeRateInfo()
+                : null,
+        ]);
+    }
+
+    #[Route('/quote/api/rmb-mga-rate', name: 'app_quote_exchange_rate_api', methods: ['GET'])]
+    public function publicExchangeRate(ExchangeRateService $exchangeRateService): JsonResponse
+    {
+        $info = $exchangeRateService->getExchangeRateInfo();
+
+        return $this->json([
+            'rate' => $info['rate'],
+            'last_update' => $info['last_update'],
+            'provider' => $info['provider'],
         ]);
     }
 

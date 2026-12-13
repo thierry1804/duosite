@@ -56,11 +56,44 @@ class QuoteOffer
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $pdfFilePath = null;
 
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $validUntil = null;
+
+    public const VALIDITY_DAYS = 7;
+
     public function __construct()
     {
         $this->createdAt = new \DateTimeImmutable();
         $this->productProposals = new ArrayCollection();
         $this->shippingOptions = new ArrayCollection();
+    }
+
+    public function getValidUntil(): ?\DateTimeImmutable
+    {
+        return $this->validUntil;
+    }
+
+    public function setValidUntil(?\DateTimeImmutable $validUntil): self
+    {
+        $this->validUntil = $validUntil;
+
+        return $this;
+    }
+
+    public function markValidForDays(int $days = self::VALIDITY_DAYS): self
+    {
+        $this->validUntil = (new \DateTimeImmutable())->modify(sprintf('+%d days', $days));
+
+        return $this;
+    }
+
+    public function isExpired(?\DateTimeImmutable $now = null): bool
+    {
+        if ($this->validUntil === null) {
+            return false;
+        }
+
+        return $this->validUntil < ($now ?? new \DateTimeImmutable());
     }
 
     #[ORM\PreUpdate]

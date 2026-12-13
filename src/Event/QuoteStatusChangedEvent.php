@@ -125,6 +125,7 @@ class QuoteStatusChangedEvent extends Event
             'shipped' => 'info',
             'delivered' => 'success',
             'canceled' => 'error',
+            'expired' => 'warning',
             default => 'info'
         };
     }
@@ -145,6 +146,7 @@ class QuoteStatusChangedEvent extends Event
             'shipped' => 'Votre commande a été expédiée.',
             'delivered' => 'Votre commande a été livrée.',
             'canceled' => 'Votre devis a été annulé.',
+            'expired' => 'Votre devis a expiré. Demandez une nouvelle vérification.',
             default => 'Le statut de votre devis a été mis à jour.'
         };
     }

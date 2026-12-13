@@ -39,6 +39,12 @@ class QuoteOfferClientPdfMailService
     {
         $pdfAbsolutePath = $this->ensureOfferPdfAbsolutePath($offer);
 
+        if ($offer->getValidUntil() === null) {
+            $offer->markValidForDays(QuoteOffer::VALIDITY_DAYS);
+            $this->entityManager->persist($offer);
+            $this->entityManager->flush();
+        }
+
         $email = (new Email())
             ->from(new Address('commercial@duoimport.mg', 'Duo Import MDG'))
             ->to((string) $quote->getEmail())

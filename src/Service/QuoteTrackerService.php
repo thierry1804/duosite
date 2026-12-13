@@ -24,7 +24,8 @@ class QuoteTrackerService
         'converted' => 'Converti en commande',
         'shipped' => 'Expédié',
         'delivered' => 'Livré',
-        'canceled' => 'Annulé'
+        'canceled' => 'Annulé',
+        'expired' => 'Expiré',
     ];
 
     // Transitions autorisées (statut actuel => [statuts possibles])
@@ -33,7 +34,7 @@ class QuoteTrackerService
         'pending' => ['viewed', 'in_progress', 'rejected', 'canceled'],
         'viewed' => ['in_progress', 'pending', 'canceled'],
         'in_progress' => ['waiting_customer', 'completed', 'rejected', 'canceled'],
-        'waiting_customer' => ['accepted', 'declined', 'in_progress', 'canceled'],
+        'waiting_customer' => ['accepted', 'declined', 'in_progress', 'canceled', 'expired'],
         'accepted' => ['converted', 'in_progress', 'canceled'],
         'declined' => ['in_progress', 'canceled'],
         // in_progress autorisé pour corriger un devis terminé sans offre PDF
@@ -42,7 +43,8 @@ class QuoteTrackerService
         'converted' => ['shipped', 'delivered', 'canceled', 'in_progress'],
         'shipped' => ['delivered', 'canceled', 'in_progress'],
         'delivered' => ['in_progress'],
-        'canceled' => ['pending', 'in_progress']
+        'canceled' => ['pending', 'in_progress'],
+        'expired' => ['in_progress', 'canceled'],
     ];
 
     public function __construct(

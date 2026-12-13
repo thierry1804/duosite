@@ -31,6 +31,13 @@ class QuoteType extends AbstractType
         foreach ($this->catalog->active() as $mode) {
             $shippingChoices[$mode->getFullLabel()] = $mode->getCode();
         }
+        if (($options['request_mode'] ?? 'search') === 'direct') {
+            $shippingChoices['Conseillez-moi dans le devis'] = 'advise';
+        }
+
+        $itemEntryType = ($options['request_mode'] ?? 'search') === 'direct'
+            ? DirectQuoteItemType::class
+            : QuoteItemType::class;
 
         $builder
             ->add('firstName', TextType::class, [
@@ -118,7 +125,7 @@ class QuoteType extends AbstractType
                 'required' => false,
             ])
             ->add('items', CollectionType::class, [
-                'entry_type' => QuoteItemType::class,
+                'entry_type' => $itemEntryType,
                 'entry_options' => ['label' => false],
                 'allow_add' => true,
                 'allow_delete' => true,
@@ -149,6 +156,13 @@ class QuoteType extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => Quote::class,
+            'request_mode' => 'search',
+            'validation_groups' => function ($form) {
+                $mode = $form->getConfig()->getOption('request_mode') ?? 'search';
+
+                return $mode === 'direct' ? ['Default', 'direct'] : ['Default', 'search'];
+            },
         ]);
+        $resolver->setAllowedValues('request_mode', ['search', 'direct']);
     }
 } 

@@ -110,7 +110,12 @@
                                         {% for quote in tab.rows %}
                                             {% set route = quote_route(quote) %}
                                             <tr>
-                                                <td class="m-title"><a class="num" href="{{ path('app_quote_view', {id: quote.id}) }}">#{{ quote.id }}</a></td>
+                                                <td class="m-title">
+                                                    <a class="num" href="{{ path('app_quote_view', {id: quote.id}) }}">#{{ quote.id }}</a>
+                                                    {% if quote.requestType is defined and quote.requestType == 'direct' %}
+                                                        <span class="badge text-bg-info ms-1">Commande directe</span>
+                                                    {% endif %}
+                                                </td>
                                                 <td class="m-sub">
                                                     <span class="who">{{ quote.fullName ?: quote.email }}</span>
                                                     <span class="meta">{{ quote.user ? quote.user.email : quote.email }}{% if quote.id in firstQuoteQuoteIds %}, premier devis{% endif %}</span>

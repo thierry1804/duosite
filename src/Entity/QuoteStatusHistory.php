@@ -144,6 +144,7 @@ class QuoteStatusHistory
             'shipped' => 'Expédié',
             'delivered' => 'Livré',
             'canceled' => 'Annulé',
+            'expired' => 'Expiré',
             default => ucfirst(str_replace('_', ' ', $status))
         };
     }

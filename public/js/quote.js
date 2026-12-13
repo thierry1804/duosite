@@ -16,6 +16,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     let freeItemsLimit = form ? (parseInt(form.dataset.freeItemsLimit, 10) || 0) : 0;
     const itemPrice = form ? (parseInt(form.dataset.itemPrice, 10) || 0) : 0;
+    const isDirectMode = form ? form.dataset.requestMode === 'direct' : false;
 
     function fmt(n) {
         return Math.max(0, Math.round(n)).toLocaleString('fr-FR') + ' Ar';
@@ -46,7 +47,9 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     document.querySelectorAll('.form-control-file').forEach(function(fileInput) {
-        fileInput.required = true;
+        if (!isDirectMode) {
+            fileInput.required = true;
+        }
         initPhotoPreview(fileInput);
     });
 
@@ -96,6 +99,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // ---- Récapitulatif live (prix, étiquettes, bouton d'envoi, paiement) ----
     function updateRecap() {
+        // exposé pour quote-direct.js
         const items = document.querySelectorAll('.quote-item');
         const n = items.length;
         const extra = Math.max(0, n - freeItemsLimit);
@@ -103,12 +107,23 @@ document.addEventListener('DOMContentLoaded', function() {
 
         const lines = [];
         items.forEach(function(item, i) {
-            const typeSelect = item.querySelector('.product-type-select');
-            const qtyInput = item.querySelector('.quote-item-qty');
-            const typeText = (typeSelect && typeSelect.selectedIndex > 0)
-                ? typeSelect.options[typeSelect.selectedIndex].text
-                : 'Article sans type';
-            const qty = qtyInput ? qtyInput.value.trim() : '';
+            let typeText;
+            let qty = '';
+            if (isDirectMode) {
+                const urlInput = item.querySelector('.quote-direct-url');
+                const raw = urlInput ? urlInput.value.trim() : '';
+                typeText = raw || ('Article ' + (i + 1) + ' : à compléter');
+                if (raw.length > 42) {
+                    typeText = raw.slice(0, 39) + '…';
+                }
+            } else {
+                const typeSelect = item.querySelector('.product-type-select');
+                const qtyInput = item.querySelector('.quote-item-qty');
+                typeText = (typeSelect && typeSelect.selectedIndex > 0)
+                    ? typeSelect.options[typeSelect.selectedIndex].text
+                    : ('Article ' + (i + 1) + ' : à compléter');
+                qty = qtyInput ? qtyInput.value.trim() : '';
+            }
             const isFree = i < freeItemsLimit;
 
             const label = document.createElement('span');
@@ -149,7 +164,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 : 'Envoyer ma demande · gratuit';
         }
         if (inlinePayment) {
-            if (extra > 0) {
+            if (extra > 0 && total > 0) {
                 inlinePayment.classList.remove('d-none');
                 if (inlinePaymentTotal) {
                     inlinePaymentTotal.textContent = fmt(total);
@@ -167,7 +182,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
         itemsWrapper.addEventListener('input', function(e) {
-            if (e.target && e.target.classList.contains('quote-item-qty')) {
+            if (e.target && (e.target.classList.contains('quote-item-qty') || e.target.classList.contains('quote-direct-url'))) {
                 updateRecap();
             }
         });
@@ -257,10 +272,16 @@ document.addEventListener('DOMContentLoaded', function() {
             }
 
             if (input.type === 'file') {
-                input.required = true;
+                if (!isDirectMode) {
+                    input.required = true;
+                }
                 input.value = '';
             } else if (input.type === 'select-one') {
                 input.selectedIndex = 0;
+            } else if (input.type === 'radio' || input.type === 'checkbox') {
+                input.checked = input.defaultChecked;
+            } else if (input.classList.contains('quote-variant-qty')) {
+                input.value = '1';
             } else {
                 input.value = '';
             }
@@ -289,6 +310,24 @@ document.addEventListener('DOMContentLoaded', function() {
         const fileInput = clone.querySelector('.form-control-file');
         if (fileInput) {
             initPhotoPreview(fileInput);
+        }
+
+        if (isDirectMode) {
+            const block = clone.querySelector('.quote-direct-variants-block');
+            if (block) {
+                block.dataset.bound = '';
+                block.querySelectorAll('.quote-variant-row').forEach(function(row, rowIndex) {
+                    if (rowIndex > 0) {
+                        row.remove();
+                    }
+                });
+                block.dataset.index = '1';
+            }
+            clone.dataset.directBound = '';
+            const directTitle = clone.querySelector('.quote-direct-item-title');
+            if (directTitle) {
+                directTitle.textContent = 'Article ' + (index + 1);
+            }
         }
 
         initQuoteDescriptionCounters(clone);
@@ -326,6 +365,10 @@ document.addEventListener('DOMContentLoaded', function() {
     function reindexItems() {
         const items = document.querySelectorAll('.quote-item');
         items.forEach(function(item, index) {
+            const directTitle = item.querySelector('.quote-direct-item-title');
+            if (directTitle) {
+                directTitle.textContent = 'Article ' + (index + 1);
+            }
             const inputs = item.querySelectorAll('input, select, textarea');
             inputs.forEach(function(input) {
                 const oldId = input.id;
@@ -365,6 +408,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     updateRemoveButtonsVisibility();
     updateRecap();
+    window.updateQuoteRecap = updateRecap;
 
     // ---- Soumission du formulaire ----
     if (form) {
@@ -376,12 +420,17 @@ document.addEventListener('DOMContentLoaded', function() {
                 return false;
             }
 
-            // Photo obligatoire sur chaque ligne produit (input masqué : validation native peu fiable)
+            // Photo / capture : obligatoire si required (recherche toujours ; direct si lien court)
             const photoInputs = document.querySelectorAll('.quote-item input[type="file"].form-control-file');
             for (const photoInput of photoInputs) {
+                if (!photoInput.required) {
+                    continue;
+                }
                 if (!photoInput.files || photoInput.files.length === 0) {
                     event.preventDefault();
-                    alert('Veuillez ajouter une photo pour chaque produit.');
+                    alert(isDirectMode
+                        ? 'Veuillez ajouter une capture d\'écran pour les liens courts ou codes partagés.'
+                        : 'Veuillez ajouter une photo pour chaque produit.');
                     const label = photoInput.closest('.photo-upload-container')?.querySelector('.upload-label');
                     if (label) {
                         label.scrollIntoView({ behavior: 'smooth', block: 'center' });

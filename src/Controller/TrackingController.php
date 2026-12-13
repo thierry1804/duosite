@@ -585,6 +585,20 @@ class TrackingController extends AbstractController
             throw $this->createNotFoundException('Aucune offre disponible pour ce devis.');
         }
 
+        if ($offer->isExpired()) {
+            if ($this->quoteTrackerService->isTransitionAllowed($quote->getStatus(), 'expired')) {
+                $this->quoteTrackerService->changeStatus(
+                    $quote,
+                    'expired',
+                    'Offre expirée (validité 7 jours dépassée)',
+                    'system'
+                );
+            }
+            $this->addFlash('error', 'Ce devis a expiré. Demandez une nouvelle vérification à l\'équipe.');
+
+            return $this->redirectToRoute('app_tracking_show', ['token' => $token]);
+        }
+
         if (!$this->isCsrfTokenValid('accept'.$offer->getId(), (string) $request->request->get('_token'))) {
             $this->addFlash('error', 'La page a expiré. Rechargez-la puis réessayez.');
 

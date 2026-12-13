@@ -528,6 +528,48 @@
                             <h5 class="mb-0">Produits demandés</h5>
                         </div>
                         <div class="card-body">
+                            {% if quote.requestType is defined and quote.requestType == 'direct' %}
+                                <div class="mb-3"><span class="badge text-bg-info">Commande directe</span></div>
+                                {% for item in quote.items %}
+                                    <div class="border rounded p-3 mb-3">
+                                        <div class="d-flex justify-content-between gap-2 flex-wrap mb-2">
+                                            <div>
+                                                <strong>Article {{ loop.index }}</strong>
+                                                {% if item.productUrl %}
+                                                    <div><a href="{{ item.productUrl }}" target="_blank" rel="noopener noreferrer">{{ item.productUrl }}</a></div>
+                                                {% endif %}
+                                                {% if item.variantName %}<div class="text-muted small">Variante : {{ item.variantName }}</div>{% endif %}
+                                                {% if item.priceCnyClient %}<div class="small">Prix saisi client : {{ item.priceCnyClient }} ¥</div>{% endif %}
+                                                <div class="small">Si indisponible :
+                                                    {% if item.ifUnavailable == 'replace' %}remplacer
+                                                    {% elseif item.ifUnavailable == 'cancel_line' %}annuler la ligne
+                                                    {% else %}me contacter{% endif %}
+                                                </div>
+                                                {% if item.note %}<div class="small mt-1">Note : {{ item.note }}</div>{% endif %}
+                                            </div>
+                                            {% if item.photoFilename %}
+                                                <a href="{{ asset('uploads/quote_photos/' ~ item.photoFilename) }}" target="_blank">
+                                                    <img src="{{ asset('uploads/quote_photos/' ~ item.photoFilename) }}" alt="Capture" style="max-width:120px;max-height:120px;object-fit:cover;">
+                                                </a>
+                                            {% endif %}
+                                        </div>
+                                        {% if item.variants is defined and item.variants|length > 0 %}
+                                            <table class="table table-sm mb-0">
+                                                <thead><tr><th>Couleur</th><th>Taille</th><th>Qté</th></tr></thead>
+                                                <tbody>
+                                                {% for variant in item.variants %}
+                                                    <tr>
+                                                        <td>{{ variant.color ?: '—' }}</td>
+                                                        <td>{{ variant.size ?: '—' }}</td>
+                                                        <td>{{ variant.quantity }}</td>
+                                                    </tr>
+                                                {% endfor %}
+                                                </tbody>
+                                            </table>
+                                        {% endif %}
+                                    </div>
+                                {% endfor %}
+                            {% else %}
                             <div class="table-responsive">
                                 <table class="table table-striped stack">
                                     <thead>
@@ -599,6 +641,7 @@
                                     </tbody>
                                 </table>
                             </div>
+                            {% endif %}
                         </div>
                     </div>
                     
