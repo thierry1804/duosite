@@ -810,7 +810,7 @@
 <div class="v3">
     <div class="head split"><div class="w">
         <div>
-            <div class="crumb"><a href="{{ path('app_home') }}">Accueil</a><span>/</span><a href="{{ path('app_quote') }}">Devis</a><span>/</span>{{ isDirect ? 'Commande directe' : 'Recherche' }}</div>
+            <div class="crumb"><a href="{{ path('app_home') }}">Accueil</a><span>/</span><a href="{{ path('app_quote') }}">Devis</a><span>/</span>{{ (isDirect ? 'Commande directe' : 'Recherche')|tr }}</div>
             <h1>{{ isDirect ? 'Commande directe' : 'Demande de devis' }}</h1>
             <p class="lead">{{ isDirect ? 'Indiquez le lien produit, les variantes et vos préférences. Un seul devis final après vérification.' : 'Veuillez remplir ce formulaire avec les détails de votre projet.' }}</p>
         </div>
@@ -982,7 +982,7 @@
                                 {% set label = (typeVal ?: ('Article ' ~ loop.index ~ ' : à compléter')) ~ (qtyVal ? ' × ' ~ qtyVal : '') %}
                             {% endif %}
                             <div class="quote-recap-line">
-                                <span class="quote-recap-line-label">{{ loop.index }}. {{ label }}</span>
+                                <span class="quote-recap-line-label">{{ loop.index }}. <span>{{ label }}</span></span>
                                 <span class="quote-recap-line-price {{ idx < freeLimit ? 'is-free' : '' }}">{{ idx < freeLimit ? 'gratuit' : (priceAr|number_format(0, ',', ' ') ~ ' Ar') }}</span>
                             </div>
                         {% endfor %}
@@ -1107,8 +1107,8 @@
         return [
             {
                 popover: {
-                    title: "Demande de devis",
-                    description: "Ce guide présente les sections du formulaire : les produits, le mode d'envoi, vos coordonnées et l'envoi de la demande.",
+                    title: __t("Demande de devis"),
+                    description: __t("Ce guide présente les sections du formulaire : les produits, le mode d'envoi, vos coordonnées et l'envoi de la demande."),
                     side: "over",
                     align: "center"
                 }
@@ -1116,48 +1116,48 @@
             {
                 element: "#tour-quote-products-block",
                 popover: {
-                    title: "Produits",
-                    description: "Pour chaque article : photo obligatoire, type, quantité, budget et description. Le récapitulatif à droite se met à jour en temps réel.",
+                    title: __t("Produits"),
+                    description: __t("Pour chaque article : photo obligatoire, type, quantité, budget et description. Le récapitulatif à droite se met à jour en temps réel."),
                     side: "bottom"
                 }
             },
             {
                 element: "#quote-add-item-btn",
                 popover: {
-                    title: "Plusieurs produits",
-                    description: "Utilisez ce bouton pour ajouter un article supplémentaire à votre demande.",
+                    title: __t("Plusieurs produits"),
+                    description: __t("Utilisez ce bouton pour ajouter un article supplémentaire à votre demande."),
                     side: "bottom"
                 }
             },
             {
                 element: "#tour-quote-shipping",
                 popover: {
-                    title: "Choix de l'envoi",
-                    description: "Sélectionnez un ou plusieurs modes d'expédition. Les délais indiqués sont donnés à titre indicatif.",
+                    title: __t("Choix de l'envoi"),
+                    description: __t("Sélectionnez un ou plusieurs modes d'expédition. Les délais indiqués sont donnés à titre indicatif."),
                     side: "left"
                 }
             },
             {
                 element: "#tour-quote-coordinates",
                 popover: {
-                    title: "Vos coordonnées",
-                    description: "Indiquez votre identité et vos moyens de contact pour que notre équipe puisse vous recontacter.",
+                    title: __t("Vos coordonnées"),
+                    description: __t("Indiquez votre identité et vos moyens de contact pour que notre équipe puisse vous recontacter."),
                     side: "left"
                 }
             },
             {
                 element: "#tour-quote-privacy",
                 popover: {
-                    title: "Confidentialité",
-                    description: "Vous devez accepter la politique de confidentialité pour envoyer votre demande.",
+                    title: __t("Confidentialité"),
+                    description: __t("Vous devez accepter la politique de confidentialité pour envoyer votre demande."),
                     side: "top"
                 }
             },
             {
                 element: "#tour-quote-submit",
                 popover: {
-                    title: "Envoyer",
-                    description: "Après validation, notre équipe vous recontacte sous 24 à 72 h avec un devis personnalisé.",
+                    title: __t("Envoyer"),
+                    description: __t("Après validation, notre équipe vous recontacte sous 24 à 72 h avec un devis personnalisé."),
                     side: "top"
                 }
             }
@@ -1182,9 +1182,9 @@
             stageRadius: 8,
             stagePadding: 8,
             popoverClass: "driver-popover-quote",
-            nextBtnText: "Suivant",
-            prevBtnText: "Précédent",
-            doneBtnText: "Terminer",
+            nextBtnText: __t("Suivant"),
+            prevBtnText: __t("Précédent"),
+            doneBtnText: __t("Terminer"),
             progressText: "{{ '{{' }}current{{ '}}' }} / {{ '{{' }}total{{ '}}' }}",
             steps: buildQuoteTourSteps(),
             onDestroyed: function() {

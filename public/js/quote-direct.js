@@ -49,7 +49,7 @@ document.addEventListener('DOMContentLoaded', function() {
             fileInput.required = needShot;
         }
         if (label) {
-            label.textContent = needShot ? '(obligatoire)' : '(recommandée)';
+            label.textContent = __t(needShot ? '(obligatoire)' : '(recommandée)');
         }
         if (hint) {
             hint.hidden = !raw.trim() || isKnownPlatform(raw);
@@ -125,7 +125,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (!btn) return;
             const rows = block.querySelectorAll('.quote-variant-row');
             if (rows.length <= 1) {
-                alert('Au moins une variante est requise.');
+                alert(__t('Au moins une variante est requise.'));
                 return;
             }
             const row = btn.closest('.quote-variant-row');
@@ -157,22 +157,22 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!estimateMga) return;
         const goods = computeGoodsCny();
         if (!rate || isNaN(rate)) {
-            estimateMga.textContent = 'Estimation indisponible';
+            estimateMga.textContent = __t('Estimation indisponible');
             if (estimateMeta) {
-                estimateMeta.textContent = 'Taux de change temporairement indisponible. Vous pouvez quand même envoyer la demande.';
+                estimateMeta.textContent = __t('Taux de change temporairement indisponible. Vous pouvez quand même envoyer la demande.');
             }
             return;
         }
         if (goods <= 0) {
             estimateMga.textContent = '—';
             if (estimateMeta) {
-                estimateMeta.textContent = 'Saisissez un prix en yuans et des quantités pour estimer. Commission et transport à valider.';
+                estimateMeta.textContent = __t('Saisissez un prix en yuans et des quantités pour estimer. Commission et transport à valider.');
             }
             return;
         }
         estimateMga.textContent = '≈ ' + fmtMga(goods * rate) + ' (marchandises)';
         if (estimateMeta) {
-            estimateMeta.textContent = 'Taux indicatif ¥→Ar : ' + rate.toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + '. Commission et transport exclus.';
+            estimateMeta.textContent = __t('Taux indicatif ¥→Ar : {1}. Commission et transport exclus.').replace('{1}', rate.toLocaleString('fr-FR', { maximumFractionDigits: 2 }));
         }
     }
 

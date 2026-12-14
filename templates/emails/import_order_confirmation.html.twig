@@ -12,7 +12,7 @@
     </style>
 </head>
 <body>
-    <p>Bonjour {{ order.fullName }},</p>
+    <p>Bonjour {{ order.fullName|keep }},</p>
     <p>Votre commande a été enregistrée avec succès.</p>
     <div class="details">
         <p><strong>Numéro de commande :</strong> {{ order.orderNumber }}</p>
@@ -20,13 +20,13 @@
             <p><strong>Produits :</strong></p>
             <ul>
                 {% for item in order.items %}
-                    <li>{{ item.productName }} — {{ item.productPrice }} MGA × {{ item.quantity }} — {{ item.color }}</li>
+                    <li>{{ item.productName|keep }} — {{ item.productPrice }} MGA × {{ item.quantity }} — {{ item.color|keep }}</li>
                 {% endfor %}
             </ul>
         {% else %}
-            <p><strong>Produit :</strong> {{ order.productName }} — {{ order.productPrice }} MGA — {{ order.color }}</p>
+            <p><strong>Produit :</strong> {{ order.productName|keep }} — {{ order.productPrice }} MGA — {{ order.color|keep }}</p>
         {% endif %}
-        <p><strong>Type d'envoi :</strong> {{ shipping_mode_label(order.shippingType) }}</p>
+        <p><strong>Type d'envoi :</strong> {{ shipping_mode_label(order.shippingType)|tr }}</p>
     </div>
     <p>Nous vous informerons dès que votre marchandise quittera la Chine. Vous pourrez suivre l'évolution de votre commande sur notre site.</p>
     <p><a href="{{ trackingUrl }}" class="tracking-link">Suivre ma commande</a></p>

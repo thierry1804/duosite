@@ -59,7 +59,7 @@
         </div>
 
         <div class="content">
-            <p>Bonjour {{ quote.firstName }},</p>
+            <p>Bonjour {{ quote.firstName|keep }},</p>
             
             <p>Nous avons le plaisir de vous faire parvenir votre devis détaillé en réponse à votre demande.</p>
             
@@ -67,7 +67,7 @@
 
             <h3>Détails de l'offre :</h3>
             <ul>
-                <li><strong>Titre :</strong> {{ offer.title }}</li>
+                <li><strong>Titre :</strong> <span translate="no">{{ offer.title }}</span></li>
                 <li><strong>Statut :</strong> <span class="status status-sent">Envoyé</span></li>
                 <li><strong>Date :</strong> {{ offer.createdAt|date('d/m/Y') }}</li>
             </ul>
@@ -75,7 +75,7 @@
             {% if offer.description %}
             <div style="margin: 20px 0; padding: 15px; background: #fff; border-radius: 5px;">
                 <h4>Description de l'offre :</h4>
-                <p>{{ offer.description|nl2br }}</p>
+                <p><span translate="no">{{ offer.description|nl2br }}</span></p>
             </div>
             {% endif %}
 

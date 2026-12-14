@@ -1,3 +1,4 @@
+function translate(s) { return window.__t ? window.__t(s) : s; }
 (function () {
     'use strict';
 
@@ -38,8 +39,8 @@
         if (icon) {
             icon.className = visible ? 'fas fa-eye-slash' : 'fas fa-eye';
         }
-        button.setAttribute('aria-label', visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
-        button.setAttribute('title', visible ? 'Masquer' : 'Afficher');
+        button.setAttribute('aria-label', visible ? translate('Masquer le mot de passe') : translate('Afficher le mot de passe'));
+        button.setAttribute('title', visible ? translate('Masquer') : translate('Afficher'));
     }
 
     function enhanceInput(input) {
@@ -57,8 +58,8 @@
         var button = document.createElement('button');
         button.type = 'button';
         button.className = 'btn btn-link password-toggle-btn';
-        button.setAttribute('aria-label', 'Afficher le mot de passe');
-        button.setAttribute('title', 'Afficher');
+        button.setAttribute('aria-label', translate('Afficher le mot de passe'));
+        button.setAttribute('title', translate('Afficher'));
         button.innerHTML = '<i class="fas fa-eye" aria-hidden="true"></i>';
         button.addEventListener('click', function () {
             setToggleState(input, button, input.type === 'password');
@@ -110,15 +111,15 @@
         if (/[^A-Za-z0-9]/.test(value)) score += 1;
 
         if (score <= 2) {
-            return { score: score, percent: 25, label: 'Faible', level: 'weak' };
+            return { score: score, percent: 25, label: translate('Faible'), level: 'weak' };
         }
         if (score <= 4) {
-            return { score: score, percent: 50, label: 'Moyen', level: 'fair' };
+            return { score: score, percent: 50, label: translate('Moyen'), level: 'fair' };
         }
         if (score <= 6) {
-            return { score: score, percent: 75, label: 'Fort', level: 'good' };
+            return { score: score, percent: 75, label: translate('Fort'), level: 'good' };
         }
-        return { score: score, percent: 100, label: 'Très fort', level: 'strong' };
+        return { score: score, percent: 100, label: translate('Très fort'), level: 'strong' };
     }
 
     function insertAfter(reference, node) {
@@ -171,9 +172,9 @@
         button.type = 'button';
         button.className = 'btn btn-link btn-sm password-generate-btn';
         button.setAttribute('data-password-generate', '1');
-        button.innerHTML = '<i class="fas fa-key me-1" aria-hidden="true"></i>Générer';
-        button.setAttribute('title', 'Générer un mot de passe fort');
-        button.setAttribute('aria-label', 'Générer un mot de passe fort');
+        button.innerHTML = '<i class="fas fa-key me-1" aria-hidden="true"></i>' + translate('Générer');
+        button.setAttribute('title', translate('Générer un mot de passe fort'));
+        button.setAttribute('aria-label', translate('Générer un mot de passe fort'));
 
         var hint = document.createElement('div');
         hint.className = 'form-text password-generate-hint d-none';
@@ -232,7 +233,7 @@
                 }
             });
             updateStrengthMeter(meter, password);
-            hint.textContent = 'Mot de passe généré et affiché. Copiez-le avant de continuer.';
+            hint.textContent = translate('Mot de passe généré et affiché. Copiez-le avant de continuer.');
             hint.classList.remove('d-none');
         });
     }

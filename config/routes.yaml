@@ -1,16 +1,21 @@
+# Le français garde ses adresses, le malgache est préfixé par /mg.
+# Toute règle d'accès par chemin (security.yaml) doit accepter ce préfixe.
 controllers:
     resource:
         path: ../src/Controller/
         namespace: App\Controller
     type: attribute
+    prefix: { fr: '', mg: '/mg' }
+    trailing_slash_on_root: false
 
 admin_import:
     resource:
         path: ../src/Controller/Admin/
         namespace: App\Controller\Admin
     type: attribute
+    prefix: { fr: '', mg: '/mg' }
 
 app_user_register:
-    path: /register
+    path: { fr: /register, mg: /mg/register }
     controller: App\Controller\UserController::register
     methods: [GET, POST]

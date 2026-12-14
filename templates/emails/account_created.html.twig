@@ -56,7 +56,7 @@
             <h1>Bienvenue chez Duo Import MDG</h1>
         </div>
         <div class="content">
-            <p>Bonjour {{ user.firstName }} {{ user.lastName }},</p>
+            <p>Bonjour {{ user.firstName|keep }} {{ user.lastName|keep }},</p>
             
             <p>Nous vous remercions pour votre demande de devis. Un compte a été automatiquement créé pour vous sur notre plateforme, ce qui vous permettra de suivre l'état de vos demandes de devis et d'en créer de nouvelles facilement.</p>
             
@@ -64,7 +64,7 @@
             
             <div class="credentials">
                 <p><strong>Email :</strong> {{ user.email }}</p>
-                <p><strong>Mot de passe :</strong> {{ password }}</p>
+                <p><strong>Mot de passe :</strong> {{ password|keep }}</p>
             </div>
             
             <p>Nous vous recommandons de changer votre mot de passe dès votre première connexion.</p>

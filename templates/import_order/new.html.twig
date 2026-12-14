@@ -185,9 +185,9 @@
         function updatePaymentMethodHint() {
             if (!paymentMethodHint || !paymentMethodSelect) return;
             if (paymentMethodSelect.value === 'cash') {
-                paymentMethodHint.textContent = 'Vous réglerez en espèces dans notre local lors du retrait.';
+                paymentMethodHint.textContent = __t('Vous réglerez en espèces dans notre local lors du retrait.');
             } else {
-                paymentMethodHint.textContent = 'Après validation, vous serez redirigé vers une page de paiement sécurisée pour régler en ligne.';
+                paymentMethodHint.textContent = __t('Après validation, vous serez redirigé vers une page de paiement sécurisée pour régler en ligne.');
             }
         }
         if (paymentMethodSelect) {
@@ -525,7 +525,7 @@
             var n = container.querySelectorAll('.item-row').length;
             if (countEl) countEl.textContent = n + ' article' + (n > 1 ? 's' : '') + ' dans la commande';
             if (totalEl) totalEl.textContent = fmtMga(total) + ' MGA';
-            if (piecesEl) piecesEl.textContent = pieces + ' pièce' + (pieces > 1 ? 's' : '');
+            if (piecesEl) piecesEl.textContent = __t(pieces > 1 ? '{1} pièces' : '{1} pièce').replace('{1}', pieces);
         }
 
         // Modifier le code d'un produit déjà vérifié invalide la ligne
@@ -533,7 +533,7 @@
             row.classList.remove('is-verified');
             row.removeAttribute('data-hash-price');
             var btn = row.querySelector('.btn-verify-product');
-            if (btn) { btn.classList.remove('is-verified'); btn.disabled = false; btn.textContent = 'Vérifier'; }
+            if (btn) { btn.classList.remove('is-verified'); btn.disabled = false; btn.textContent = __t('Vérifier'); }
             var priceEl = row.querySelector('.item-unit-price');
             if (priceEl) { priceEl.dataset.unitPrice = ''; priceEl.textContent = ''; }
             var nameEl = row.querySelector('.item-name');
@@ -565,7 +565,7 @@
             if (!codeInput) return;
             var code = (codeInput.value || '').trim();
             if (!code) {
-                if (errEl) { errEl.style.display = 'block'; errEl.textContent = 'Veuillez entrer un code.'; }
+                if (errEl) { errEl.style.display = 'block'; errEl.textContent = __t('Veuillez entrer un code.'); }
                 return;
             }
             if (errEl) errEl.style.display = 'none';
@@ -575,7 +575,7 @@
             if (btn) {
                 btn.disabled = true; btn.classList.add('is-loading');
                 if (!btn.dataset.labelDefault) btn.dataset.labelDefault = btn.textContent;
-                btn.textContent = 'Vérification…';
+                btn.textContent = __t('Vérification…');
             }
             fetch(apiProductBase + encodeURIComponent(code))
                 .then(function(r) { return r.ok ? r.json() : Promise.reject(); })
@@ -610,18 +610,18 @@
                         }
                     }
                     buildColorOptions(row, data.availableColors || []);
-                    if (btn) { btn.textContent = 'Vérifié'; btn.classList.add('is-verified'); btn.classList.remove('is-loading'); btn.removeAttribute('disabled'); }
+                    if (btn) { btn.textContent = __t('Vérifié'); btn.classList.add('is-verified'); btn.classList.remove('is-loading'); btn.removeAttribute('disabled'); }
                     updateSubtotalsAndTotal();
                 })
                 .catch(function() {
                     row.classList.remove('is-verified');
                     if (photoWrap) { photoWrap.classList.remove('is-loading-photo'); photoWrap.classList.add('no-image'); }
-                    if (errEl) { errEl.style.display = 'block'; errEl.textContent = 'Code invalide ou service indisponible.'; }
+                    if (errEl) { errEl.style.display = 'block'; errEl.textContent = __t('Code invalide ou service indisponible.'); }
                 })
                 .finally(function() {
                     if (btn && !btn.classList.contains('is-verified')) {
                         btn.disabled = false; btn.classList.remove('is-loading');
-                        btn.textContent = btn.dataset.labelDefault || 'Vérifier';
+                        btn.textContent = btn.dataset.labelDefault || __t('Vérifier');
                     }
                 });
         }
@@ -704,7 +704,7 @@
                 var wrapper = document.createElement('article');
                 wrapper.className = 'item-row';
                 wrapper.setAttribute('data-index', count);
-                wrapper.setAttribute('aria-label', 'Ligne produit');
+                wrapper.setAttribute('aria-label', __t('Ligne produit'));
                 wrapper.innerHTML = '<button type="button" class="btn-remove-item remove-item" aria-label="Retirer cette ligne"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5h11M5.5 4.5V3a1 1 0 011-1h3a1 1 0 011 1v1.5m1.5 0v8a1.5 1.5 0 01-1.5 1.5h-5A1.5 1.5 0 014 12.5v-8h8z"/><path d="M6.5 7v4M9.5 7v4"/></svg></button><div class="item-row-inner">' + proto + '</div>';
                 container.appendChild(wrapper);
                 updateSubtotalsAndTotal();
@@ -734,8 +734,8 @@
             return [
                 {
                     popover: {
-                        title: "Commande en ligne",
-                        description: "Ce guide présente les zones du formulaire : produits, livraison, paiement, envoi et validation.",
+                        title: __t("Commande en ligne"),
+                        description: __t("Ce guide présente les zones du formulaire : produits, livraison, paiement, envoi et validation."),
                         side: "over",
                         align: "center"
                     }
@@ -743,56 +743,56 @@
                 {
                     element: "#tour-products-panel",
                     popover: {
-                        title: "Produits",
-                        description: "Indiquez le code de chaque article (ex. C001), cliquez sur « Vérifier » pour charger le détail, choisissez la couleur et la quantité. Le total estimé se met à jour automatiquement.",
+                        title: __t("Produits"),
+                        description: __t("Indiquez le code de chaque article (ex. C001), cliquez sur « Vérifier » pour charger le détail, choisissez la couleur et la quantité. Le total estimé se met à jour automatiquement."),
                         side: "bottom"
                     }
                 },
                 {
                     element: "#add-item-btn",
                     popover: {
-                        title: "Plusieurs articles",
-                        description: "Utilisez ce bouton pour ajouter une ligne produit supplémentaire à votre commande.",
+                        title: __t("Plusieurs articles"),
+                        description: __t("Utilisez ce bouton pour ajouter une ligne produit supplémentaire à votre commande."),
                         side: "bottom"
                     }
                 },
                 {
                     element: "#tour-delivery-section",
                     popover: {
-                        title: "Livraison",
-                        description: "Renseignez vos coordonnées et l'adresse où vous souhaitez recevoir la marchandise.",
+                        title: __t("Livraison"),
+                        description: __t("Renseignez vos coordonnées et l'adresse où vous souhaitez recevoir la marchandise."),
                         side: "top"
                     }
                 },
                 {
                     element: "#tour-payment-section",
                     popover: {
-                        title: "Paiement",
-                        description: "Choisissez votre mode de paiement. Pour MVola, Orange Money ou Airtel Money, vous serez redirigé vers une page sécurisée pour payer en ligne après validation.",
+                        title: __t("Paiement"),
+                        description: __t("Choisissez votre mode de paiement. Pour MVola, Orange Money ou Airtel Money, vous serez redirigé vers une page sécurisée pour payer en ligne après validation."),
                         side: "top"
                     }
                 },
                 {
                     element: "#tour-shipping-section",
                     popover: {
-                        title: "Type d'envoi",
-                        description: "Sélectionnez le mode d'expédition selon le délai qui vous convient.",
+                        title: __t("Type d'envoi"),
+                        description: __t("Sélectionnez le mode d'expédition selon le délai qui vous convient."),
                         side: "top"
                     }
                 },
                 {
                     element: "#tour-cgv-box",
                     popover: {
-                        title: "Conditions de vente",
-                        description: "Vous devez accepter les conditions générales de vente pour valider la commande.",
+                        title: __t("Conditions de vente"),
+                        description: __t("Vous devez accepter les conditions générales de vente pour valider la commande."),
                         side: "left"
                     }
                 },
                 {
                     element: "#tour-submit-section",
                     popover: {
-                        title: "Valider",
-                        description: "Une fois tout complété, envoyez votre commande. Vous recevrez un e-mail de confirmation avec un lien de suivi.",
+                        title: __t("Valider"),
+                        description: __t("Une fois tout complété, envoyez votre commande. Vous recevrez un e-mail de confirmation avec un lien de suivi."),
                         side: "top"
                     }
                 }
@@ -817,9 +817,9 @@
                 stageRadius: 8,
                 stagePadding: 8,
                 popoverClass: "driver-popover-duo",
-                nextBtnText: "Suivant",
-                prevBtnText: "Précédent",
-                doneBtnText: "Terminer",
+                nextBtnText: __t("Suivant"),
+                prevBtnText: __t("Précédent"),
+                doneBtnText: __t("Terminer"),
                 progressText: "{{ '{{' }}current{{ '}}' }} / {{ '{{' }}total{{ '}}' }}",
                 steps: buildTourSteps(),
                 onDestroyed: function() {

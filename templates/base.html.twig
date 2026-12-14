@@ -2,9 +2,16 @@
 {% set is_v3 = block('main_class') is defined and block('main_class')|trim == 'v3' %}
 {% set route = app.request.get('_route') %}
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ app.request.locale }}" data-i18n-front>
     <head>
         <meta charset="UTF-8">
+        <script>window.__t = function (s) { return (window.I18N && window.I18N[s]) || s; };</script>
+        {% set route_params = app.request.attributes.get('_route_params', {})|filter((v, k) => k not in ['_locale', '_canonical_route'])|merge(app.request.query.all) %}
+        {% if route %}
+            {% for code in ['fr', 'mg'] %}
+                <link rel="alternate" hreflang="{{ code }}" href="{{ url(route, route_params|merge({_locale: code})) }}">
+            {% endfor %}
+        {% endif %}
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <meta name="robots" content="index, follow">
         <meta name="description" content="{% block meta_description %}Duo Import MDG - Votre partenaire de confiance pour l'importation de produits depuis la Chine. Nous vous accompagnons dans toutes les étapes de votre projet d'importation.{% endblock %}">
@@ -29,6 +36,7 @@
         {% block stylesheets %}{% endblock %}
 
         <link rel="stylesheet" href="{{ asset('css/site.css') }}?v=20261213logo2">
+        <link rel="stylesheet" href="{{ asset('css/i18n.css') }}?v=3">
         {% if not is_v3 %}
             <link rel="stylesheet" href="{{ asset('css/site-legacy.css') }}?v=20261213p">
         {% endif %}
@@ -62,6 +70,9 @@
                         <a href="{{ path(item.route) }}"{% if route == item.route %} aria-current="page"{% endif %}>{{ item.label }}</a>
                     {% endfor %}
                     <a class="only-menu" href="{{ path('app_import_order_new') }}">Passer commande</a>
+                    {# Sur téléphone, l'en-tête n'a pas la place pour le sélecteur : la langue se change ici #}
+                    {% set other = app.request.locale == 'mg' ? 'fr' : 'mg' %}
+                    <a class="only-menu lang-menu" translate="no" hreflang="{{ other }}" lang="{{ other }}" href="{{ route ? path(route, route_params|merge({_locale: other})) : path('app_home', {_locale: other}) }}">{{ other == 'mg' ? 'Malagasy' : 'Français' }}</a>
                     {% if app.user %}
                         <a class="only-menu" href="{{ path('app_user_profile') }}">Mon profil</a>
                         <a class="only-menu" href="{{ path('app_user_quotes') }}">Mes devis</a>
@@ -74,10 +85,15 @@
                     {% endif %}
                 </nav>
                 <div class="acts">
+                    <span class="lang" translate="no">
+                        {% for code, name in {fr: 'Français', mg: 'Malagasy'} %}
+                            <a href="{{ route ? path(route, route_params|merge({_locale: code})) : path('app_home', {_locale: code}) }}" hreflang="{{ code }}" lang="{{ code }}" title="{{ name }}"{% if app.request.locale == code %} aria-current="true"{% endif %}>{{ code|upper }}</a>
+                        {% endfor %}
+                    </span>
                     {% if app.user %}
                         <div class="dropdown account">
                             <a class="btn sm login dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                <i data-lucide="user" aria-hidden="true"></i>{{ app.user.firstName }}
+                                <i data-lucide="user" aria-hidden="true"></i>{{ app.user.firstName|keep }}
                             </a>
                             <ul class="dropdown-menu dropdown-menu-end">
                                 <li><a class="dropdown-item" href="{{ path('app_user_profile') }}">Mon profil</a></li>
@@ -133,7 +149,7 @@
                     {% if site_contact.socialLinks|length %}
                         <div class="social">
                             {% for link in site_contact.socialLinks %}
-                                <a href="{{ link.url }}" target="_blank" rel="noopener noreferrer" aria-label="Suivez-nous sur {{ link.network }}"><i class="fab fa-{{ site_contact.socialIconClass(link.network) }}" aria-hidden="true"></i></a>
+                                <a href="{{ link.url }}" target="_blank" rel="noopener noreferrer" aria-label="Suivez-nous sur {{ link.network|keep }}"><i class="fab fa-{{ site_contact.socialIconClass(link.network) }}" aria-hidden="true"></i></a>
                             {% endfor %}
                         </div>
                     {% endif %}
@@ -169,7 +185,7 @@
                             <li><i data-lucide="phone" aria-hidden="true"></i><a href="{{ site_contact.toTelHref(phone.number) }}">{{ phone.number }}</a></li>
                         {% endfor %}
                         <li><i data-lucide="mail" aria-hidden="true"></i><a href="mailto:{{ site_contact.settings.email }}">{{ site_contact.settings.email }}</a></li>
-                        <li><i data-lucide="clock" aria-hidden="true"></i><span>{{ site_contact.formatFooterHoursLines()|join('<br>')|raw }}</span></li>
+                        <li><i data-lucide="clock" aria-hidden="true"></i><span>{% for line in site_contact.formatFooterHoursLines() %}<span class="d-block">{{ line|raw }}</span>{% endfor %}</span></li>
                     </ul>
                 </div>
                 <div class="legal">© {{ "now"|date("Y") }} Duo Import MDG · <a href="{{ path('app_cgv') }}">CGV</a> · <a href="{{ path('app_privacy_policy') }}">Politique de confidentialité</a></div>
@@ -191,7 +207,7 @@
         {% if not is_v3 %}
             <script src="{{ asset('js/parallax.min.js') }}" defer></script>
         {% else %}
-            <script src="{{ asset('js/site-illus.js') }}?v=20261213p" defer></script>
+            <script src="{{ asset('js/site-illus.js') }}?v=i18n1" defer></script>
         {% endif %}
         <script src="{{ asset('js/site.js') }}?v=20261213p" defer></script>
         {% block javascripts %}{% endblock %}
@@ -219,6 +235,10 @@
                 }
             });
         </script>
+        {% if is_granted('ROLE_ADMIN') %}
+            <div id="i18nBar" translate="no" data-save="{{ path('app_admin_translation_save', {_locale: 'fr'}) }}" data-list="{{ path('app_admin_translations', {_locale: 'fr'}) }}" data-token="{{ csrf_token('i18n') }}"></div>
+            <script src="{{ asset('js/i18n-edit.js') }}?v=1" defer></script>
+        {% endif %}
         {% if app.environment == 'dev' %}{{ render(controller('web_profiler.controller.profiler::toolbarAction')) }}{% endif %}
     </body>
 </html>

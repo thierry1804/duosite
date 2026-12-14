@@ -41,7 +41,7 @@
                 <span class="act-ico"><i data-lucide="smartphone"></i></span>
                 <div>
                     <h2>Payer {{ order.totalAmount|number_format(0, ',', ' ') }} MGA</h2>
-                    <p>Paiement par {{ order.paymentMethodLabel }} sur une page sécurisée.</p>
+                    <p>Paiement par {{ order.paymentMethodLabel|tr }} sur une page sécurisée.</p>
                     <div class="acts"><a class="btn primary lg" href="{{ path('app_import_order_pay', { token: order.trackingToken }) }}">Payer maintenant <i data-lucide="arrow-right"></i></a></div>
                 </div>
             </section>
@@ -82,7 +82,7 @@
 <script>
 document.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
     const t = b.querySelector('span'), old = t.textContent;
-    try { await navigator.clipboard.writeText(b.dataset.copy); t.textContent = 'Copié'; } catch { t.textContent = 'Copie impossible'; }
+    try { await navigator.clipboard.writeText(b.dataset.copy); t.textContent = __t('Copié'); } catch { t.textContent = __t('Copie impossible'); }
     setTimeout(() => t.textContent = old, 1800);
 });
 </script>

@@ -1,0 +1,86 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Traductions - Administration{% endblock %}
+
+{% block breadcrumb %}
+    <li><span class="dropdown-item disabled" aria-current="page">Traductions</span></li>
+{% endblock %}
+
+{% block body %}
+    <div class="page-toolbar">
+        <h1>Traductions</h1>
+        <form method="get" class="d-flex gap-2 me-auto flex-wrap">
+            <input type="search" name="q" value="{{ q }}" class="form-control form-control-sm" style="width:260px" placeholder="Chercher un texte" aria-label="Chercher un texte">
+            <select name="filter" class="form-select form-select-sm w-auto" aria-label="Filtre" onchange="this.form.submit()">
+                <option value="">Tous les textes</option>
+                <option value="missing"{{ filter == 'missing' ? ' selected' }}>Malgache manquant</option>
+                <option value="edited"{{ filter == 'edited' ? ' selected' }}>Corrigés à la main</option>
+            </select>
+            <button type="submit" class="btn btn-sm btn-primary">Chercher</button>
+        </form>
+        <a class="btn btn-sm btn-outline-secondary" href="{{ path('app_home', {_locale: 'mg'}) }}">Corriger dans le site</a>
+    </div>
+
+    <p class="text-muted small">{{ total }} texte(s). Les repères <code>{1}</code> (nombre, nom…) et <code>&lt;1&gt;…&lt;/1&gt;</code> (gras, lien…) sont à conserver ; leur place peut changer.</p>
+
+    <div class="admin-card">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0" id="i18nTable" data-save="{{ path('app_admin_translation_save') }}" data-token="{{ csrf_token('i18n') }}">
+                <thead><tr><th style="width:24%">Texte d’origine</th><th style="width:34%">Français</th><th style="width:34%">Malagasy</th><th></th></tr></thead>
+                <tbody>
+                {% for row in rows %}
+                    <tr data-source="{{ row.source }}">
+                        <td class="small text-muted">{{ row.source }}</td>
+                        <td><textarea class="form-control form-control-sm" data-locale="fr" rows="2" aria-label="Français">{{ row.fr }}</textarea></td>
+                        <td><textarea class="form-control form-control-sm{{ row.mg ? '' : ' border-warning' }}" data-locale="mg" rows="2" aria-label="Malagasy">{{ row.mg }}</textarea></td>
+                        <td class="text-nowrap text-end">
+                            <button type="button" class="btn btn-sm btn-primary" data-act="save">Enregistrer</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" data-act="revert"{{ row.edited ? '' : ' hidden' }}>Original</button>
+                            <div class="small" role="status"></div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="4" class="text-center text-muted py-4">Aucun texte trouvé.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% if pages > 1 %}
+        <nav class="d-flex gap-2 align-items-center justify-content-center mt-3" aria-label="Pages">
+            <a class="btn btn-sm btn-outline-secondary{{ page == 1 ? ' disabled' }}" href="{{ path('app_admin_translations', {q: q, filter: filter, page: page - 1}) }}">Précédent</a>
+            <span class="small">{{ page }} / {{ pages }}</span>
+            <a class="btn btn-sm btn-outline-secondary{{ page == pages ? ' disabled' }}" href="{{ path('app_admin_translations', {q: q, filter: filter, page: page + 1}) }}">Suivant</a>
+        </nav>
+    {% endif %}
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+    document.getElementById('i18nTable').addEventListener('click', async e => {
+        const button = e.target.closest('[data-act]');
+        if (!button) return;
+        const table = e.currentTarget, row = button.closest('tr'), status = row.querySelector('[role=status]');
+        const fields = [...row.querySelectorAll('[data-locale]')];
+        const body = { source: row.dataset.source };
+        if (button.dataset.act === 'revert') body.revert = true;
+        else fields.forEach(f => body[f.dataset.locale] = f.value);
+        button.disabled = true;
+        try {
+            const response = await fetch(table.dataset.save, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': table.dataset.token }, body: JSON.stringify(body) });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error);
+            fields.forEach(f => f.value = data[f.dataset.locale]);
+            row.querySelector('[data-act=revert]').hidden = button.dataset.act === 'revert';
+            status.className = 'small text-success';
+            status.textContent = 'Enregistré';
+        } catch (error) {
+            status.className = 'small text-danger';
+            status.textContent = error.message || 'Enregistrement impossible.';
+        }
+        button.disabled = false;
+    });
+    </script>
+{% endblock %}

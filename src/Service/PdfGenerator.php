@@ -5,6 +5,8 @@ namespace App\Service;
 use App\Entity\LegalPage;
 use App\Entity\ProductProposal;
 use App\Entity\QuoteOffer;
+use App\I18n\ClientLocaleStore;
+use App\I18n\PageTranslator;
 use App\Repository\LegalPageRepository;
 use Dompdf\Dompdf;
 use Dompdf\Options;
@@ -20,7 +22,9 @@ class PdfGenerator
     public function __construct(
         Environment $twig,
         KernelInterface $kernel,
-        LegalPageRepository $legalPageRepository
+        LegalPageRepository $legalPageRepository,
+        private readonly PageTranslator $translator,
+        private readonly ClientLocaleStore $clientLocales
     ) {
         $this->twig = $twig;
         $this->publicDir = $kernel->getProjectDir() . DIRECTORY_SEPARATOR . 'public';
@@ -81,6 +85,9 @@ class PdfGenerator
             'cgv_title' => $cgvPage?->getTitle() ?? 'CONDITIONS GÉNÉRALES DE VENTE',
             'selected_quantities' => $quantities,
         ]);
+
+        // Dans la langue du client (retire aussi les repères |keep en français)
+        $html = $this->translator->html($html, $this->clientLocales->get($offer->getQuote()->getEmail()));
 
         $dompdf->loadHtml($html);
         $dompdf->render();

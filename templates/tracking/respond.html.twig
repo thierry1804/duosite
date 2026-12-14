@@ -216,13 +216,13 @@
                 <div class="card-body">
                     <div class="row">
                         <div class="col-md-6">
-                            <p><strong>Client :</strong> {{ quote.fullName }}</p>
+                            <p><strong>Client :</strong> {{ quote.fullName|keep }}</p>
                             <p><strong>Email :</strong> {{ quote.email }}</p>
                         </div>
                         <div class="col-md-6">
-                            <p><strong>Téléphone :</strong> {{ quote.phone }}</p>
+                            <p><strong>Téléphone :</strong> {{ quote.phone|keep }}</p>
                             {% if quote.company %}
-                                <p><strong>Entreprise :</strong> {{ quote.company }}</p>
+                                <p><strong>Entreprise :</strong> {{ quote.company|keep }}</p>
                             {% endif %}
                         </div>
                     </div>
@@ -515,7 +515,7 @@
                     const amountEl = line.querySelector('.offer-line-amount');
                     line.classList.toggle('opacity-50', !checked);
                     if (!checked) {
-                        amountEl.textContent = 'Non incluse';
+                        amountEl.textContent = __t('Non incluse');
                         return;
                     }
                     if (Number.isFinite(rate) && rate > 0 && Number.isFinite(unitRmb)) {
@@ -563,7 +563,7 @@
             if (pdfButton && acceptForm) {
                 pdfButton.addEventListener('click', function() {
                     if (selectedCount() === 0) {
-                        window.alert('Sélectionnez au moins une ligne.');
+                        window.alert(__t('Sélectionnez au moins une ligne.'));
                         return;
                     }
                     syncQuantities();
@@ -589,7 +589,7 @@
                         link.click();
                         URL.revokeObjectURL(url);
                     }).catch(function() {
-                        window.alert('Le PDF n\'a pas pu être généré.');
+                        window.alert(__t('Le PDF n\'a pas pu être généré.'));
                     }).finally(function() {
                         pdfButton.disabled = false;
                     });
@@ -601,11 +601,11 @@
                     syncQuantities();
                     if (selectedCount() === 0) {
                         event.preventDefault();
-                        window.alert('Sélectionnez au moins une ligne.');
+                        window.alert(__t('Sélectionnez au moins une ligne.'));
                         return;
                     }
                     const total = totalEls.length ? totalEls[0].textContent : '';
-                    if (!window.confirm('Accepter cette offre pour ' + total + ' ? Les quantités et les lignes choisies seront enregistrées. Cette action est définitive.')) {
+                    if (!window.confirm(__t('Accepter cette offre pour {1} ? Les quantités et les lignes choisies seront enregistrées. Cette action est définitive.').replace('{1}', total))) {
                         event.preventDefault();
                         return;
                     }

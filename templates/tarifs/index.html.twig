@@ -28,7 +28,7 @@
       <div class="custom-h"><h3><i data-lucide="truck"></i>Véhicules, machines, recherche avec déplacement</h3><span>Sur mesure</span></div>
       <ol><li>Vous précisez le produit</li><li>Nous confirmons le tarif</li><li>Vous payez par Mobile Money</li><li>Nous traitons le devis</li></ol>
     </div>
-    <div class="note"><i data-lucide="smartphone"></i><p>Motif à indiquer : <b>Devis</b>. Numéros : {% for phone in site_contact.phones %}{% if phone.label %}{{ phone.label }} {% endif %}<b>{{ phone.number }}</b>{% if not loop.last %}, {% endif %}{% endfor %}. Frais de retrait à votre charge.</p></div>
+    <div class="note"><i data-lucide="smartphone"></i><p><span>Motif à indiquer : <b>Devis</b>.</span> <span>Numéros :</span> <span translate="no">{% for phone in site_contact.phones %}{% if phone.label %}{{ phone.label }} {% endif %}<b>{{ phone.number }}</b>{% if not loop.last %}, {% endif %}{% endfor %}.</span> <span>Frais de retrait à votre charge.</span></p></div>
   </div>
 </div></section>
 
@@ -74,7 +74,7 @@
       {% endfor %}
     </div>
     <p class="small muted">Barres à l'échelle du délai.</p>
-    <div class="note wait"><i data-lucide="triangle-alert"></i><p>{% if usd %}Les tarifs en dollars ({{ usd|join(', ') }}) sont convertis au taux du jour d'arrivée. {% endif %}Tarifs non négociables et susceptibles de changer : validez votre devis rapidement.</p></div>
+    <div class="note wait"><i data-lucide="triangle-alert"></i><p>{% if usd %}Les tarifs en dollars ({{ usd|join(', ')|tr }}) sont convertis au taux du jour d'arrivée. {% endif %}Tarifs non négociables et susceptibles de changer : validez votre devis rapidement.</p></div>
     <div class="acts"><a class="btn primary" href="{{ path('app_quote') }}">Demander un devis</a><a class="btn" href="{{ path('app_cgv') }}"><i data-lucide="scroll-text"></i>Lire les CGV</a></div>
   </div>
 </div></section>
@@ -110,7 +110,7 @@
   const calc = () => {
     const price = num($('price').value), n = num($('count').value), fee = Math.max(0, n - {{ free_items }}) * {{ item_price }};
     const com = Math.round(price * rate / 100), off = Math.min(com, fee / 2);
-    $('fee').textContent = fee ? mga(fee) : 'Gratuit'; $('art').textContent = mga(price);
+    $('fee').textContent = fee ? mga(fee) : __t('Gratuit'); $('art').textContent = mga(price);
     $('com').textContent = mga(com); $('off').textContent = '− ' + mga(off);
     $('off').parentElement.hidden = !off; $('total').textContent = mga(price + com - off);
     $('range').style.setProperty('--f', Math.min(100, Math.max(0, (price - 50000) / 49500)) + '%');

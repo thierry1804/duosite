@@ -171,7 +171,7 @@
 
         <section class="panel help"><div class="pb">
             <h3>Une question sur cette commande ?</h3>
-            <p class="small muted">Écrivez-nous en indiquant {{ order.orderNumber }}.</p>
+            <p class="small muted">Écrivez-nous en indiquant {{ order.orderNumber|keep }}.</p>
             {% if site_contact.whatsappUrl %}
                 <a class="btn block" href="{{ site_contact.whatsappUrl }}" target="_blank" rel="noopener noreferrer"><i data-lucide="message-circle"></i>WhatsApp</a>
             {% endif %}
@@ -195,7 +195,7 @@
 <script>
 document.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
     const t = b.querySelector('span'), old = t.textContent;
-    try { await navigator.clipboard.writeText(b.dataset.copy); t.textContent = 'Copié'; } catch { t.textContent = 'Copie impossible'; }
+    try { await navigator.clipboard.writeText(b.dataset.copy); t.textContent = __t('Copié'); } catch { t.textContent = __t('Copie impossible'); }
     setTimeout(() => t.textContent = old, 1800);
 });
 </script>

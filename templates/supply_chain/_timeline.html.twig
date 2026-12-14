@@ -35,22 +35,22 @@
     {% for shipment in supplyChain.shipments %}
         {% if shipment.weight or shipment.freight or shipment.eta or shipment.receivedBy %}
             <p class="chain-note">
-                {% if shipment.mode %}{{ shipment.mode }}{% endif %}
-                {% if shipment.departedAt %} · parti le {{ shipment.departedAt }}{% endif %}
-                {% if shipment.weight %} · {{ shipment.weight }}{% endif %}
-                {% if shipment.volume %} · {{ shipment.volume }}{% endif %}
+                {% if shipment.mode %}<span>{{ shipment.mode|tr }}</span>{% endif %}
+                {% if shipment.departedAt %}<span> · parti le {{ shipment.departedAt }}</span>{% endif %}
+                {% if shipment.weight %}<span> · {{ shipment.weight }}</span>{% endif %}
+                {% if shipment.volume %}<span> · {{ shipment.volume }}</span>{% endif %}
                 {% if shipment.quotedFreight and shipment.freight and shipment.quotedFreight != shipment.freight %}
-                    · fret estimé {{ shipment.quotedFreight }} · fret réel {{ shipment.freight }}
+                    <span> · fret estimé {{ shipment.quotedFreight }}</span><span> · fret réel {{ shipment.freight }}</span>
                 {% elseif shipment.freight %}
-                    · fret {{ shipment.freight }}
+                    <span> · fret {{ shipment.freight }}</span>
                 {% endif %}
-                {% if shipment.goodsValue %} · valeur {{ shipment.goodsValue }}{% endif %}
-                {% if shipment.reference %} · réf. {{ shipment.reference }}{% endif %}
-                {% if shipment.eta %} · arrivée prévue {{ shipment.eta }}{% endif %}
-                {% if shipment.arrivalPlace %} · {{ shipment.arrivalPlace }}{% endif %}
-                {% if shipment.handoverMode %} · {{ shipment.handoverMode }}{% endif %}
-                {% if shipment.handoverPlace %} · {{ shipment.handoverPlace }}{% endif %}
-                {% if shipment.receivedBy %} · reçu par {{ shipment.receivedBy }}{% endif %}
+                {% if shipment.goodsValue %}<span> · valeur {{ shipment.goodsValue }}</span>{% endif %}
+                {% if shipment.reference %}<span> · réf. {{ shipment.reference|keep }}</span>{% endif %}
+                {% if shipment.eta %}<span> · arrivée prévue {{ shipment.eta }}</span>{% endif %}
+                {% if shipment.arrivalPlace %}<span> · {{ shipment.arrivalPlace|keep }}</span>{% endif %}
+                {% if shipment.handoverMode %}<span> · {{ shipment.handoverMode|tr }}</span>{% endif %}
+                {% if shipment.handoverPlace %}<span> · {{ shipment.handoverPlace|keep }}</span>{% endif %}
+                {% if shipment.receivedBy %}<span> · reçu par {{ shipment.receivedBy|keep }}</span>{% endif %}
             </p>
         {% endif %}
     {% endfor %}

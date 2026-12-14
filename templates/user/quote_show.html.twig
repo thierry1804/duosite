@@ -313,7 +313,7 @@
             // Afficher une notification de succès
             const button = event.target.closest('button');
             const originalText = button.innerHTML;
-            button.innerHTML = '<i class="fas fa-check me-2"></i>Copié !';
+            button.innerHTML = '<i class="fas fa-check me-2"></i>' + __t('Copié !');
             button.classList.remove('btn-outline-secondary');
             button.classList.add('btn-success');
             
@@ -324,7 +324,7 @@
             }, 2000);
         }).catch(function(err) {
             console.error('Erreur lors de la copie: ', err);
-            alert('Erreur lors de la copie du token');
+            alert(__t('Erreur lors de la copie du token'));
         });
     }
 </script>

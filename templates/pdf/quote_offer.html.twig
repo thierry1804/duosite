@@ -208,7 +208,7 @@
         {% if offer.description %}
         <div class="info-section">
             <h3>Description de l'offre</h3>
-            <p>{{ offer.description|nl2br }}</p>
+            <p><span translate="no">{{ offer.description|nl2br }}</span></p>
         </div>
         {% endif %}
         
@@ -240,8 +240,8 @@
                         <td>
                             {% if proposal.quoteItem %}
                                 #{{ includedIndex }} - 
-                                {{ proposal.quoteItem.productType }} - 
-                                {{ proposal.quoteItem.description|length > 50 ? proposal.quoteItem.description|slice(0, 50) ~ '...' : proposal.quoteItem.description }}
+                                {{ proposal.quoteItem.productType|tr }} - 
+                                {{ (proposal.quoteItem.description|length > 50 ? proposal.quoteItem.description|slice(0, 50) ~ '...' : proposal.quoteItem.description)|keep }}
                             {% else %}
                                 Produit sans référence
                             {% endif %}
@@ -269,11 +269,11 @@
                     {% if proposal.weight or proposal.dimensions or proposal.comments %}
                     <tr>
                         <td colspan="4" style="background-color: #f8f9fa; font-style: italic; font-size: 10px;">
-                            {% if proposal.dimensions %}<strong>Dimensions :</strong> {{ proposal.dimensions }}{% endif %}
+                            {% if proposal.dimensions %}<strong>Dimensions :</strong> {{ proposal.dimensions|keep }}{% endif %}
                             {% if proposal.dimensions and (proposal.weight or proposal.comments) %} · {% endif %}
                             {% if proposal.weight %}<strong>Poids :</strong> {{ proposal.weight }} g{% endif %}
                             {% if proposal.weight and proposal.comments %} · {% endif %}
-                            {% if proposal.comments %}<strong>Commentaires :</strong> {{ proposal.comments|nl2br }}{% endif %}
+                            {% if proposal.comments %}<strong>Commentaires :</strong> <span translate="no">{{ proposal.comments|nl2br }}</span>{% endif %}
                         </td>
                     </tr>
                     {% endif %}
@@ -336,8 +336,8 @@
                 <tbody>
                     {% for option in offer.shippingOptions %}
                     <tr>
-                        <td>{{ option.name }}</td>
-                        <td>{{ (option.description ?: 'Aucune description')|nl2br }}</td>
+                        <td>{{ option.name|tr }}</td>
+                        <td>{{ (option.description ?: 'Aucune description')|tr|nl2br }}</td>
                         <td>{{ option.estimatedDeliveryDays ? option.estimatedDeliveryDays ~ ' jours' : 'Non défini' }}</td>
                         <td style="white-space: nowrap;">{{ option.price|number_format(2, ',', ' ') }} {{ option.effectiveCurrency == 'USD' ? 'USD' : 'Ar' }}</td>
                     </tr>
@@ -367,12 +367,12 @@
                     {% set catalogIndex = catalogIndex + 1 %}
                     <div style="margin-bottom: 30px;{% if catalogIndex > 1 %} page-break-before: always;{% endif %}">
                         <h4 style="margin-bottom: 8px; font-size: 14px; color: #0d6efd;">
-                            #{{ catalogIndex }} - {{ proposal.quoteItem ? proposal.quoteItem.productType : 'Produit' }}
+                            #{{ catalogIndex }} - {{ (proposal.quoteItem ? proposal.quoteItem.productType : 'Produit')|tr }}
                             — Quantité : {{ lineQuantity }}
                         </h4>
                         {% if proposal.dimensions or proposal.weight %}
                         <p style="font-size: 11px; color: #555; margin: 0 0 12px 0;">
-                            {% if proposal.dimensions %}Dimensions : {{ proposal.dimensions }}{% endif %}
+                            {% if proposal.dimensions %}Dimensions : {{ proposal.dimensions|keep }}{% endif %}
                             {% if proposal.dimensions and proposal.weight %} · {% endif %}
                             {% if proposal.weight %}Poids : {{ proposal.weight }} g{% endif %}
                         </p>

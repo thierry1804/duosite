@@ -19,7 +19,7 @@
         {% endif %}
         <dl class="specs">
             {% for label, value in {
-                'Mode': shipment.mode,
+                'Mode d’envoi': shipment.mode,
                 'Volume': shipment.volume,
                 'Poids': shipment.weight,
                 'Fret estimé': shipment.quotedFreight and shipment.quotedFreight != shipment.freight ? shipment.quotedFreight : null,

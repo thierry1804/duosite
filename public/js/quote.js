@@ -71,7 +71,7 @@ document.addEventListener('DOMContentLoaded', function() {
             textarea.insertAdjacentElement('afterend', hint);
         }
         const len = (textarea.value || '').length;
-        hint.textContent = len + ' / ' + min + ' caractères (minimum requis)';
+        hint.textContent = __t('{1} / {2} caractères (minimum requis)').replace('{1}', len).replace('{2}', min);
         hint.classList.remove('text-muted', 'text-danger', 'text-success');
         if (len === 0) {
             hint.classList.add('text-muted');
@@ -112,7 +112,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (isDirectMode) {
                 const urlInput = item.querySelector('.quote-direct-url');
                 const raw = urlInput ? urlInput.value.trim() : '';
-                typeText = raw || ('Article ' + (i + 1) + ' : à compléter');
+                typeText = raw || __t('Article {1} : à compléter').replace('{1}', i + 1);
                 if (raw.length > 42) {
                     typeText = raw.slice(0, 39) + '…';
                 }
@@ -121,7 +121,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 const qtyInput = item.querySelector('.quote-item-qty');
                 typeText = (typeSelect && typeSelect.selectedIndex > 0)
                     ? typeSelect.options[typeSelect.selectedIndex].text
-                    : ('Article ' + (i + 1) + ' : à compléter');
+                    : __t('Article {1} : à compléter').replace('{1}', i + 1);
                 qty = qtyInput ? qtyInput.value.trim() : '';
             }
             const isFree = i < freeItemsLimit;
@@ -132,7 +132,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
             const price = document.createElement('span');
             price.className = 'quote-recap-line-price' + (isFree ? ' is-free' : '');
-            price.textContent = isFree ? 'gratuit' : fmt(itemPrice);
+            price.textContent = isFree ? __t('gratuit') : fmt(itemPrice);
 
             const line = document.createElement('div');
             line.className = 'quote-recap-line';
@@ -142,7 +142,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
             const tag = item.querySelector('.quote-item-tag');
             if (tag) {
-                tag.textContent = isFree ? 'Gratuit' : ('+' + fmt(itemPrice));
+                tag.textContent = isFree ? __t('Gratuit') : ('+' + fmt(itemPrice));
                 tag.classList.toggle('is-paid', !isFree);
             }
         });
@@ -152,16 +152,16 @@ document.addEventListener('DOMContentLoaded', function() {
             lines.forEach(function(line) { recapLines.appendChild(line); });
         }
         if (recapTotal) {
-            recapTotal.textContent = total > 0 ? fmt(total) : 'Gratuit';
+            recapTotal.textContent = total > 0 ? fmt(total) : __t('Gratuit');
         }
         if (addHint) {
-            addHint.textContent = n < freeItemsLimit ? 'gratuit' : ('+' + fmt(itemPrice));
+            addHint.textContent = n < freeItemsLimit ? __t('gratuit') : ('+' + fmt(itemPrice));
             addHint.classList.toggle('is-paid', n >= freeItemsLimit);
         }
         if (submitButton) {
             submitButton.textContent = extra > 0
-                ? ('Envoyer ma demande · ' + fmt(total))
-                : 'Envoyer ma demande · gratuit';
+                ? __t('Envoyer ma demande · {1}').replace('{1}', fmt(total))
+                : __t('Envoyer ma demande · gratuit');
         }
         if (inlinePayment) {
             if (extra > 0 && total > 0) {
@@ -190,9 +190,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function freeHintText(remaining) {
         if (remaining > 0) {
-            return 'Les 2 premiers articles de votre compte sont gratuits. Il vous en reste ' + remaining + '.';
+            return __t('Les 2 premiers articles de votre compte sont gratuits. Il vous en reste {1}.').replace('{1}', remaining);
         }
-        return 'Les 2 articles gratuits de votre compte sont déjà utilisés. Chaque article de cette demande est facturé.';
+        return __t('Les 2 articles gratuits de votre compte sont déjà utilisés. Chaque article de cette demande est facturé.');
     }
 
     function applyFreeRemaining(remaining) {
@@ -326,7 +326,7 @@ document.addEventListener('DOMContentLoaded', function() {
             clone.dataset.directBound = '';
             const directTitle = clone.querySelector('.quote-direct-item-title');
             if (directTitle) {
-                directTitle.textContent = 'Article ' + (index + 1);
+                directTitle.textContent = __t('Article {1}').replace('{1}', index + 1);
             }
         }
 
@@ -349,7 +349,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const items = document.querySelectorAll('.quote-item');
 
             if (items.length <= 1) {
-                alert('Vous ne pouvez pas supprimer ce produit car au moins un produit est requis.');
+                alert(__t('Vous ne pouvez pas supprimer ce produit car au moins un produit est requis.'));
                 return;
             }
 
@@ -367,7 +367,7 @@ document.addEventListener('DOMContentLoaded', function() {
         items.forEach(function(item, index) {
             const directTitle = item.querySelector('.quote-direct-item-title');
             if (directTitle) {
-                directTitle.textContent = 'Article ' + (index + 1);
+                directTitle.textContent = __t('Article {1}').replace('{1}', index + 1);
             }
             const inputs = item.querySelectorAll('input, select, textarea');
             inputs.forEach(function(input) {
@@ -416,7 +416,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const shippingMethodSelected = document.querySelectorAll('input[name="quote[shippingMethod][]"]:checked').length > 0;
             if (!shippingMethodSelected) {
                 event.preventDefault();
-                alert('Veuillez sélectionner au moins une méthode d\'envoi.');
+                alert(__t('Veuillez sélectionner au moins une méthode d\'envoi.'));
                 return false;
             }
 
@@ -429,8 +429,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (!photoInput.files || photoInput.files.length === 0) {
                     event.preventDefault();
                     alert(isDirectMode
-                        ? 'Veuillez ajouter une capture d\'écran pour les liens courts ou codes partagés.'
-                        : 'Veuillez ajouter une photo pour chaque produit.');
+                        ? __t('Veuillez ajouter une capture d\'écran pour les liens courts ou codes partagés.')
+                        : __t('Veuillez ajouter une photo pour chaque produit.'));
                     const label = photoInput.closest('.photo-upload-container')?.querySelector('.upload-label');
                     if (label) {
                         label.scrollIntoView({ behavior: 'smooth', block: 'center' });

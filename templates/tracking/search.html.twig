@@ -75,7 +75,7 @@
   m.oninput = () => { e.textContent = ''; m.removeAttribute('aria-invalid'); };
   f.onsubmit = ev => {
     n.value = n.value.trim().toUpperCase();
-    const bad = !/^DUO-\d{8}-[A-Z0-9]{4}$/.test(n.value) ? [n, 'Le numéro ressemble à DUO-20250101-A1B2.'] : !/^\S+@\S+\.\S+$/.test(m.value.trim()) ? [m, 'Indiquez l\'e-mail utilisé pour la demande.'] : null;
+    const bad = !/^DUO-\d{8}-[A-Z0-9]{4}$/.test(n.value) ? [n, __t('Le numéro ressemble à DUO-20250101-A1B2.')] : !/^\S+@\S+\.\S+$/.test(m.value.trim()) ? [m, __t('Indiquez l\'e-mail utilisé pour la demande.')] : null;
     if (!bad) return;
     ev.preventDefault(); e.textContent = bad[1]; bad[0].setAttribute('aria-invalid', 'true'); bad[0].focus();
   };

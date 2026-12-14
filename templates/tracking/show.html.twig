@@ -222,7 +222,7 @@
                             {% if loop.last %}</ul></li>{% endif %}
                         {% endfor %}
                     </ol>
-                    {% if track.payment %}<p class="small muted logmore">Référence de paiement : {{ track.payment }}</p>{% endif %}
+                    {% if track.payment %}<p class="small muted logmore">Référence de paiement : {{ track.payment|keep }}</p>{% endif %}
                     {% if track.note %}<p class="small muted logmore">{{ track.note }}</p>{% endif %}
                 {% endif %}
             </div>
@@ -274,7 +274,7 @@
 
         <section class="panel help"><div class="pb">
             <h3>Une question sur ce devis ?</h3>
-            <p class="small muted">Écrivez-nous en indiquant {{ quote.quoteNumber }}.</p>
+            <p class="small muted">Écrivez-nous en indiquant {{ quote.quoteNumber|keep }}.</p>
             {% if site_contact.whatsappUrl %}
                 <a class="btn block" href="{{ site_contact.whatsappUrl }}" target="_blank" rel="noopener noreferrer"><i data-lucide="message-circle"></i>WhatsApp</a>
             {% endif %}
@@ -300,7 +300,7 @@
 (() => {
   document.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
     const t = b.querySelector('span'), old = t.textContent;
-    try { await navigator.clipboard.writeText(b.dataset.copy); t.textContent = 'Copié'; } catch { t.textContent = 'Copie impossible'; }
+    try { await navigator.clipboard.writeText(b.dataset.copy); t.textContent = __t('Copié'); } catch { t.textContent = __t('Copie impossible'); }
     setTimeout(() => t.textContent = old, 1800);
   });
   // Actualisation automatique toutes les 5 minutes

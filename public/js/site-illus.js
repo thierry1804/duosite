@@ -176,30 +176,30 @@
       s += stroke('M76 244L452 27', TEAL, 1.8, 'class="march" stroke-dasharray="2 9" opacity=".8"');
       OX = 0; OY = 0;
       s += `<g class="fly"><g transform="translate(0 0)">${plane(0, -35, 0)}</g></g>`;
-      return svg(640, 572, s, 'Un cargo et un avion relient un entrepôt en Chine à Madagascar');
+      return svg(640, 572, s, __t('Un cargo et un avion relient un entrepôt en Chine à Madagascar'));
     },
 
     ask: () => spot(() => shadow(20, 40, 0, 46, 8) + box(20, 40, 0, 46, 8, 84, T.ink) +
       onLeft(20, 48, 84, rect(4, 7, 38, 70, WHITE, 3) + rect(9, 13, 28, 28, '#d9eeef', 3) + rect(16, 23, 14, 13, DEEP, 1) + rect(21, 23, 4, 6, TEAL) + rect(9, 46, 28, 3, '#aaced1', 1.5) + rect(9, 53, 20, 3, '#aaced1', 1.5) + rect(9, 63, 28, 9, CORAL, 4.5)) +
       parcel(72, 62, 0, 28, 28, 22, T.teal, AMBER) +
-      badge(178, 52, rect(-9, -5, 18, 13, WHITE, 2.5) + rect(-4, -8, 8, 4, WHITE, 1) + dot(0, 1.5, 3.8, CORAL), 17, CORAL), 'Envoyer une photo depuis son téléphone'),
+      badge(178, 52, rect(-9, -5, 18, 13, WHITE, 2.5) + rect(-4, -8, 8, 4, WHITE, 1) + dot(0, 1.5, 3.8, CORAL), 17, CORAL), __t('Envoyer une photo depuis son téléphone')),
 
     quote: () => spot(() => shadow(24, 40, 0, 62, 6) + box(24, 40, 0, 62, 6, 82, T.white) +
       onLeft(24, 46, 82, rect(8, 9, 26, 6, CORAL, 2) + [25, 35, 45, 55].map((v, i) => rect(8, v, 46 - (i % 2) * 12, 3.5, '#aaced1', 1.7)).join('') + rect(32, 66, 22, 8, AMBER, 3)) +
-      coins(92, 66, 0, 5) + coins(72, 88, 0, 3) + tick(180, 62), 'Un devis validé'),
+      coins(92, 66, 0, 5) + coins(72, 88, 0, 3) + tick(180, 62), __t('Un devis validé')),
 
-    buy: () => spot(() => warehouse(14, 14, 0) + parcel(82, 30, 0, 24, 24, 20) + parcel(78, 62, 0, 28, 28, 24, T.teal, AMBER) + parcel(46, 78, 0, 24, 24, 18) + g('float', parcel(82, 66, 30, 20, 20, 16)), 'Achat chez le fournisseur'),
+    buy: () => spot(() => warehouse(14, 14, 0) + parcel(82, 30, 0, 24, 24, 20) + parcel(78, 62, 0, 28, 28, 24, T.teal, AMBER) + parcel(46, 78, 0, 24, 24, 18) + g('float', parcel(82, 66, 30, 20, 20, 16)), __t('Achat chez le fournisseur')),
 
     sail: () => spot(() => [[12, 22], [16, 80], [88, 14], [90, 96]].map(([a, b], i) => g('wavelet', line([a, b, 0], [a + 14, b, 0], TEAL, 1.6), `style="animation-delay:${-i * .7}s"`)).join('') +
       g('bob', ship(40, 10, 0, .66)), 'Cargo en mer', T.sea),
 
-    home: () => spot(() => house(24, 18, 0) + ravinala(92, 20, 0, .95) + parcel(44, 70, 0, 30, 28, 22, T.teal, AMBER) + parcel(80, 78, 0, 20, 20, 15) + tick(186, 50), 'Colis livré à la maison'),
+    home: () => spot(() => house(24, 18, 0) + ravinala(92, 20, 0, .95) + parcel(44, 70, 0, 30, 28, 22, T.teal, AMBER) + parcel(80, 78, 0, 20, 20, 15) + tick(186, 50), __t('Colis livré à la maison')),
 
     inspect: () => spot(() => shadow(26, 30, 0, 56, 56) + parcel(26, 30, 0, 56, 56, 44) +
-      `<g transform="translate(150 82)"><g class="float">${stroke('M19 19L40 40', INK, 10)}${dot(0, 0, 26, TEAL, `fill-opacity=".55" stroke="${INK}" stroke-width="6"`)}${stroke('M-14-6a16 16 0 0 1 12-10', WHITE, 3)}</g></g>` + tick(56, 62), 'Contrôle d’un colis'),
+      `<g transform="translate(150 82)"><g class="float">${stroke('M19 19L40 40', INK, 10)}${dot(0, 0, 26, TEAL, `fill-opacity=".55" stroke="${INK}" stroke-width="6"`)}${stroke('M-14-6a16 16 0 0 1 12-10', WHITE, 3)}</g></g>` + tick(56, 62), __t('Contrôle d’un colis')),
 
     scale: () => spot(() => shadow(20, 26, 0, 70, 66) + box(20, 26, 0, 70, 66, 14, T.slate) + box(26, 32, 14, 58, 54, 5, T.teal) +
-      onLeft(20, 92, 14, rect(22, 3, 28, 8, '#9fd0d2', 2)) + parcel(34, 38, 19, 42, 42, 34) + coins(98, 40, 0, 4) + coins(92, 80, 0, 2), 'Colis pesé sur une balance'),
+      onLeft(20, 92, 14, rect(22, 3, 28, 8, '#9fd0d2', 2)) + parcel(34, 38, 19, 42, 42, 34) + coins(98, 40, 0, 4) + coins(92, 80, 0, 2), __t('Colis pesé sur une balance')),
 
     mail: () => spot(() => shadow(16, 44, 0, 80, 8) + box(16, 44, 0, 80, 8, 56, T.white) +
       onLeft(16, 52, 56, stroke('M5 6L40 33L75 6', DEEP, 2.5) + stroke('M5 50L28 27M75 50L52 27', '#aaced1', 2)) + parcel(74, 72, 0, 22, 22, 18, T.teal, AMBER) +
@@ -210,14 +210,14 @@
       onRight(82, 74, 42, rect(9, 16, 38, 17, TEAL, 1)) +
       box(14, 16, 42, 70, 60, 7, T.amber) +
       [0, 1, 2, 3, 4].map(i => poly([[16 + i * 13.2, 74, 44], [29.2 + i * 13.2, 74, 44], [29.2 + i * 13.2, 88, 33], [16 + i * 13.2, 88, 33]], i % 2 ? WHITE : CORAL)).join('') +
-      parcel(90, 66, 0, 18, 18, 15) + ravinala(98, 24, 0, .8), 'La boutique des débuts'),
+      parcel(90, 66, 0, 18, 18, 15) + ravinala(98, 24, 0, .8), __t('La boutique des débuts')),
 
     pinroute: () => spot(() => line([20, 88, 0], [20, 52, 0], DEEP, 2.5, 'class="march" stroke-dasharray="4 7"') + line([20, 52, 0], [82, 52, 0], DEEP, 2.5, 'class="march" stroke-dasharray="4 7"') + line([82, 52, 0], [82, 20, 0], DEEP, 2.5, 'class="march" stroke-dasharray="4 7"') +
-      parcel(40, 38, 0, 28, 28, 22) + pin(20, 90, 0, '#344b5b') + pin(82, 18, 0, CORAL, 1.15), 'Suivi d’un colis'),
+      parcel(40, 38, 0, 28, 28, 22) + pin(20, 90, 0, '#344b5b') + pin(82, 18, 0, CORAL, 1.15), __t('Suivi d’un colis')),
 
     account: () => spot(() => shadow(20, 46, 0, 70, 6) + box(20, 46, 0, 70, 6, 78, T.white) +
       onLeft(20, 52, 78, rect(0, 0, 70, 16, CORAL) + dot(35, 33, 11, '#344b5b') + `<path d="M17 63c0-24 36-24 36 0Z" fill="${TEAL}"/>` + rect(17, 68, 36, 4, '#aaced1', 2)) +
-      tick(180, 118), 'Compte client'),
+      tick(180, 118), __t('Compte client')),
 
     shirt: () => spot(() => {
       const tee = c => `<path d="M8 2L1 7L-4 18L3 21V46H23V21L30 18L25 7L18 2C17 9 9 9 8 2Z" fill="${c}"/>` + stroke('M13-6V2', INK, 1.5);
@@ -235,7 +235,7 @@
     bear: () => spot(() => {
       const cube = (x, y, z, c, mark) => box(x, y, z, 32, 32, 32, c) + onLeft(x, y + 32, z + 32, mark);
       return shadow(24, 36, 0, 70, 36) + cube(24, 40, 0, T.coral, dot(16, 16, 8, WHITE)) + cube(60, 40, 0, T.deep, `<path d="M16 7L25 24H7Z" fill="${WHITE}"/>`) + g('float', cube(42, 40, 34, T.amber, rect(9, 9, 14, 14, DEEP, 2)));
-    }, 'Famille et enfants')
+    }, __t('Famille et enfants'))
   };
 
   document.querySelectorAll('[data-art]').forEach(el => { const a = ART[el.dataset.art]; if (a) el.innerHTML = a(); });
