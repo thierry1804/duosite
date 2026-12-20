@@ -32,6 +32,9 @@ body{overflow-x:visible!important;margin:0}
 .v3 .flash.ko{background:var(--bad-bg)}
 .v3 .btn[disabled]{opacity:.6;pointer-events:none}
 
+/* Tarifs : même espace au-dessus et en dessous du bloc d'appel */
+main.v3:has(#transport-estime) + .v3c .end{padding-top:88px}
+
 /* Accueil */
 .v3 .hero{display:grid;align-items:center}
 .v3 .cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
