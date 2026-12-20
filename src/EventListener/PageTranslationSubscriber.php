@@ -8,6 +8,7 @@ use App\I18n\TranslationStore;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
@@ -30,8 +31,10 @@ class PageTranslationSubscriber implements EventSubscriberInterface
     public static function getSubscribedEvents(): array
     {
         return [
-            // Avant le pare-feu, pour que la page 404 sous /mg reste en malgache
-            KernelEvents::REQUEST => ['onRequest', 20],
+            // Avant le routeur : une URL inconnue lève une 404 et les écouteurs suivants ne tournent plus.
+            KernelEvents::REQUEST => ['onRequest', 40],
+            // Avant le rendu d'erreur, pour que les liens localisés restent générables.
+            KernelEvents::EXCEPTION => ['onException', 16],
             // Après les écouteurs qui réécrivent le <head> (priorité 0), avant la compression
             // gzip de PerformanceListener (-10) : une page compressée ne se traduit plus
             KernelEvents::RESPONSE => ['onResponse', -9],
@@ -41,9 +44,26 @@ class PageTranslationSubscriber implements EventSubscriberInterface
     public function onRequest(RequestEvent $event): void
     {
         $request = $event->getRequest();
-        if (!$request->attributes->has('_locale') && preg_match('~^/mg(/|$)~', $request->getPathInfo())) {
-            $request->setLocale('mg');
+        if ($request->attributes->has('_locale')) {
+            return;
         }
+
+        // Sans route (404), Symfony garderait "en" : les URL localisées fr/mg ne se génèrent plus.
+        $request->setLocale(preg_match('~^/mg(/|$)~', $request->getPathInfo()) ? 'mg' : 'fr');
+    }
+
+    public function onException(ExceptionEvent $event): void
+    {
+        if (!$event->isMainRequest()) {
+            return;
+        }
+
+        $request = $event->getRequest();
+        if ($request->attributes->has('_locale')) {
+            return;
+        }
+
+        $request->setLocale(preg_match('~^/mg(/|$)~', $request->getPathInfo()) ? 'mg' : 'fr');
     }
 
     public function onResponse(ResponseEvent $event): void

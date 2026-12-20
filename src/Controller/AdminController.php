@@ -13,6 +13,7 @@ use App\Service\UserIdentityTracker;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
@@ -20,6 +21,12 @@ use Symfony\Component\Routing\Annotation\Route;
 #[Route('/admin')]
 class AdminController extends AbstractController
 {
+    #[Route('', name: 'app_admin_index', methods: ['GET'])]
+    public function index(): RedirectResponse
+    {
+        return $this->redirectToRoute('app_admin_dashboard');
+    }
+
     #[Route('/dashboard', name: 'app_admin_dashboard')]
     public function dashboard(
         DossierBoard $board,

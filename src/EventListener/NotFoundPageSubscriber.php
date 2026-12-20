@@ -29,10 +29,17 @@ class NotFoundPageSubscriber implements EventSubscriberInterface
             return;
         }
 
+        if (!$request->attributes->has('_locale')) {
+            $request->setLocale(preg_match('~^/mg(/|$)~', $request->getPathInfo()) ? 'mg' : 'fr');
+        }
+
         try {
             $content = $this->twig->render('@Twig/Exception/error404.html.twig', ['status_code' => 404]);
         } catch (\Throwable) {
-            return;
+            $mg = str_starts_with($request->getPathInfo(), '/mg');
+            $home = $mg ? '/mg' : '/';
+            $lang = $mg ? 'mg' : 'fr';
+            $content = '<!DOCTYPE html><html lang="'.$lang.'"><head><meta charset="UTF-8"><title>Page introuvable</title></head><body><h1>Page introuvable</h1><p><a href="'.$home.'">Retour à l\'accueil</a></p></body></html>';
         }
 
         $event->setResponse(new Response($content, Response::HTTP_NOT_FOUND));
