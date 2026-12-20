@@ -95,11 +95,13 @@
         <div class="off"><dt>Remise client fidèle</dt><dd id="off"></dd></div>
       </dl>
       <p class="total"><span>À la validation</span><strong id="total"></strong></p>
-      <p class="small">Transport en plus, payé à la réception : <a href="#transport">voir les tarifs</a>.</p>
+      <p class="small">Transport en plus, payé à la réception : <a href="#transport-estime">estimer le transport</a>.</p>
       <a class="btn primary lg block" href="{{ path('app_quote') }}">Demander un devis <i data-lucide="arrow-right"></i></a>
     </div>
   </form>
 </div></section>
+
+{% include '_shipping_simulator.html.twig' with { section_id: 'transport-estime', rates_href: '#transport', rates_label: 'Voir les modes d\'envoi' } %}
 {% endblock %}
 
 {% block javascripts %}
